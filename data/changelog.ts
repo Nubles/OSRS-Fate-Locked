@@ -37,6 +37,20 @@ export interface ChangelogRelease {
  */
 export const CHANGELOG_RELEASES = [
   {
+    id: '2026-11-29-sharing-and-backups',
+    title: 'Stopping sharing and backing up',
+    date: '2026-11-29',
+    sections: {
+      fixed: [
+        'Stop sharing pauses uploads. If you’re offline, keep this profile open or reopen it later to finish removing your shared progress.',
+        'After the relay confirms removal, this browser keeps your run link and Discord connection for 180 days. Cached public logs may take time to clear.',
+        'Back up now works from a second tab. The tab saving the run uploads its current progress, and both tabs show when the backup finishes.',
+        'The map shows the Fractured Archive’s raid rooms. Its lobby bank and the Prison of Ræun chests still check their access requirements.',
+        'The Leagues Reward Shop is at the Grand Exchange. The eastern Gryphon Caves check for a gryphon Slayer task.',
+      ],
+    },
+  },
+  {
     id: '2026-11-29-tracker-review',
     title: 'Gear, banks and safer saves',
     date: '2026-11-29',
@@ -174,7 +188,7 @@ export const CHANGELOG_RELEASES = [
     date: '2026-11-23',
     sections: {
       fixed: [
-        'Stop sharing removes your public summary immediately. Share again from the same browser within 180 days to keep your run link and Discord connection.',
+        'Stop sharing retries in this profile. After the relay confirms removal, this browser keeps your run and Discord links for 180 days. Cached logs may linger.',
         'If the relay refuses your run’s link, the tracker now moves the run to a new link and tells you.',
       ],
     },
