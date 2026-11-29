@@ -1,32 +1,47 @@
-// The newest What's New entries, as the signed `whats_new` event the Discord
-// bot (Nubles/Fate-Locked-Discord src/whats-new.ts) posts to #updates.
-// Entries a previous run already announced are left out, so an old post that
-// was deleted from #updates is not sent again. The bot also skips any entry it
-// can still see in #updates, in case a run is retried.
-
+// Discord gets one short release per Pages deployment. The tracker renders the
+// complete CHANGELOG_RELEASES independently. The newest included entry's id
+// is also the existing bot's channel-history key if a delivery is retried.
 export const REPOSITORY = 'Nubles/OSRS-Fate-Locked';
 
-// Entries dated before this were never announced and stay that way.
-export const FIRST_ANNOUNCED_DATE = '2026-10-09';
+const FIRST_ANNOUNCED_DATE = '2026-10-09';
+const TRACKER_URL = 'https://nubles.github.io/OSRS-Fate-Locked/';
+const MAX_HIGHLIGHTS = 5;
+const SECTION_PRIORITY = ['added', 'balance', 'changed', 'fixed'];
 
-// The bot accepts at most ten entries in one event.
-export const MAX_RELEASES = 10;
+export const whatsNewEvent = (releases, sentAt = new Date().toISOString(), announcedIds = new Set()) => {
+  const event = { type: 'whats_new', repository: REPOSITORY, sentAt, releases: [] };
+  const updates = releases.filter(entry => entry.date >= FIRST_ANNOUNCED_DATE && !announcedIds.has(entry.id));
+  if (updates.length === 0) return event;
 
-/**
- * The entries to send, oldest first: the newest ten dated on or after
- * FIRST_ANNOUNCED_DATE that are not among `announcedIds` (the ids in the
- * changelog the last successful announcement ran on).
- */
-export const releasesToAnnounce = (releases, announcedIds = new Set()) =>
-  releases
-    .filter((release) => release.date >= FIRST_ANNOUNCED_DATE && !announcedIds.has(release.id))
-    .slice(0, MAX_RELEASES)
-    .reverse()
-    .map(({ id, title, date, sections }) => ({ id, title, date, sections }));
+  const entries = updates.map(entry => SECTION_PRIORITY.flatMap(section => entry.sections[section] ?? [])
+    .map(note => {
+      const text = typeof note === 'string' ? note : note.text;
+      // Older entries can be long. Use the author's title rather than cut a
+      // requirement or exception off mid-sentence. Full links stay in the app.
+      return text.length <= 240 ? text : entry.title;
+    }));
+  // Give each entry a turn before taking a second highlight from one entry.
+  const highlights = new Set();
+  const longest = Math.max(...entries.map(notes => notes.length));
+  for (let index = 0; index < longest && highlights.size < MAX_HIGHLIGHTS; index++) {
+    for (const notes of entries) {
+      if (notes[index]) highlights.add(notes[index]);
+      if (highlights.size === MAX_HIGHLIGHTS) break;
+    }
+  }
 
-export const whatsNewEvent = (releases, sentAt = new Date().toISOString(), announcedIds = new Set()) => ({
-  type: 'whats_new',
-  repository: REPOSITORY,
-  sentAt,
-  releases: releasesToAnnounce(releases, announcedIds),
-});
+  const { id, title, date } = updates[0];
+  const count = entries.reduce((total, notes) => total + notes.length, 0);
+  const fullNotes = {
+    text: count > highlights.size
+      ? `Read all ${count} notes in the tracker.`
+      : 'Read the full notes in the tracker.',
+    link: { label: 'Open What’s New', href: `${TRACKER_URL}#whats-new-${id}` },
+  };
+  event.releases.push({
+    id, date,
+    title: updates.length === 1 ? title : 'Fate Locked tracker update',
+    sections: { changed: [...highlights, fullNotes] },
+  });
+  return event;
+};

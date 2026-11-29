@@ -18,10 +18,10 @@ export interface ChangelogRelease {
 }
 
 /*
- * How to write a What's New entry. Players read these in the app and in the
- * Discord's #updates channel, so write them like a person posting an update,
- * not like release documentation. data/changelog.test.ts checks the limits on
- * every entry dated on or after 2026-10-10; older entries keep their wording.
+ * How to write a What's New entry. The app keeps every entry, and Discord's
+ * #updates channel gets a single summary when new entries go live. Write for
+ * players. data/changelog.test.ts checks the limits on entries dated on or
+ * after 2026-10-10. Older entries keep their wording.
  *
  * - Title: a few words in normal sentence case, like a forum post subject.
  *   "Pandemonium and the open sea", not "Pandemonium and the Shipyard Open
@@ -174,7 +174,7 @@ export const CHANGELOG_RELEASES = [
     date: '2026-11-23',
     sections: {
       fixed: [
-        'Your shared run’s link and its Discord link stay yours after you stop sharing.',
+        'Stop sharing removes your public summary immediately. Share again from the same browser within 180 days to keep your run link and Discord connection.',
         'If the relay refuses your run’s link, the tracker now moves the run to a new link and tells you.',
       ],
     },

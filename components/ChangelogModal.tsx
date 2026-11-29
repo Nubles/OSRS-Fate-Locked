@@ -15,6 +15,8 @@ import { readSeenChangelog } from '../utils/changelogState';
 
 export interface ChangelogModalProps {
   releases: readonly ChangelogRelease[];
+  /** Release opened by a link from Discord. Older links can target any listed entry. */
+  linkedReleaseId?: string | null;
   compensation?: FateCompensationState;
   onResolveCompensation?: (choice: FateCompensationChoice) => void;
   /** The one-time offer for runs that logged pets before a pet gave an Omni-Key. */
@@ -86,6 +88,7 @@ export const toggleExpandedRelease = (
 
 export const ChangelogModal: React.FC<ChangelogModalProps> = ({
   releases,
+  linkedReleaseId,
   onClose,
   compensation,
   onResolveCompensation,
@@ -102,8 +105,12 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
   const [newReleaseIds] = useState(() =>
     releasesNewerThan(releases, seenReleaseId === undefined ? readSeenChangelog() : seenReleaseId));
   const [expandedReleaseIds, setExpandedReleaseIds] = useState<Set<string>>(
-    () => new Set(releases[0] ? [releases[0].id] : []),
+    () => {
+      const initial = releases.find(release => release.id === linkedReleaseId) ?? releases[0];
+      return new Set(initial ? [initial.id] : []);
+    },
   );
+  const linkedHeadingRef = useRef<HTMLButtonElement>(null);
 
   const hasPendingFateCompensation = compensation?.status === 'pending';
   const hasPendingPetCompensation = petCompensation?.status === 'pending';
@@ -118,6 +125,10 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (hasPendingCompensation && bodyRef.current) bodyRef.current.scrollTop = 0;
+    else {
+      linkedHeadingRef.current?.focus({ preventScroll: true });
+      linkedHeadingRef.current?.scrollIntoView?.({ block: 'start' });
+    }
   }, [hasPendingCompensation]);
 
   return (
@@ -218,6 +229,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
                   <h3>
                     <button
                       id={toggleId}
+                      ref={linkedReleaseId === release.id ? linkedHeadingRef : undefined}
                       type="button"
                       aria-expanded={expanded}
                       aria-controls={panelId}
