@@ -4,9 +4,8 @@
 // the same way bosses do. The numbers come from the minigame research
 // (October 2026): how long one run takes and how big its Collection Log page is.
 //
-// - Every minigame is worth about 3 Keys. Each new Collection Log slot already
-//   rolls for a Key at 8%, so the reserve tops the log up to about 3: 3 Keys
-//   with no log page, fewer for a big one, never less than 1.
+// - The reserve starts at 3 Keys with no log page. Larger pages get smaller
+//   reserves, down to 1. Actual Collection Log drops roll separately.
 // - The first Key's chance per run is minutes per run ÷ 60, capped at 50%, so
 //   it takes about an hour of play. Each Key won halves the next one's chance.
 //   Chances are whole percents, never below 1%, so the shortest minigames sit
@@ -76,7 +75,7 @@ export const MINIGAME_KEY_RESERVES: Record<string, MinigameReserveSpec> = {
 
 /** What a whole minigame aims to be worth, Collection Log rolls included. */
 export const MINIGAME_KEY_VALUE_TARGET = 3;
-/** What one Collection Log slot is worth in Keys: its one 8% roll. */
+/** Page-size weight used to size the minigame reserve. */
 export const CLOG_SLOT_KEY_VALUE = 0.08;
 /** The first Key's chance never goes above this. */
 export const MINIGAME_FIRST_KEY_MAX_RATE = 50;

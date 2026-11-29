@@ -38,15 +38,17 @@ export interface ChangelogRelease {
 export const CHANGELOG_RELEASES = [
   {
     id: '2026-11-29-sharing-and-backups',
-    title: 'Stopping sharing and backing up',
+    title: 'Repeat drops, sharing and backups',
     date: '2026-11-29',
     sections: {
+      balance: [
+        'Every Collection Log drop rolls for a Key at the usual 1% base chance, including repeats. Log repeat drops by hand on the Collection tab.',
+      ],
       fixed: [
         'Stop sharing pauses uploads. If you’re offline, keep this profile open or reopen it later to finish removing your shared progress.',
         'After the relay confirms removal, this browser keeps your run link and Discord connection for 180 days. Cached public logs may take time to clear.',
         'Back up now works from a second tab. The tab saving the run uploads its current progress, and both tabs show when the backup finishes.',
-        'The map shows the Fractured Archive’s raid rooms. Its lobby bank and the Prison of Ræun chests still check their access requirements.',
-        'The Leagues Reward Shop is at the Grand Exchange. The eastern Gryphon Caves check for a gryphon Slayer task.',
+        'The map includes the Fractured Archive raid rooms and the Grand Exchange Leagues shop. The raid bank, Prison chests and eastern Gryphon Caves check access.',
         'The World map retries interrupted image loads. Discord remembers which release notes it has already announced.',
       ],
     },
@@ -119,7 +121,7 @@ export const CHANGELOG_RELEASES = [
         'Oracle search leaves out Collection Log counts held for identity review, including when an item appears on several pages.',
       ],
       balance: [
-        'A Collection Log item now rolls for a Key once, the first time you log it, not once for every page it’s on.',
+        'Every time you get a Collection Log item, you can roll for a Key again. A drop listed on several pages gives one roll.',
       ],
     },
   },

@@ -66,11 +66,11 @@ export const GUIDES: Record<string, Guide> = {
   },
   COLLECTION: {
     title: 'Collection Log',
-    blurb: 'Your unique drops. Each new one rolls for a Key.',
+    blurb: 'Every Collection Log drop gives you a roll for a Key, including repeats.',
     bullets: [
-      'Log new unique items as you get them.',
-      `Every newly logged item rolls for a Key (${DROP_RATES[DropSource.COLLECTION_LOG]}% chance).`,
-      'Track your progress across bosses and activities.',
+      `Log each drop once for a Key roll at a base chance of ${DROP_RATES[DropSource.COLLECTION_LOG]}%.`,
+      'A Dragon pickaxe fills every page that lists it. Get another pickaxe and you can roll again.',
+      'RuneLite picks up new-slot notifications. Log repeat drops here by hand.',
     ],
   },
 

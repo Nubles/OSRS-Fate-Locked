@@ -453,11 +453,11 @@ const OtherSources: React.FC<{ journalMin: number; journalMax: number; skillRate
           <div className="rate">Variable ({p.journalMin}% - {p.journalMax}%)</div>
         </div>
       </div>
-      <div className="okf-other-row" data-examine={`Log new unique items on the Collection tab to roll. ${p.collectionRate}% Drop Chance.`} data-examine-name="Collection Log">
+      <div className="okf-other-row" data-examine={`Log each Collection Log drop, including repeats, to roll. ${p.collectionRate}% Drop Chance.`} data-examine-name="Collection Log">
         <img src={p.collLogIcon} alt="" aria-hidden="true" />
         <div>
           <div className="label">Collection Log</div>
-          <div className="desc">Log new unique items on the <em>Collection</em> tab to roll.</div>
+          <div className="desc">Log each drop, including repeats, on the <em>Collection</em> tab to roll.</div>
           <div className="rate">{p.collectionRate}% Drop Chance</div>
         </div>
       </div>
