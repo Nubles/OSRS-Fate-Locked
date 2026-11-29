@@ -167,7 +167,10 @@ export class RelaySyncService {
    */
   adoptCode(code: string, profileId: string | null = this.activeProfileId): boolean {
     if (!isRunelitePairCode(code)) return false;
-    const old = this.session;
+    // The pairing could have changed in another tab with its storage event
+    // still queued. Reuse the claim the browser holds for this link.
+    const stored = readStoredSession();
+    const old = stored === undefined ? this.session : stored;
     const same = old?.code === code;
     const nextSession: Session = {
       code, token: (same && old.token) || randomToken(), ...(profileId != null ? { profileId } : {}),

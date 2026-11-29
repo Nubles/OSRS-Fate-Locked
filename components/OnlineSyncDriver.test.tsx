@@ -521,6 +521,21 @@ describe('OnlineSyncDriver', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('discards a bundle if this tab stops saving while building it', async () => {
+    const build = deferred<{ compressed: string }>();
+    buildBundlePayloadMock.mockReturnValueOnce(build.promise);
+    relaySync.adoptCode('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+    const view = render(<OnlineSyncDriver />);
+    await advance(QUIET_MS);
+    expect(buildBundlePayloadMock).toHaveBeenCalledOnce();
+    stableGameState.saveOwnershipStatus = 'blocked';
+    view.rerender(<OnlineSyncDriver />);
+    await act(async () => { build.resolve({ compressed: 'stale' }); });
+    expect(fetchMock).not.toHaveBeenCalled();
+    await advance(QUIET_MS);
+    expect(relaySync.lastError).toBe(NOT_SAVING_PUBLISH_MESSAGE);
+  });
+
   it('stops publishing when another tab disconnects', async () => {
     relaySync.adoptCode('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
     const view = render(<OnlineSyncDriver />);

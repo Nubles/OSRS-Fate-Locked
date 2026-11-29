@@ -11,6 +11,7 @@
     { "id": "14907", "name": "Bank chest", "kind": "object", "wiki": "https://oldschool.runescape.wiki/w/Fossil_Island_bank?oldid=15315035" }
   ],
   "sourceRevisions": [
+    { "title": "Banker (The Fractured Archive)", "revision": 15403516, "url": "https://oldschool.runescape.wiki/w/Banker_(The_Fractured_Archive)" },
     { "title": "Peer the Seer", "revision": 15351041, "url": "https://oldschool.runescape.wiki/w/Peer_the_Seer" },
     { "title": "God Wars Dungeon", "revision": 15348774, "url": "https://oldschool.runescape.wiki/w/God_Wars_Dungeon" },
     { "title": "Keldagrim", "revision": 15147967, "url": "https://oldschool.runescape.wiki/w/Keldagrim" },
@@ -52,6 +53,7 @@
     { "title": "In Aid of the Myreque", "revision": 15381138, "url": "https://oldschool.runescape.wiki/w/In_Aid_of_the_Myreque" }
   ],
   "locations": [
+    { "id": "12593", "cx": 49, "cy": 49, "name": "The Fractured Archive lobby bank", "referenceKind": "entrance", "accessVia": "The Chasm of Tears below Lumbridge Swamp", "interiorIds": ["16470"], "alternateEntrances": [{"chunkId":"12850","quest":"While Guthix Sleeps"}], "facilities": ["The Fractured Archive lobby bank"], "wiki": ["https://oldschool.runescape.wiki/w/Banker_(The_Fractured_Archive)"] },
     { "id": "11066", "cx": 43, "cy": 58, "name": "Keldagrim bank and Blast Furnace chest", "referenceKind": "entrance", "accessVia": "Keldagrim entrance north-east of Rellekka; start The Giant Dwarf", "facilities": ["Keldagrim bank", "Blast Furnace bank chest"], "wiki": ["https://oldschool.runescape.wiki/w/Keldagrim", "https://oldschool.runescape.wiki/w/Blast_Furnace"] },
     { "id": "5678", "cx": 22, "cy": 46, "name": "Aldarin dock deposit box", "referenceKind": "physical", "facilities": ["Aldarin dock deposit box"], "wiki": ["https://oldschool.runescape.wiki/w/Bank_Deposit_Box"] },
     { "id": "6454", "cx": 25, "cy": 54, "name": "East Woodcutting Guild deposit box", "referenceKind": "physical", "facilities": ["East Woodcutting Guild deposit box", "Ent dungeon bank chest"], "wiki": ["https://oldschool.runescape.wiki/w/Bank_Deposit_Box", "https://oldschool.runescape.wiki/w/List_of_banks"] },
@@ -112,6 +114,7 @@
     { "name": "Removed banks", "reason": "No longer accessible in normal play." }
   ],
   "accessGates": [
+    { "id": "12593", "accessOptions": [{"quests":["While Guthix Sleeps"]}], "note": "The banker is in the Archive lobby, beyond the Chasm of Tears entrance.", "wiki": ["https://oldschool.runescape.wiki/w/Banker_(The_Fractured_Archive)"] },
     { "id": "10293", "accessOptions": [{ "guilds": ["Fishing Guild"] }], "note": "The bank and deposit box are inside the Fishing Guild (68 Fishing).", "wiki": ["https://oldschool.runescape.wiki/w/List_of_banks"] },
     { "id": "4922", "accessOptions": [{ "guilds": ["Farming Guild"] }], "note": "The bank chest and deposit box are in the guild's central area (45 Farming); the second bank is in its advanced tier.", "wiki": ["https://oldschool.runescape.wiki/w/Farming_Guild"] },
     { "id": "11571", "accessOptions": [{ "guilds": ["Crafting Guild"], "diaries": ["Falador Hard"] }, { "guilds": ["Crafting Guild"], "skills": ["Crafting 99"] }], "note": "The bank chest and the deposit box are inside the Crafting Guild (40 Crafting), and either needs 99 Crafting or the hard Falador Diary.", "wiki": ["https://oldschool.runescape.wiki/w/Crafting_Guild", "https://oldschool.runescape.wiki/w/Bank_Deposit_Box"] },

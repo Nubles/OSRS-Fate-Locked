@@ -506,7 +506,7 @@ function ClassicAutoRollPanel() {
             <Dice5 size={20} className="text-fuchsia-400" /> Sync &amp; Roll
             <span className="text-[10px] uppercase tracking-wide bg-fuchsia-500/20 text-fuchsia-300 px-1.5 py-0.5 rounded">Prototype</span>
           </h2>
-          <p className="text-xs text-gray-500 mt-1 max-w-xl">
+          <p className="text-xs text-gray-400 mt-1 max-w-xl">
             Pull your account from the OSRS hiscores and roll every level you've gained since you linked it, as if you logged each one.
             Powered by the <span className="text-gray-400">Wise Old Man</span> API. Syncs skill levels, boss kills and clue caskets.
           </p>
@@ -770,7 +770,7 @@ function ClassicAutoRollPanel() {
       )}
 
       {status === 'idle' && !linkedAccount && (
-        <div className="text-xs text-gray-600 max-w-xl border border-dashed border-white/10 rounded-lg px-4 py-6 text-center">
+        <div className="text-xs text-gray-400 max-w-xl border border-dashed border-white/10 rounded-lg px-4 py-6 text-center">
           Enter your OSRS username to bind this run to your account. Levels it already has don't roll; only the ones you gain from now on.
         </div>
       )}

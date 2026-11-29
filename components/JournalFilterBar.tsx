@@ -124,8 +124,8 @@ export const JournalFilterBar: React.FC<JournalFilterBarProps> = ({
             />
           </div>
         </div>
-        <span className="text-[10px] text-gray-500 font-mono shrink-0">
-          {completed}/{total} <span className="opacity-70">({pct}%)</span>
+        <span className="text-[10px] text-gray-400 font-mono shrink-0">
+          {completed}/{total} ({pct}%)
         </span>
         {rightExtras && <div className="ml-auto flex min-w-0 max-w-full">{rightExtras}</div>}
       </div>
@@ -151,11 +151,11 @@ export const JournalFilterBar: React.FC<JournalFilterBarProps> = ({
               key={s.value}
               onClick={() => onStatusChange(s.value)}
               className={`px-2.5 max-sm:px-1 py-1 rounded-md text-[11px] max-sm:text-[10px] font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
-                status === s.value ? accent : 'text-gray-500 hover:text-gray-200'
+                status === s.value ? accent : 'text-gray-400 hover:text-gray-200'
               }`}
             >
               {s.label}
-              {typeof statusCounts?.[s.value] === 'number' && <span className="ml-1 font-mono opacity-60">{statusCounts[s.value]}</span>}
+              {typeof statusCounts?.[s.value] === 'number' && <span className="ml-1 font-mono">{statusCounts[s.value]}</span>}
             </button>
           ))}
         </div>

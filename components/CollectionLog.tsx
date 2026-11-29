@@ -471,7 +471,7 @@ const ClassicCollectionLog: React.FC<CollectionLogProps> = ({ searchTerm = '' })
              <h3 className="text-[#ff981f] text-sm font-bold text-shadow truncate px-2">
                 {viewMode === 'SEARCH_ALL' ? `Search: "${searchTerm}"` : (currentTabContent?.pages[activePage]?.name || "Select a Category")}
              </h3>
-             <div className="text-[9px] text-[#887] mt-0.5">
+             <div className="text-[9px] text-[#afa794] mt-0.5">
                   {viewMode === 'SEARCH_ALL' ? 
                     `${allSearchItems.filter(i => unlocks.collectionLog[i.id]).length} / ${allSearchItems.length} Found` :
                     currentTabContent?.pages[activePage] ? 

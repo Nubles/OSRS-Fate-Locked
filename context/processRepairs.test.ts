@@ -133,7 +133,7 @@ describe('audited process repairs', () => {
     expect(seededContext(a)).toBe(seededContext(b));
     const roundtrip = validateAndMigrateSave(persisted(a as ReturnType<typeof fresh>), createFreshState());
     expect(roundtrip.ok).toBe(true);
-    if (roundtrip.ok) { expect(roundtrip.state.rngVersion).toBe(3); expect(seededContext(roundtrip.state)).toBe(seededContext(a)); }
+    if (roundtrip.ok) { expect(roundtrip.state.rngVersion).toBe(4); expect(seededContext(roundtrip.state)).toBe(seededContext(a)); }
     const legacy = { ...a, rngVersion: undefined };
     expect(seededContext(legacy)).toBe(a.history.at(-1)?.hash);
     const legacyRoundtrip = validateAndMigrateSave(persisted(legacy as ReturnType<typeof fresh>), createFreshState());
@@ -142,7 +142,7 @@ describe('audited process repairs', () => {
     expect(gameReducer(a, { type: 'SET_SEED', payload: 'CHANGED' })).toBe(a);
     // Version 3 draws against the same semantic history as version 2, and saves accept nothing newer.
     expect(seededContext({ ...a, rngVersion: 2 })).toBe(seededContext(a));
-    expect(validateAndMigrateSave(persisted({ ...a, rngVersion: 4 } as unknown as ReturnType<typeof fresh>), createFreshState()).ok).toBe(false);
+    expect(validateAndMigrateSave(persisted({ ...a, rngVersion: 5 } as unknown as ReturnType<typeof fresh>), createFreshState()).ok).toBe(false);
   });
 
   it('restores retired preset rules without returning them to the picker', () => {

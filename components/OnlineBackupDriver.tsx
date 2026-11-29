@@ -54,6 +54,7 @@ export const OnlineBackupDriver: React.FC = () => {
   const { storageKeyForActiveProfile: storageKey } = useProfiles();
   const timer = useRef<number | null>(null);
   const running = useRef(false);
+  const session = useRef<AbortController | null>(null);
   const retryStreak = useRef(0);
   const exportRef = useRef(getExportData);
   exportRef.current = getExportData;
@@ -75,7 +76,8 @@ export const OnlineBackupDriver: React.FC = () => {
   }, []);
 
   runRef.current = async (force: boolean, replace = false) => {
-    if (running.current || ownerRef.current !== 'owner') return;
+    const signal = session.current?.signal;
+    if (running.current || ownerRef.current !== 'owner' || !signal || signal.aborted) return;
     running.current = true;
     try {
       // A held upload (another or a longer run is backed up) waits for the
@@ -84,8 +86,9 @@ export const OnlineBackupDriver: React.FC = () => {
         storageKey,
         exportRef.current(),
         relaySync.base(),
-        replace ? { force: true, replace: true } : { force },
+        { force, replace, signal },
       );
+      if (signal.aborted) return;
       if (outcome.kind === 'retry') schedule(nextRetryDelay(outcome.afterMs, retryStreak.current++));
       else retryStreak.current = 0;
     } finally {
@@ -126,8 +129,16 @@ export const OnlineBackupDriver: React.FC = () => {
     return () => document.removeEventListener('visibilitychange', onHide);
   }, [storageKey, clearTimer]);
 
-  // Another profile: its run has its own backup, so drop this one's timer.
-  useEffect(() => clearTimer, [storageKey, clearTimer]);
+  // A pending encryption or retry belongs to the tab and profile that started it.
+  useEffect(() => {
+    if (saveOwnershipStatus !== 'owner') return;
+    const active = new AbortController();
+    session.current = active;
+    return () => {
+      active.abort();
+      clearTimer();
+    };
+  }, [storageKey, clearTimer, saveOwnershipStatus]);
 
   return null;
 };

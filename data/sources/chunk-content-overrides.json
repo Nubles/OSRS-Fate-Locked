@@ -22,6 +22,15 @@
   "npcs": [
     { "name": "Chase", "chunkId": "12086", "x": 3037, "y": 3457, "requirements": ["A Ruff Situation Complete the quest"], "source": "https://oldschool.runescape.wiki/w/Chase?oldid=15350971" }
   ],
+  "surfaceQuestSites": [
+    {
+      "name": "The Graveyard", "chunkId": "11070",
+      "objects": { "Chest (The Graveyard)": 4, "Cave entrance": 1, "Mooring point (scenery)": 1, "Water barrel": 2 },
+      "requirements": ["The Graveyard: reached the island with Volf or an ice-ready boat"],
+      "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15416122",
+      "evidence": ["https://oldschool.runescape.wiki/w/Special:PermanentLink/15418661","https://oldschool.runescape.wiki/w/Special:PermanentLink/15417876","https://archive.openrs2.org/caches/runescape/2777"]
+    }
+  ],
   "requirementRewrites": [
     { "from": "Access the Farming Guild#Beginner tier", "to": ["Access the Farming Guild", "Farming level 45"], "source": "https://oldschool.runescape.wiki/w/Farming_Guild?oldid=15274002" },
     { "from": "Access the Farming Guild#Intermediate tier", "to": ["Access the Farming Guild", "Farming level 65"], "source": "https://oldschool.runescape.wiki/w/Farming_Guild?oldid=15274002" },
@@ -47,7 +56,7 @@
   "npcRenames": [
     { "from": "Melee combat tutor", "to": "Captain Harlan", "chunkId": "12850", "x": 3218, "y": 3238, "source": "https://oldschool.runescape.wiki/w/Captain_Harlan?oldid=15397099", "note": "3 November 2026 (Quest Month Kick Off, TFA Tweaks & More): 'The melee combat tutor was renamed to Captain Harlan'. The Ranged combat tutor, merged into him, is in removedEntities." },
     { "from": "Woodsman tutor", "to": "Wilfred", "chunkId": "12850", "x": 3227, "y": 3246, "source": "https://oldschool.runescape.wiki/w/Wilfred?oldid=15396491", "note": "3 November 2026 (Quest Month Kick Off, TFA Tweaks & More): 'The woodsman tutor was renamed to Wilfred'." },
-    { "from": "Smithing apprentice", "to": "Feoras", "chunkId": "12850", "x": 3226, "y": 3254, "source": "https://oldschool.runescape.wiki/w/Feoras?oldid=15392250", "note": "3 November 2026 (Quest Month Kick Off, TFA Tweaks & More): 'The Smithing apprentice is renamed to Feoras'. His new shop, the Lumbridge Blacksmith (Wiki oldid 15391490), is not yet in shop-overrides.json." },
+    { "from": "Smithing apprentice", "to": "Feoras", "chunkId": "12850", "x": 3226, "y": 3254, "source": "https://oldschool.runescape.wiki/w/Feoras?oldid=15392250", "note": "3 November 2026 (Quest Month Kick Off, TFA Tweaks & More): 'The Smithing apprentice is renamed to Feoras'. He runs the Lumbridge Blacksmith (Wiki oldid 15391490)." },
     { "from": "Crafting tutor", "to": "Cadmus", "chunkId": "12850", "x": 3210, "y": 3215, "source": "https://oldschool.runescape.wiki/w/Cadmus?oldid=15392208", "note": "3 November 2026 (Quest Month Kick Off, TFA Tweaks & More): 'renamed from \"Crafting tutor\" to his actual name'." },
     { "from": "Fishing tutor", "to": "Finlay", "chunkId": "12849", "x": 3244, "y": 3157, "source": "https://oldschool.runescape.wiki/w/Finlay?oldid=15391237", "note": "3 November 2026 (Quest Month Kick Off, TFA Tweaks & More): 'The Fishing tutor has been renamed to Finlay.'" },
     { "from": "Mining tutor", "to": "Monlum", "chunkId": "12849", "x": 3227, "y": 3146, "source": "https://oldschool.runescape.wiki/w/Monlum?oldid=15392174", "note": "3 November 2026 (Quest Month Kick Off, TFA Tweaks & More): 'The Mining tutor has been renamed to Monlum.'" },

@@ -753,7 +753,8 @@ export const ChunkActivityPanel: React.FC<Props> = ({ chunk, region, subArea, re
     );
   }) ?? [];
   const shopRows = activityPresentations?.shops.map((s, index) => {
-    const stock = chunkContentService.shopStock(s.name);
+    const stock = [...new Set(chunkContentService.shopStock(s.name))];
+    const stockScope = mode === 'region' ? regionChunks : [chunk];
     const isOpen = openShop === s.name;
     const disclosureId = `chunk-info-shop-${index}`;
     const visibleState = s.state;
@@ -785,9 +786,16 @@ export const ChunkActivityPanel: React.FC<Props> = ({ chunk, region, subArea, re
         </div>
         {isOpen && stock.length > 0 && (
           <div id={disclosureId} className="mb-1 ml-4 flex flex-wrap gap-1">
-            {stock.map(it => (
-              <WikiLink key={it} name={it} className="rounded border border-white/10 bg-white/5 px-1 py-0.5 text-[9px] text-gray-400 hover:border-white/20 hover:text-white" />
-            ))}
+            {stock.map(item => {
+              const requirements = [...new Set(stockScope.flatMap(({ cx, cy }) =>
+                chunkContentService.shopItemRequirements(s.name, item, cx, cy)))];
+              return (
+                <span key={item} className="inline-flex items-center gap-1">
+                  <WikiLink name={item} className="rounded border border-white/10 bg-white/5 px-1 py-0.5 text-[9px] text-gray-400 hover:border-white/20 hover:text-white" />
+                  {requirements.length > 0 && <ReqBadge reqs={requirements} />}
+                </span>
+              );
+            })}
           </div>
         )}
       </div>

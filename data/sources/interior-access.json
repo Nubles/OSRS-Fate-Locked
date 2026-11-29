@@ -615,8 +615,37 @@
       "mapTile": { "x": 4123, "y": 5562 },
       "anchors": ["12593", "12850"],
       "requirements": ["While Guthix Sleeps Complete the quest"],
+      "content": {
+        "NPC": { "Banker": 1, "General Montoya": 1, "Record Keeper": 1, "Wizard apprentice": 1 },
+        "Object": { "Alliance records": 1, "Archive Door": 1, "Ascension rocks": 3, "Bank chest": 1, "Grouping Board": 1, "Opening": 1, "Strategy board": 1 },
+        "Spawn": { "Jug of wine": 1, "Mithril pickaxe": 1 }
+      },
+      "entityRequirements": { "object": { "Ascension rocks": ["80 Mining"] } },
+      "evidence": ["https://oldschool.runescape.wiki/w/Special:PermanentLink/15403516","https://oldschool.runescape.wiki/w/Special:PermanentLink/15389001","https://oldschool.runescape.wiki/w/Special:PermanentLink/15383857","https://oldschool.runescape.wiki/w/Special:PermanentLink/15403436","https://oldschool.runescape.wiki/w/Special:PermanentLink/15418560","https://oldschool.runescape.wiki/w/Special:PermanentLink/15383789","https://oldschool.runescape.wiki/w/Special:PermanentLink/15414088","https://oldschool.runescape.wiki/w/Special:PermanentLink/15389997","https://oldschool.runescape.wiki/w/Special:PermanentLink/15387130","https://oldschool.runescape.wiki/w/Special:PermanentLink/15395989","https://oldschool.runescape.wiki/w/Special:PermanentLink/15395990"],
       "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15414647",
       "note": "The chasm entrance opens into this lobby. Game map object 62768 is the entrance from the lobby into the raid."
+    },
+    "10915": {
+      "name": "Prison of Ræun",
+      "mapTile": { "x": 2698, "y": 10486 },
+      "anchors": ["11070"],
+      "requirements": ["The Graveyard Complete the quest", "65 Agility"],
+      "content": { "Object": { "Scoreboard (Prison of Ræun)": 1, "Chest (Ghostly sail fabric)": 1 } },
+      "entityRequirements": { "object": { "Chest (Ghostly sail fabric)": ["65 Thieving", "Carry a lockpick, strange old lockpick or hair clip", "Wear a ring of visibility or ring of shadows to reach the secret chest"] } },
+      "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15418348",
+      "evidence": ["https://oldschool.runescape.wiki/w/Special:PermanentLink/15416818","https://oldschool.runescape.wiki/w/Special:PermanentLink/15416976","https://archive.openrs2.org/caches/runescape/2777"],
+      "note": "Post-quest course activities. Cache 2777 places scoreboard transform 63476 at (2724,10485,0) and the separate fabric chest 63479 at (2698,10486,1). Quest-story access is tracked by the quest route."
+    },
+    "10660": {
+      "name": "Prison of Ræun#Reward chest",
+      "mapTile": { "x": 2682, "y": 10503 },
+      "anchors": ["11070"],
+      "requirements": ["The Graveyard Complete the quest", "65 Agility"],
+      "content": { "Object": { "Chest (Prison of Ræun)": 1 } },
+      "entityRequirements": { "object": { "Chest (Prison of Ræun)": ["65 Thieving", "Carry a lockpick, strange old lockpick or hair clip"] } },
+      "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15418189",
+      "evidence": ["https://oldschool.runescape.wiki/w/Special:PermanentLink/15418348","https://archive.openrs2.org/caches/runescape/2777"],
+      "note": "Cache 2777 places map object 63481 at (2682,10503,1). Its object-definition transforms are 63482 and 63483, the Wiki's closed and opened reward chest. The Wiki's map pin points to the separate fabric chest."
     },
     "12190": {
       "requirements": [

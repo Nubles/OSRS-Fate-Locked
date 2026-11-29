@@ -36,6 +36,7 @@ const SHOP_CATEGORY_OVERRIDES: Record<string, string> = {
   "fairy fixit's fairy enchantment": 'Magic Shops',
   "filamina's wares": 'Staff Shops',
   "gaius' two handed shop": 'Sword Shops',
+  'lumbridge blacksmith': 'Sword Shops',
   'gulluck and sons': 'Weapon Shops',
   "happy heroes' h'emporium": 'Weapon Shops',
   "imia's supplies": 'Hunter Shops',
@@ -240,7 +241,7 @@ export const classifyShop = (shopName: string): string | null => {
  * the shop directory says so (owner call U2). Keyed by lowercase shop name.
  */
 export const ONLY_SHOP_SOURCE: Readonly<Record<string, readonly string[]>> = {
-  "scavvo's rune store": ['Rune sword'],
+  "scavvo's rune store": ['Rune shortsword'],
   "seddu's adventurer's store": ['Black med helm'],
 };
 

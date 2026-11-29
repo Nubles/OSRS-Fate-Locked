@@ -224,13 +224,13 @@ const OsrsCollection: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) 
           return (
             <div key={e.id} style={{ flexShrink: 0, lineHeight: '18px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
               data-examine-name={e.source} data-examine={`${e.source}: ${e.message} ${e.details ?? ''}`.trim()}>
-              <span style={{ color: '#0000ff' }}>{e.source}:</span> <span style={{ color: ok ? '#005f00' : '#7f0000' }}>{e.message}</span> {e.details}
+              <span style={{ color: '#0000bd' }}>{e.source}:</span> <span style={{ color: ok ? '#004800' : '#7f0000' }}>{e.message}</span> {e.details}
             </div>
           );
         })}
       </div>
       <div style={{ flexShrink: 0, margin: '0 8px', padding: '4px 0 6px', borderTop: '1px solid #a8987a', lineHeight: '18px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        Each new item rolls for a Key at <span style={{ color: '#005f00' }}>{logChance}%</span>. A miss adds <span style={{ color: '#7f0000' }}>+{failureFateForSource(DropSource.COLLECTION_LOG)} Fate</span>.
+        Each new item rolls for a Key at <span style={{ color: '#004800' }}>{logChance}%</span>. A miss adds <span style={{ color: '#7f0000' }}>+{failureFateForSource(DropSource.COLLECTION_LOG)} Fate</span>.
       </div>
       </div>
     </div>
@@ -333,7 +333,7 @@ const OsrsCollection: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) 
               {hovered && hover && (
                 <div className="osrs-tooltip" style={{ position: 'absolute', left: hover.x, top: hover.y, lineHeight: '17px', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 2 }}>
                   <span style={{ display: 'block' }}>{hovered.name}</span>
-                  <span style={{ display: 'block', color: identityReview.blockedIds.has(hovered.id) ? '#7f0000' : hoveredCount > 0 ? '#005f00' : '#7f0000' }}>
+                  <span style={{ display: 'block', color: identityReview.blockedIds.has(hovered.id) ? '#7f0000' : hoveredCount > 0 ? '#004800' : '#7f0000' }}>
                     {identityReview.blockedIds.has(hovered.id) ? 'Saved identity needs review'
                       : hoveredCount > 0 ? `Obtained${hoveredCount > 1 ? ` x${hoveredCount}` : ''}` : 'Not obtained · click to log'}
                   </span>

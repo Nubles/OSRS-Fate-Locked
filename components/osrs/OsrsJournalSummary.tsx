@@ -74,7 +74,6 @@ export const OsrsJournalSummary: React.FC<Props> = () => {
             type="button"
             className="ojr-sum-row"
             onClick={() => openOsrsJournal(TAB[row.key])}
-            aria-label={`${row.label}: ${row.value}, ${row.sub}. Open the Journal.`}
             title="Open the Journal"
             data-examine={row.examine}
             data-examine-name={row.label}

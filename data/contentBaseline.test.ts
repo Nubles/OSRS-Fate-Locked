@@ -322,12 +322,12 @@ describe('deterministic current content baseline', () => {
       // Up from 219: the reviewed shortcut corrections add the mausoleum bridge's Construction row and
       // four shortcuts the source lacks (data/sources/shortcut-corrections.json, audit reach-map).
       shortcuts: 224,
-      // Up from 439: the ten shops added from the wiki (accuracy audit, missing shops).
-      shops: 449,
+      // The source pin gains twelve reviewed shops, including the Lumbridge Blacksmith and Bea's Hunting Gear.
+      shops: 451,
       // Up from 800: Emissary Ascended (Varlamore) gained a drop table in the 7 Oct export.
       dropTables: 801,
       questSections: 134,
-      banks: 127,
+      banks: 128,
       tags: 29,
       // Up from 27,654: the transform records each "F2P Only" tag it drops and each requirement it
       // rewrites or overrides (accuracy audit S11, G4, G5, U6).
@@ -337,7 +337,7 @@ describe('deterministic current content baseline', () => {
       // Up from 28,108: the eight shortcut corrections, each one ledger event.
       // Up from 28,118 (+25): the 7 reviewed NPC renames and 18 removals (chunk-sample.d2[2]).
       // Up from 28,143: the reviewed Demonic Brutus requirement rewrite (plugin-ui.d3[0]).
-      auditEvents: 28144,
+      auditEvents: 28146,
       unresolvedTaskUnlocks: 0,
     });
     expect(taskUnlockTotals.source).toBe(1958);

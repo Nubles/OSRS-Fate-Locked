@@ -6,6 +6,7 @@ import {
   newProgressShareRecord, readProgressShare, writeProgressShare, type ProgressShareRecord,
 } from './progressShareRecord';
 import { showToast } from './toast';
+import { orderedRelayWrite } from './orderedRelayWrite';
 
 export {
   PROGRESS_SHARE_EVENT,
@@ -40,11 +41,11 @@ export async function publishProgress(
 ): Promise<PublishResult> {
   try {
     const body = JSON.stringify(snapshot);
-    const response = await fetchFn(`${base}/p/${record.id}`, {
+    const response = await orderedRelayWrite(`${base}/p/${record.id}`, {
       method: 'POST',
       headers: { ...auth(record), 'Content-Type': 'application/json' },
       body,
-    });
+    }, fetchFn);
     if (response.ok) {
       acceptedSummaries.set(record.id, body);
       return { ok: true };
@@ -86,11 +87,12 @@ export async function deleteProgress(
   record: ProgressShareRecord,
   fetchFn: typeof fetch = fetch,
 ): Promise<boolean> {
-  acceptedSummaries.delete(record.id);
   try {
-    return (await fetchFn(`${base}/p/${record.id}`, { method: 'DELETE', headers: auth(record) })).ok;
+    return (await orderedRelayWrite(`${base}/p/${record.id}`, { method: 'DELETE', headers: auth(record) }, fetchFn)).ok;
   } catch {
     return false;
+  } finally {
+    acceptedSummaries.delete(record.id);
   }
 }
 
@@ -108,14 +110,14 @@ const replacementIds = new Set<string>();
  */
 export function replaceRefusedShare(storageKey: string, refused: ProgressShareRecord): ProgressShareRecord | null {
   const current = readProgressShare(storageKey);
-  if (!current) return null;
+  if (!current?.enabled) return null;
   if (current.id !== refused.id) return current;
   if (replacementIds.has(refused.id)) return null;
   const next: ProgressShareRecord = {
     ...newProgressShareRecord(), enabled: current.enabled, ...(current.publicLog ? { publicLog: true } : {}),
   };
+  if (!writeProgressShare(storageKey, next)) return null;
   replacementIds.add(next.id);
-  writeProgressShare(storageKey, next);
   showToast('Your Adventurer\'s Log link changed and Discord needs linking again.');
   return next;
 }

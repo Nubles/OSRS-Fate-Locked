@@ -42,7 +42,7 @@ const Line = ({ index, style, data }: ListChildComponentProps<RowData>) => {
         <span>[{clock(e.timestamp)}]</span>
         <img className="osrs-px" src={l.icon} alt="" aria-hidden="true" style={{ width: 18, height: 16, objectFit: 'contain', filter: l.dim ? 'grayscale(1) brightness(.7)' : 'none' }} />
         <span style={{ minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-          {who && <span style={{ color: '#0000ff' }}>{who}: </span>}
+          {who && <span style={{ color: '#0000a8' }}>{who}: </span>}
           <span style={{ color: ON_PARCHMENT[l.tone] }}>{e.message}</span>
           {details && <span> {details}</span>}
         </span>

@@ -128,7 +128,7 @@ export const ALL_CA_TASKS: CATask[] = [
   { id: 'ca_9', tierId: 'Hard', monster: 'Kree\'arra', name: 'Kree\'arra Adept', description: 'Kill Kree\'arra 50 times.' },
   { id: 'ca_12', tierId: 'Hard', monster: 'Kree\'arra', name: 'Airborne Showdown', description: 'Finish off Kree\'arra whilst all of his bodyguards are dead.' },
   { id: 'ca_16', tierId: 'Hard', monster: 'General Graardor', name: 'General Graardor Adept', description: 'Kill General Graardor 50 times.' },
-  { id: 'ca_18', tierId: 'Hard', monster: 'General Graardor', name: 'Ourg Freezer', description: 'Kill General Graardor whilst he is immobilized[sic].' },
+  { id: 'ca_18', tierId: 'Hard', monster: 'General Graardor', name: 'Ourg Freezer', description: 'Kill General Graardor whilst he is immobilized.' },
   { id: 'ca_20', tierId: 'Hard', monster: 'General Graardor', name: 'General Showdown', description: 'Finish off General Graardor whilst all of his bodyguards are dead.' },
   { id: 'ca_29', tierId: 'Hard', monster: 'Barrows', name: 'Just Like That', description: 'Kill Karil using only damage dealt by special attacks.' },
   { id: 'ca_30', tierId: 'Hard', monster: 'Barrows', name: 'Faithless Crypt Run', description: 'Kill all six Barrows Brothers and loot the Barrows chest without ever having more than 0 prayer points.' },

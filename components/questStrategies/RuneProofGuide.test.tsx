@@ -137,7 +137,7 @@ describe('Simple RuneProof guide in Vanilla', () => {
     const list = within(needs).getByRole('list', { name: 'Remaining requirements' });
     const slotImage = within(needs).getByRole('img', { name: 'Neck equipment slot' });
     fireEvent.error(slotImage);
-    expect(within(needs).queryByRole('img', { name: 'Neck equipment slot' })).toBeNull();
+    expect(within(needs).getByRole('img', { name: 'Neck equipment slot' }).tagName.toLowerCase()).toBe('svg');
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     expect(within(list).getByText('Neck T1')).toBeTruthy();
     expect(within(list).getByText('Required')).toBeTruthy();

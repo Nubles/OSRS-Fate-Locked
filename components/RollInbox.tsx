@@ -263,7 +263,7 @@ export function RollInboxView({
             {active.length}
           </span>
         )}
-        <span className="ml-auto text-[10px] text-gray-500">Kept in this browser</span>
+        <span className="ml-auto text-[10px] text-gray-400">Kept in this browser</span>
         <button
           type="button"
           onClick={() => void pasteFromRuneLite()}
@@ -316,7 +316,7 @@ export function RollInboxView({
       )}
 
       {active.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-[11px] text-gray-500">
+        <p className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-[11px] text-gray-400">
           In RuneLite, open the Roll inbox card and choose {RUNELITE_TERMS.COPY_FOR_TRACKER}, then paste here.
         </p>
       ) : (

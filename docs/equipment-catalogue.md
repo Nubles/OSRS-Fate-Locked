@@ -9,6 +9,12 @@ reuse another release's asset. The source test checks its complete byte hash.
 Source: [WeirdGloop equipment data](https://github.com/weirdgloop/osrs-dps-calc/blob/main/cdn/json/equipment.json).
 Item facts and images originate from the [Old School RuneScape Wiki](https://oldschool.runescape.wiki/).
 
+The 29 November 2026 review matched all 5,100 IDs to [the source revision](https://github.com/weirdgloop/osrs-dps-calc/blob/69eb3b45194c34c35a7f6aa976baea4f9b925ac4/cdn/json/equipment.json).
+It adds 40 IDs and changes 131 retained records, including the shortsword names.
+The 376 IDs removed upstream were shipment crates with no combat bonuses. They
+were unavailable in the combat picker. Existing equipment retains its numeric
+identity, including the renamed shortswords.
+
 All item IDs remain available to local loadouts and damage tools. Only items
 with a reviewed tier appear in either RuneLite permission map.
 `utils/equipmentReviewTiers.ts` (`reviewedTier`) decides it: the named and

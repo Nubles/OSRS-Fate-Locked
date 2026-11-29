@@ -30,7 +30,7 @@ export function DetectorPlaytestExport({
     <button
       type="button"
       onClick={download}
-      className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-[10px] text-gray-500 hover:bg-white/5 hover:text-gray-200"
+      className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-[10px] text-gray-400 hover:bg-white/5 hover:text-gray-200"
       title="Downloads aggregate counts only; no account name, event evidence, or exact timestamps."
     >
       <Download size={10} />

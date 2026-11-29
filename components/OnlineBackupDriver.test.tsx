@@ -66,7 +66,7 @@ describe('OnlineBackupDriver', () => {
     expect(backupRun).not.toHaveBeenCalled();
     await act(async () => { await vi.advanceTimersByTimeAsync(1); });
     expect(backupRun).toHaveBeenCalledTimes(1);
-    expect(backupRun).toHaveBeenLastCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', { force: false });
+    expect(backupRun).toHaveBeenLastCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: false }));
 
     writeOnlineBackupRecord('P', { code: '0123456789ABCDEFGHJK', lastUploadAt: Date.now() });
     change(rerender);
@@ -93,7 +93,7 @@ describe('OnlineBackupDriver', () => {
     game.current = { ...game.current, saveOwnershipStatus: 'owner' };
     rerender(<OnlineBackupDriver />);
     await act(async () => { requestOnlineBackupNow('P'); await Promise.resolve(); });
-    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', { force: true });
+    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: true }));
     await act(async () => { requestOnlineBackupNow('another profile'); await Promise.resolve(); });
     expect(backupRun).toHaveBeenCalledTimes(1);
   });
@@ -102,7 +102,7 @@ describe('OnlineBackupDriver', () => {
     writeOnlineBackupRecord('P', { code: '0123456789ABCDEFGHJK', lastRunId: 'run-0', held: 'other-run' });
     render(<OnlineBackupDriver />);
     await act(async () => { requestOnlineBackupReplace('P'); await Promise.resolve(); });
-    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', { force: true, replace: true });
+    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: true, replace: true }));
     await act(async () => { requestOnlineBackupReplace('another profile'); await Promise.resolve(); });
     expect(backupRun).toHaveBeenCalledTimes(1);
   });

@@ -17,7 +17,7 @@ export type { SpendNote };
  */
 export const useSpendNotes = (): ReadonlyMap<TableType, SpendNote> => {
   const outlookOn = tableOutlookPref.use();
-  const { unlocks, gameModeId, customMode, hopes, hasSeenOnboarding } = useGame();
+  const { unlocks, gameModeId, customMode, hopes, hasSeenOnboarding, rngSeed, rngVersion } = useGame();
   const routing = useAreaRoutesState(unlocks, gameModeId, outlookOn && hasSeenOnboarding);
   const [notes, setNotes] = useState<ReadonlyMap<TableType, SpendNote>>(() => new Map());
 
@@ -31,11 +31,11 @@ export const useSpendNotes = (): ReadonlyMap<TableType, SpendNote> => {
         noteLayoutMoved();
         // Before onboarding ends the routes are not asked for: hold those lines too.
         setNotes(spendNotes(unlocks, gameModeId, customMode, hopes, outlookOn,
-          { ...routing, pending: routing.pending || !hasSeenOnboarding }));
+          { ...routing, pending: routing.pending || !hasSeenOnboarding }, { rngSeed, rngVersion }));
       }).catch(() => { /* a failed chunk load just leaves the lines off */ });
     }, 250);
     return () => { live = false; clearTimeout(timer); };
-  }, [outlookOn, unlocks, gameModeId, customMode, hopes, routing, hasSeenOnboarding]);
+  }, [outlookOn, unlocks, gameModeId, customMode, hopes, routing, hasSeenOnboarding, rngSeed, rngVersion]);
 
   return notes;
 };

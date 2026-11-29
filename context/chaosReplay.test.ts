@@ -1,5 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { createFreshState, gameReducer } from './GameContext';
+import { TableType } from '../types';
 import { pickRandomPoolEntry, pickRandomUnlock, randomUnlockPool, type RandomUnlockCandidate } from '../utils/gameEngine';
 import { CURRENT_RNG_VERSION, chaosPicksTableFirst, drawFloat, seededContext } from '../utils/seededRng';
 import { setStartArea } from '../utils/freeAreas';
@@ -21,12 +22,12 @@ const app: Picker = (pool, state, draw) => pickRandomUnlock(pool, 'chaosKey', ch
 /** What the app did before Chaos Keys picked a table first: one draw over every entry. */
 const before: Picker = (pool, _state, draw) => pickRandomPoolEntry(pool, () => draw('chaos'));
 
-const replay = (mode: string, rngVersion: 1 | 2 | 3 | undefined, pick: Picker, count = 4) => {
+const replay = (mode: string, rngVersion: 1 | 2 | 3 | 4 | undefined, pick: Picker, count = 4) => {
   setStartArea(resolveModeRules(mode).startArea);
   let state: ReturnType<typeof gameReducer> = { ...createFreshState(), lastEvent: null, gameModeId: mode, gameModeLocked: true, chaosKeys: count, rngSeed: SEED, rngVersion };
   const drawn: string[] = [];
   for (let i = 0; i < count; i++) {
-    const pool = randomUnlockPool(state.unlocks, mode, 'chaosKey');
+    const pool = randomUnlockPool(state.unlocks, mode, 'chaosKey', undefined, undefined, state);
     const context = seededContext(state);
     const picked = pick(pool, state, (purpose, index = 0) => drawFloat(SEED, context, purpose, index))!;
     drawn.push(`${picked.table}: ${picked.item}`);
@@ -59,9 +60,22 @@ it.each([1, undefined] as const)('keeps the old one-draw Chaos pick at every spe
 });
 
 it('picks a table first on a run seeded now', () => {
-  expect(CURRENT_RNG_VERSION).toBe(3);
+  expect(CURRENT_RNG_VERSION).toBe(4);
   // Pinned so a later change to the draw shows up here, and gets its own rngVersion.
   expect(replay('vanilla', CURRENT_RNG_VERSION, app)).toEqual(['Bosses: Obor', 'Slayer Unlocks: Reptile Freezer', 'Storage: Herb Sack', "Housing: Mounted Xeric's Talisman"]);
   expect(replay('chunked', CURRENT_RNG_VERSION, app)).toEqual(['Minigames: Forestry', "Storage: Dizana's Quiver", 'Housing: Restoration Pools', 'Mobility: Mine Carts']);
   for (const mode of ['vanilla', 'chunked']) expect(replay(mode, CURRENT_RNG_VERSION, app)).not.toEqual(replay(mode, CURRENT_RNG_VERSION, before));
+});
+
+it('keeps existing seeded bank pools intact and makes new content available after their previous pool is exhausted', () => {
+  const { unlocks } = createFreshState();
+  const banks = (rngVersion: 1 | 2 | 3 | 4 | undefined, owned: string[] = []) =>
+    randomUnlockPool({ ...unlocks, banks: owned, quests: ['While Guthix Sleeps'] }, 'vanilla', 'key', TableType.BANKS, undefined,
+      { rngSeed: SEED, rngVersion }).map(candidate => candidate.item);
+  const current = banks(4);
+  expect(current.at(-1)).toBe('12593');
+  for (const version of [undefined, 1, 2, 3] as const) {
+    expect(banks(version)).toEqual(current.slice(0, -1));
+    expect(banks(version, current.slice(0, -1))).toEqual(['12593']);
+  }
 });

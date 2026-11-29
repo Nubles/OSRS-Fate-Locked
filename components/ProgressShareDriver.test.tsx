@@ -21,7 +21,7 @@ const accepted = vi.hoisted(() => new Map<string, string>());
 vi.mock('../context/GameContext', () => ({ useGame: () => game }));
 vi.mock('../context/ProfileContext', () => ({ useProfiles: () => ({ storageKeyForActiveProfile: 'P' }) }));
 vi.mock('../utils/progressShareRecord', () => ({
-  PROGRESS_SHARE_EVENT: 'fate:progress-share',
+  subscribeProgressShare: () => () => {},
   readProgressShare: () => stored.record,
 }));
 // The summary shows the areas, so each new area is a new summary.
@@ -103,5 +103,16 @@ describe('ProgressShareDriver', () => {
     await advance(PROGRESS_MIN_GAP_MS * 5);
     expect(publishProgress).toHaveBeenCalledTimes(2);
     expect(replaceRefusedShare).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries a transient relay failure with no further change to the run', async () => {
+    publishProgress.mockResolvedValueOnce({ ok: false, error: 'network' });
+    render(<ProgressShareDriver />);
+    await advance(2_000);
+    expect(publishProgress).toHaveBeenCalledOnce();
+    await advance(PROGRESS_MIN_GAP_MS);
+    expect(publishProgress).toHaveBeenCalledTimes(2);
+    await advance(PROGRESS_MIN_GAP_MS);
+    expect(publishProgress).toHaveBeenCalledTimes(2);
   });
 });

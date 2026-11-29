@@ -5,11 +5,11 @@
  * Item facts and images originate from https://oldschool.runescape.wiki/.
  */
 export const EQUIPMENT_CATALOGUE = {
-  asset: 'equipment-catalogue.294c0a5ab539ea503cb22f0fafe1cb4521049724.json',
-  sourceBlob: '294c0a5ab539ea503cb22f0fafe1cb4521049724',
-  sha256: '96022a4a1764cc9d7d3d0a73f9434563e5f727e7c7f85eb1a79ab791dd4d678d',
-  capturedAt: '2026-09-23',
-  itemCount: 5436,
+  asset: 'equipment-catalogue.455eaf8564c99dc955d536143828453f60d74694.json',
+  sourceBlob: '455eaf8564c99dc955d536143828453f60d74694',
+  sha256: '15396054b2e3cb4c964e0ae8f6d76cc9ccc63cf3844c1f5ebac7dbf361a41359',
+  capturedAt: '2026-11-29',
+  itemCount: 5100,
   // Change when the normalized cache shape/units change, even with the same source.
   normalizationVersion: 1,
 } as const;

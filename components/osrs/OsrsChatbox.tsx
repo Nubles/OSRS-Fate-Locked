@@ -34,7 +34,7 @@ const MATCH: Record<ChatTab, (entry: LogEntry) => boolean> = {
 };
 
 /** Clan chat colours: the channel's name in blue, its messages in dark red. */
-const CLAN_TAG_COLOR = '#0000ff';
+const CLAN_TAG_COLOR = '#0000a8';
 const CLAN_TEXT_COLOR = '#7f0000';
 
 /**
@@ -99,15 +99,15 @@ const writeCollapsed = (collapsed: boolean) => {
 /** Parchment text colours, as the game's chatbox uses them. */
 const toneOf = (entry: LogEntry): string => {
   switch (entry.type) {
-    case 'ROLL_SUCCESS': case 'PITY': case 'XTREME_MILESTONE': return '#005f00';
+    case 'ROLL_SUCCESS': case 'PITY': case 'XTREME_MILESTONE': return '#004e00';
     case 'ROLL_FAIL': return '#7f0000';
     case 'ROLL_OMNI': case 'PET': return '#6a0090';
-    case 'UNLOCK': return '#ff0000';
+    case 'UNLOCK': return '#7f0000';
     case 'ALTAR': return entry.meta?.won === false ? '#7f0000' : '#6a0090';
-    case 'LEVEL_UP': return Number(entry.meta?.chaosKeysAwarded ?? 0) > 0 ? '#ef1020' : '#000000';
+    case 'LEVEL_UP': return Number(entry.meta?.chaosKeysAwarded ?? 0) > 0 ? '#870c21' : '#000000';
     case 'COMPENSATION': return '#000080';
-    case 'FATE': return entry.meta?.omen === 'bane' ? '#7f0000' : entry.meta?.omen === 'boon' ? '#005f00'
-      : entry.meta?.fate === 'site' || entry.meta?.fate === 'seal' ? '#0000ff' : '#6a0090';
+    case 'FATE': return entry.meta?.omen === 'bane' ? '#7f0000' : entry.meta?.omen === 'boon' ? '#004e00'
+      : entry.meta?.fate === 'site' || entry.meta?.fate === 'seal' ? '#0000a8' : '#6a0090';
     default: return '#000000';
   }
 };
@@ -242,7 +242,7 @@ export const OsrsChatbox: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                <div className="osrs-chat-input" aria-hidden="true">{name ? `${name}: ` : ''}<span style={{ color: '#0000ff' }}>*</span></div>
+                <div className="osrs-chat-input" aria-hidden="true">{name ? `${name}: ` : ''}<span style={{ color: '#0000a8' }}>*</span></div>
               </>
             )}
           </div>

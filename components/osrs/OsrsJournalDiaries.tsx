@@ -112,7 +112,7 @@ export const OsrsJournalDiaries: React.FC<Props> = ({
       data-examine={tierExamine(view)}
       data-examine-name={view.diary.id}
       aria-current={selected?.diary.id === view.diary.id ? 'true' : undefined}
-      aria-label={`${view.diary.id}: ${view.done} of ${view.tasks.length} tasks done`}
+      aria-label={`${view.diary.id}: ${label} tasks done`}
       onClick={() => onSelect(view.diary.id)}
     >
       {label}

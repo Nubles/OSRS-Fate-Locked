@@ -3435,6 +3435,13 @@
     "41,63"
    ]
   },
+  "41,164": {
+   "kind": "interior",
+   "name": "Prison of Ræun · Reward chest",
+   "entrances": [
+    "43,62"
+   ]
+  },
   "42,32": {
    "kind": "ocean"
   },
@@ -3674,6 +3681,13 @@
    "name": "Polar eagle lair",
    "entrances": [
     "42,59"
+   ]
+  },
+  "42,163": {
+   "kind": "interior",
+   "name": "Prison of Ræun",
+   "entrances": [
+    "43,62"
    ]
   },
   "43,32": {

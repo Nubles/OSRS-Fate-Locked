@@ -240,7 +240,7 @@ interface GameContextType extends GameState {
    * from one that grew.
    */
   stateReplacements: number;
-  retrySave: () => SaveRetryResult | Promise<SaveRetryResult>;
+  retrySave: (options?: { mirrorImmediately?: boolean }) => SaveRetryResult | Promise<SaveRetryResult>;
   stageForProfileEviction: () => void;
   takeOverSaveOwnership: () => Promise<boolean>;
   reloadLatestSave: () => ImportResult | Promise<ImportResult>;
@@ -3046,9 +3046,12 @@ export const GameProvider: React.FC<GameProviderProps> = ({
     storageKey,
   ]);
 
-  const retrySave = useCallback((): SaveRetryResult | Promise<SaveRetryResult> => {
+  const retrySave = useCallback((options?: { mirrorImmediately?: boolean }): SaveRetryResult | Promise<SaveRetryResult> => {
     const staged = serializeCurrent();
     if (coordinator !== null) {
+      // A reload can interrupt the async journal write even before pagehide runs.
+      // Keep the recoverable, ownership-checked browser copy on an explicit save.
+      if (options?.mirrorImmediately) coordinator.mirrorLifecycle(staged);
       stageCoordinatedSnapshot(staged);
       return settleCoordinatedFlush();
     }
@@ -3258,7 +3261,7 @@ export const GameProvider: React.FC<GameProviderProps> = ({
       // Saradomin's Ward: fate still picks, but only from what the run can use right now.
       const warded = current.rituals?.ward === true && wardApplies(costType, table, current.gameModeId);
       if (warded && !usable) return;
-      let pool = randomUnlockPool(current.unlocks, current.gameModeId, costType, table, current.customMode);
+      let pool = randomUnlockPool(current.unlocks, current.gameModeId, costType, table, current.customMode, current);
       if (warded && usable) pool = pool.filter(usable);
       // Chunked: one Chunks draw in six goes toward Fate's Thread, unless a
       // Tangled chunk spares this one; every draw does after a Waystone (utils/fateLand.ts).

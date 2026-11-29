@@ -133,6 +133,11 @@ export function bankAccess(
 ): { status: PermissionStatus; reasons: string[] } {
   const access = evaluateBankRequirements(content, coord, context.unlocks, context.contentService, context.gameModeId ?? 'vanilla');
   const unlocked = isBankReachable(coord.cx, coord.cy, context.unlocks, context.gameModeId, context.customMode);
+  for (const { chunkId: id, quest } of BANK_BY_ID[String(coord.cx * 256 + coord.cy)]?.alternateEntrances ?? []) {
+    if (!context.unlocks.quests.includes(quest)) continue;
+    const other = chunkEntry({ cx: Math.floor(Number(id) / 256), cy: Number(id) % 256 }, context.unlocks, context.gameModeId, context.reachableChunks);
+    if (other === 'ALLOWED' || (other === 'NOT_READY' && entry === 'LOCKED')) entry = other;
+  }
   return { status: withEntry(unlocked ? 'ALLOWED' : 'LOCKED', withEntry(access.status, entry)), reasons: access.reasons };
 }
 

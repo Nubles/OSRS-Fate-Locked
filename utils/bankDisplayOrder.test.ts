@@ -24,10 +24,10 @@ describe('the Banks list order on screen', () => {
       'Mor Ul Rek (TzHaar City) banks', "Tarn's Lair bank", "Mos Le'Harmless bank", 'Hallowed Sepulchre bank chests',
     ]);
     // The Forestry leprechaun, the one bank with no chunk, closed the pool after "Z"; here it sits under W.
-    const moved = [...RENAMED, 'woodcutting-leprechaun'];
+    const moved = [...RENAMED, 'woodcutting-leprechaun', '12593'];
     const others = (ids: string[]) => ids.filter((id) => !moved.includes(id));
     expect(others(BANK_IDS_BY_NAME)).toEqual(others(BANK_IDS));
-    expect(BANK_IDS.at(-1)).toBe('woodcutting-leprechaun');
+    expect(BANK_IDS.slice(-2)).toEqual(['woodcutting-leprechaun', '12593']);
     expect(name(BANK_IDS_BY_NAME[BANK_IDS_BY_NAME.indexOf('woodcutting-leprechaun') + 1])).toBe('Wyrmscraig bank chest');
     // In the pool they still sit where their old names put them.
     expect(BANK_IDS.indexOf('14638')).not.toBe(BANK_IDS_BY_NAME.indexOf('14638'));

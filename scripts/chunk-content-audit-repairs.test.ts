@@ -74,6 +74,26 @@ describe('reviewed shop placements (chunk audit, November 2026)', () => {
       .toEqual(['Previously earned the replacement quest reward']);
   });
 
+  it('places the two Quest Month shops and checks access and stocked items', () => {
+    expect(shopsIn('12850')).toContain('Lumbridge Blacksmith');
+    expect(full.shopItems['Lumbridge Blacksmith']).toHaveLength(6);
+    expect(full.shopItems['Lumbridge Blacksmith']).not.toContain('Iron dagger');
+    expect(shopsIn('13108')).toContain("Bea's Hunting Gear");
+    expect(full.shopItems["Bea's Hunting Gear"]).toHaveLength(12);
+    expect(full.shopItems["Bea's Hunting Gear"]).toContain('Net trap');
+    expect(full.taskUnlocks.Shops["Bea's Hunting Gear"]['13108']).toEqual(['The Birds and the Wasps Complete the quest']);
+  });
+
+  it('uses the current stock for Hunter nets, shortswords and basic tools', () => {
+    expect(full.shopItems["Imia's Supplies"]).toContain('Insect net');
+    expect(full.shopItems["Imia's Supplies"]).not.toContain('Butterfly net');
+    expect(full.shopItems['Varrock Swordshop']).toContain('Mithril shortsword');
+    expect(full.shopItems['Varrock Swordshop']).not.toContain('Mithril sword');
+    expect(full.shopItems['Port Roberts General Store']).toContain('Fishing rod');
+    expect(full.shopItems['Lumbridge General Store']).toContain('Bronze axe');
+    expect(full.shopItems["Durrik's Goods"]).not.toContain('Moonlight antelope fur');
+  });
+
   it("names Sir Tiffy Cashien's shops by their Wiki titles", () => {
     // OSRS Wiki 'Initiate Temple Knight Armoury' rev 15318625 and 'Proselyte Temple Knight Armoury' rev 15318742.
     const shops = full.taskUnlocks.Shops as Record<string, Record<string, string[]>>;

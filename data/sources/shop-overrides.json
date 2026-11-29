@@ -19,9 +19,15 @@
         "Sir Tiffy Cashien (The Slug Menace)"
       ],
       "source": {
-        "url": "https://oldschool.runescape.wiki/w/Proselyte_Temple_Knight_Armoury?oldid=15318742",
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15318742",
         "revision": 15318742
-      }
+      },
+      "addItems": [
+        "Initiate sallet",
+        "Initiate cuisse",
+        "Initiate hauberk",
+        "Initiate harness m"
+      ]
     },
     {
       "name": "Slayer Equipment (shop)",
@@ -343,9 +349,14 @@
         "Participate in Guardians of the Rift"
       ],
       "source": {
-        "url": "https://oldschool.runescape.wiki/w/Temple_Supplies?oldid=15318800",
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15318800",
         "revision": 15318800
-      }
+      },
+      "addItems": [
+        "Law talisman",
+        "Death talisman",
+        "Blood talisman"
+      ]
     },
     {
       "name": "Mining Guild Mineral Exchange",
@@ -434,15 +445,121 @@
       "name": "Justine's stuff for the Last Shopper Standing",
       "status": "stocked",
       "requirements": [
-        "Play Last Man Standing"
+        "Play Last Man Standing",
+        "48 hours of members' playtime"
       ],
       "replaces": [
         "Access Justine's shop"
       ],
       "source": {
-        "url": "https://oldschool.runescape.wiki/w/Justine's_stuff_for_the_Last_Shopper_Standing?oldid=15344227",
-        "revision": 15344227
-      }
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15417793",
+        "revision": 15417793
+      },
+      "removeItems": [
+        "Bounty target teleport",
+        "Bounty teleport scroll",
+        "Animation overrides"
+      ],
+      "addItems": [
+        "Target teleport",
+        "Target teleport scroll",
+        "Looting bag"
+      ],
+      "itemRequirements": [
+        {
+          "items": [
+            "Adamant arrow",
+            "Annakarl teleport (tablet)",
+            "Blighted ancient ice sack",
+            "Blighted anglerfish",
+            "Blighted entangle sack",
+            "Blighted karambwan",
+            "Blighted manta ray",
+            "Blighted super restore(4)",
+            "Blighted teleport spell sack",
+            "Blighted vengeance sack",
+            "Blue dark bow paint",
+            "Bolt rack",
+            "Carrallanger teleport (tablet)",
+            "Climbing boots",
+            "Clue box",
+            "Crystal weapon seed",
+            "Dareeyak teleport (tablet)",
+            "Dragon pickaxe upgrade kit",
+            "Dragonstone bolts (e)",
+            "Frozen whip mix",
+            "Ghorrock teleport (tablet)",
+            "Granite clamp",
+            "Green dark bow paint",
+            "Guthixian icon",
+            "Kharyrll teleport (tablet)",
+            "Lassar teleport (tablet)",
+            "Lava staff upgrade kit",
+            "Looting bag note",
+            "Magic shortbow scroll",
+            "Ornate maul handle",
+            "Paddewwa teleport (tablet)",
+            "Ring of wealth scroll",
+            "Rune arrow",
+            "Rune pouch note",
+            "Saradomin's tear",
+            "Senntisten teleport (tablet)",
+            "Steam staff upgrade kit",
+            "Swift blade",
+            "Target teleport",
+            "Target teleport scroll",
+            "Trouver parchment",
+            "Volcanic whip mix",
+            "Ward upgrade kit",
+            "White dark bow paint",
+            "Wilderness crabs teleport",
+            "Yellow dark bow paint"
+          ],
+          "requirement": "Win a game of Last Man Standing or complete Pete Kayer's final challenge"
+        },
+        {
+          "items": [
+            "Vesta's longsword (inactive)"
+          ],
+          "requirement": "75 Attack"
+        },
+        {
+          "items": [
+            "Victor's cape (1)"
+          ],
+          "requirement": "Win 1 competitive Last Man Standing game"
+        },
+        {
+          "items": [
+            "Victor's cape (10)"
+          ],
+          "requirement": "Win 10 competitive Last Man Standing games"
+        },
+        {
+          "items": [
+            "Victor's cape (50)"
+          ],
+          "requirement": "Win 50 competitive Last Man Standing games"
+        },
+        {
+          "items": [
+            "Victor's cape (100)"
+          ],
+          "requirement": "Win 100 competitive Last Man Standing games"
+        },
+        {
+          "items": [
+            "Victor's cape (500)"
+          ],
+          "requirement": "Win 500 competitive Last Man Standing games"
+        },
+        {
+          "items": [
+            "Victor's cape (1000)"
+          ],
+          "requirement": "Win 1,000 competitive Last Man Standing games"
+        }
+      ]
     },
     {
       "name": "Mahogany Homes Reward Shop",
@@ -810,6 +927,408 @@
       "source": {
         "url": "https://oldschool.runescape.wiki/w/Arhein's_General_Goods?oldid=15318491",
         "revision": 15318491
+      }
+    },
+    {
+      "name": "Lumbridge Blacksmith",
+      "status": "stocked",
+      "npcNames": [
+        "Feoras"
+      ],
+      "items": [
+        "Hammer",
+        "Bronze dagger",
+        "Bronze shortsword",
+        "Bronze longsword",
+        "Bronze sq shield",
+        "Bronze chainbody"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15391490",
+        "revision": 15391490
+      }
+    },
+    {
+      "name": "Bea's Hunting Gear",
+      "status": "stocked",
+      "placementSourceIds": [
+        "13108"
+      ],
+      "sourceNames": [
+        "Bea's Hunter Gear"
+      ],
+      "requirements": [
+        "The Birds and the Wasps Complete the quest"
+      ],
+      "items": [
+        "Butterfly jar",
+        "Magic box",
+        "Noose wand",
+        "Bird snare",
+        "Box trap",
+        "Teasing stick",
+        "Unlit torch",
+        "Rabbit snare",
+        "Net trap",
+        "Bird snare pack",
+        "Box trap pack",
+        "Magic imp box pack"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15407106",
+        "revision": 15407106
+      }
+    },
+    {
+      "name": "Aldarin General Store",
+      "status": "stocked",
+      "addItems": [
+        "Vial"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15352995",
+        "revision": 15352995
+      }
+    },
+    {
+      "name": "Diango's Toy Store",
+      "status": "stocked",
+      "addItems": [
+        "Painted shortsword",
+        "Painted kiteshield",
+        "Painted shortbow",
+        "Oculus orb"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15398911",
+        "revision": 15398911
+      }
+    },
+    {
+      "name": "Durrik's Goods",
+      "status": "stocked",
+      "removeItems": [
+        "Moonlight antelope fur"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15372124",
+        "revision": 15372124
+      }
+    },
+    {
+      "name": "Elder Krill's Fishing Stall",
+      "status": "stocked",
+      "addItems": [
+        "Raw trout"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15139665",
+        "revision": 15139665
+      }
+    },
+    {
+      "name": "Lumbridge General Store",
+      "status": "stocked",
+      "removeItems": [
+        "Empty bucket pack",
+        "Empty jug pack",
+        "Security book"
+      ],
+      "addItems": [
+        "Bronze axe",
+        "Bronze pickaxe"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15394536",
+        "revision": 15394536
+      }
+    },
+    {
+      "name": "Moonrise Wines",
+      "status": "stocked",
+      "removeItems": [
+        "Chichilihui rose",
+        "Imperial rose"
+      ],
+      "addItems": [
+        "Chichilihui rosé",
+        "Imperial rosé"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15265547",
+        "revision": 15265547
+      }
+    },
+    {
+      "name": "Port Roberts General Store",
+      "status": "stocked",
+      "removeItems": [
+        "Fishing rrd"
+      ],
+      "addItems": [
+        "Fishing rod"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15209786",
+        "revision": 15209786
+      }
+    },
+    {
+      "name": "Prifddinas General Store",
+      "status": "stocked",
+      "addItems": [
+        "Spade"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15318737",
+        "revision": 15318737
+      }
+    },
+    {
+      "name": "Tal Teklan General Store",
+      "status": "stocked",
+      "addItems": [
+        "Hammer"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15318796",
+        "revision": 15318796
+      }
+    },
+    {
+      "name": "Thessalia's Fine Clothes",
+      "status": "stocked",
+      "addItems": [
+        "Needle",
+        "Thread"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15397134",
+        "revision": 15397134
+      }
+    },
+    {
+      "name": "Aleck's Hunter Emporium",
+      "status": "stocked",
+      "removeItems": [
+        "Butterfly net",
+        "Net trap (item)"
+      ],
+      "addItems": [
+        "Insect net",
+        "Net trap"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15399188",
+        "revision": 15399188
+      }
+    },
+    {
+      "name": "Briget's Weapons",
+      "status": "stocked",
+      "removeItems": [
+        "Adamant sword",
+        "Black sword",
+        "Bronze sword",
+        "Iron sword",
+        "Mithril sword",
+        "Steel sword"
+      ],
+      "addItems": [
+        "Adamant shortsword",
+        "Black shortsword",
+        "Bronze shortsword",
+        "Iron shortsword",
+        "Mithril shortsword",
+        "Steel shortsword"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15391329",
+        "revision": 15391329
+      }
+    },
+    {
+      "name": "Cam Torum Blacksmith",
+      "status": "stocked",
+      "removeItems": [
+        "Adamant sword",
+        "Bronze sword",
+        "Iron sword",
+        "Mithril sword",
+        "Steel sword"
+      ],
+      "addItems": [
+        "Adamant shortsword",
+        "Bronze shortsword",
+        "Iron shortsword",
+        "Mithril shortsword",
+        "Steel shortsword"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15391326",
+        "revision": 15391326
+      }
+    },
+    {
+      "name": "Elder Strom's Hunting Stall",
+      "status": "stocked",
+      "removeItems": [
+        "Butterfly net",
+        "Net trap (item)"
+      ],
+      "addItems": [
+        "Insect net",
+        "Net trap"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15399196",
+        "revision": 15399196
+      }
+    },
+    {
+      "name": "Imia's Supplies",
+      "status": "stocked",
+      "removeItems": [
+        "Butterfly net",
+        "Net trap (item)"
+      ],
+      "addItems": [
+        "Insect net",
+        "Net trap"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15399191",
+        "revision": 15399191
+      }
+    },
+    {
+      "name": "Nardah Hunter Shop",
+      "status": "stocked",
+      "removeItems": [
+        "Butterfly net",
+        "Net trap (item)"
+      ],
+      "addItems": [
+        "Insect net",
+        "Net trap"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15399179",
+        "revision": 15399179
+      }
+    },
+    {
+      "name": "Quality Weapons Shop",
+      "status": "stocked",
+      "removeItems": [
+        "Adamant sword",
+        "Mithril sword"
+      ],
+      "addItems": [
+        "Adamant shortsword",
+        "Mithril shortsword"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15392122",
+        "revision": 15392122
+      }
+    },
+    {
+      "name": "Scavvo's Rune Store",
+      "status": "stocked",
+      "removeItems": [
+        "Rune sword"
+      ],
+      "addItems": [
+        "Rune shortsword"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15392011",
+        "revision": 15392011
+      }
+    },
+    {
+      "name": "Varrock Swordshop",
+      "status": "stocked",
+      "removeItems": [
+        "Adamant sword",
+        "Black sword",
+        "Bronze sword",
+        "Iron sword",
+        "Mithril sword",
+        "Steel sword"
+      ],
+      "addItems": [
+        "Adamant shortsword",
+        "Black shortsword",
+        "Bronze shortsword",
+        "Iron shortsword",
+        "Mithril shortsword",
+        "Steel shortsword"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15393727",
+        "revision": 15393727
+      }
+    },
+    {
+      "name": "Warrior Guild Armoury",
+      "status": "stocked",
+      "removeItems": [
+        "Adamant sword",
+        "Black sword",
+        "Bronze sword",
+        "Iron sword",
+        "Mithril sword",
+        "Steel sword"
+      ],
+      "addItems": [
+        "Adamant shortsword",
+        "Black shortsword",
+        "Bronze shortsword",
+        "Iron shortsword",
+        "Mithril shortsword",
+        "Steel shortsword"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15391322",
+        "revision": 15391322
+      }
+    },
+    {
+      "name": "White Knight Armoury",
+      "status": "stocked",
+      "removeItems": [
+        "White sword"
+      ],
+      "addItems": [
+        "White shortsword"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15391817",
+        "revision": 15391817
+      }
+    },
+    {
+      "name": "Grand Tree Groceries",
+      "status": "stocked",
+      "removeItems": [
+        "Giant frog legs"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15302629",
+        "revision": 15302629
+      }
+    },
+    {
+      "name": "Zaff's Superior Staffs!",
+      "status": "stocked",
+      "addItems": [
+        "Battlestaff"
+      ],
+      "source": {
+        "url": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15410880",
+        "revision": 15410880
       }
     }
   ]

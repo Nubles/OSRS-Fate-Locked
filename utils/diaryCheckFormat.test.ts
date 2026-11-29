@@ -18,10 +18,10 @@ describe('formatDiaryChecks', () => {
   });
 
   it('names the gloves on the Draynor Manor belladonna task as an item', () => {
-    // Lumbridge & Draynor Diary, Hard 8: "any gloves". The check names the item, as every other check does.
+    // The Belladonna page lists compatible gloves. Some decorative gloves fail the harvest.
     const belladonna = ALL_DIARY_TASKS.find(row => row.id === 'lum_hard_8')!;
     const checks = (belladonna.equipmentRequirements ?? []).map(item => item.manualCheck ?? '');
-    expect(formatDiaryChecks(checks, belladonna.description)).toEqual(['Have: Gloves to pick belladonna (tier-checked)']);
+    expect(formatDiaryChecks(checks, belladonna.description)).toEqual(['Have: gloves that protect against belladonna (such as leather gloves) (tier-checked)']);
   });
 
   it('shortens quest progress to the quest name', () => {

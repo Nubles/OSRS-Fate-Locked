@@ -63,12 +63,36 @@ export const readProgressShare = (storageKey: string): ProgressShareRecord | nul
   return null;
 };
 
-export const writeProgressShare = (storageKey: string, record: ProgressShareRecord | null): void => {
+/** Authorization may change while the snapshot builder loads or a retry waits. */
+export const mayPublishProgress = (storageKey: string, record: ProgressShareRecord): boolean => {
+  const current = readProgressShare(storageKey);
+  return current?.enabled === true && current.id === record.id && current.token === record.token
+    && current.publicLog === record.publicLog;
+};
+
+/** Keep the settings and publisher in sync across open tabs of the profile. */
+export const subscribeProgressShare = (storageKey: string, refresh: () => void): (() => void) => {
+  const onChange = (event: Event) => {
+    if ((event as CustomEvent<ProgressShareEventDetail>).detail?.storageKey === storageKey) refresh();
+  };
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === profileProgressShareKey(storageKey)) refresh();
+  };
+  window.addEventListener(PROGRESS_SHARE_EVENT, onChange);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(PROGRESS_SHARE_EVENT, onChange);
+    window.removeEventListener('storage', onStorage);
+  };
+};
+
+export const writeProgressShare = (storageKey: string, record: ProgressShareRecord | null): boolean => {
   try {
     if (record) localStorage.setItem(profileProgressShareKey(storageKey), JSON.stringify(record));
     else localStorage.removeItem(profileProgressShareKey(storageKey));
   } catch {
-    /* quota: the settings show the stale value, nothing worse */
+    return false;
   }
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<ProgressShareEventDetail>(PROGRESS_SHARE_EVENT, { detail: { storageKey } }));
+  return true;
 };

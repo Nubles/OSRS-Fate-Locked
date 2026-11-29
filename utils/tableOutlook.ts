@@ -3,11 +3,12 @@ import type { GameModeRules } from '../config/gameModes';
 import { QUEST_DATA } from '../data/questData';
 import { ALL_DIARY_TASKS } from '../data/diaryTasks';
 import { BANK_BY_ID } from '../data/banks';
+import type { SeededRun } from './seededRng';
 import { randomUnlockPool } from './gameEngine';
 import { evaluateActivityReadiness } from './activityReadiness';
 import { getUtilityActivityReq } from './utilityReadiness';
 import { evaluateDiaryTaskEligibility, evaluateQuestEligibility, type EligibilityBlocker } from './journalStatus';
-import { chunkUnlocked } from './chunkLocations';
+import { bankInOwnedLand } from './activityAccess';
 import type { TableOutlook } from './tableOutlookText';
 import type { AreaRoutes } from './areaRoutes';
 
@@ -39,8 +40,8 @@ export const OUTLOOK_TABLES: readonly TableType[] = [
 
 const EXAMPLES = 3;
 
-const poolItems = (table: TableType, unlocks: UnlockState, gameModeId?: string, customMode?: GameModeRules): string[] =>
-  randomUnlockPool(unlocks, gameModeId, 'key', table, customMode).map(candidate => candidate.item);
+const poolItems = (table: TableType, unlocks: UnlockState, gameModeId?: string, customMode?: GameModeRules, run?: SeededRun): string[] =>
+  randomUnlockPool(unlocks, gameModeId, 'key', table, customMode, run).map(candidate => candidate.item);
 
 /** Bosses, minigames and guilds: entries that would be Ready the moment they were drawn. */
 export const activityOutlook = (
@@ -58,12 +59,9 @@ export const activityOutlook = (
 };
 
 /** Banks: physical banks (chunk id cx*256+cy) standing in land the run owns. */
-export const bankOutlook = (unlocks: UnlockState, gameModeId?: string, customMode?: GameModeRules): TableOutlook => {
-  const items = poolItems(TableType.BANKS, unlocks, gameModeId, customMode);
-  const inLand = items.filter(id => {
-    const n = Number(id);
-    return Number.isInteger(n) && chunkUnlocked(Math.floor(n / 256), n % 256, unlocks, gameModeId);
-  });
+export const bankOutlook = (unlocks: UnlockState, gameModeId?: string, customMode?: GameModeRules, run?: SeededRun): TableOutlook => {
+  const items = poolItems(TableType.BANKS, unlocks, gameModeId, customMode, run);
+  const inLand = items.filter(id => bankInOwnedLand(id, unlocks, gameModeId));
   return {
     table: TableType.BANKS, kind: 'owned-land', left: items.length, useful: inLand.length,
     examples: inLand.slice(0, EXAMPLES).map(id => BANK_BY_ID[id]?.name ?? id),
@@ -204,6 +202,7 @@ export const tableOutlook = (
   gameModeId?: string,
   customMode?: GameModeRules,
   routing?: OutlookRoutes,
+  run?: SeededRun,
 ): TableOutlook | null => {
   switch (table) {
     case TableType.BOSSES:
@@ -211,7 +210,7 @@ export const tableOutlook = (
     case TableType.GUILDS:
       return activityOutlook(table, unlocks, gameModeId, customMode, routing);
     case TableType.BANKS:
-      return bankOutlook(unlocks, gameModeId, customMode);
+      return bankOutlook(unlocks, gameModeId, customMode, run);
     case TableType.REGIONS:
       return gameModeId === 'chunked' ? null : areaOutlook(unlocks, gameModeId, customMode, routing);
     default:

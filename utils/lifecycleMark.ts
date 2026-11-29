@@ -1,8 +1,8 @@
 /**
- * Proof that this tracker wrote the browser save during a page-hide.
+ * Identifies the exact browser copy the tracker wrote synchronously.
  *
- * Leaving the page writes the newest save to localStorage synchronously, with
- * no time to hash it for the sidecar (`__mirrorMeta`). The next load then sees
+ * On page hide or explicit note save, localStorage gets the newest save before
+ * its asynchronous journal and sidecar (`__mirrorMeta`). The next load can see
  * a save that differs from the recovery journal. Other pages on the same
  * address (nubles.github.io) can produce exactly that state by rewriting the
  * save, so recovery accepts the newer save only when this mark, written just

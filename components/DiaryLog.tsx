@@ -334,36 +334,26 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
             <div
               key={diary.id}
               data-journal-id={diary.id}
-              className={`group relative border rounded-lg overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/40 ${isCompleted ? 'bg-green-900/10 border-green-500/20 opacity-60 hover:opacity-100' : isAvailable ? 'bg-green-900/10 border-green-500/40' : 'bg-[#1a1a1a] border-white/5 opacity-80 hover:opacity-100'} ${highlightedId === diary.id ? 'ring-2 ring-amber-400/70 shadow-[0_0_20px_rgba(251,191,36,0.25)]' : ''}`}
+              className={`group relative border rounded-lg overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/40 ${isCompleted ? 'bg-green-900/10 border-green-500/20' : isAvailable ? 'bg-green-900/10 border-green-500/40' : 'bg-[#1a1a1a] border-white/5'} ${highlightedId === diary.id ? 'ring-2 ring-amber-400/70 shadow-[0_0_20px_rgba(251,191,36,0.25)]' : ''}`}
             >
               {/* Tier accent edge */}
               <div className={`absolute left-0 top-0 bottom-0 w-1 ${diary.tier === 'Elite' ? 'bg-purple-400' : diary.tier === 'Hard' ? 'bg-red-400' : diary.tier === 'Medium' ? 'bg-blue-400' : 'bg-green-400'} ${isCompleted ? 'opacity-40' : 'opacity-80 group-hover:opacity-100'}`} />
-              <div 
-                className="p-3 flex justify-between items-start gap-4 cursor-pointer hover:bg-white/5"
-                onClick={() => setExpandedId(isExpanded && !isSearching ? null : diary.id)}
-                onKeyDown={(event) => {
-                  if (event.target !== event.currentTarget) return;
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    setExpandedId(isExpanded && !isSearching ? null : diary.id);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-expanded={isExpanded}
-                aria-label={`${diary.id} diary`}
-              >
+              <div className="relative p-3 flex justify-between items-start gap-4 hover:bg-white/5">
                 <div className="flex-1 min-w-0">
                   {/* As on a quest card: the tags move down before the name is cut short. */}
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
                     <h3 className={`font-bold text-sm min-w-0 break-words ${isCompleted ? 'text-green-400 line-through' : 'text-gray-200'}`}>
-                      {diary.id}
+                      <button type="button" className="text-left after:absolute after:inset-0"
+                        aria-expanded={isExpanded} aria-label={`${diary.id} diary`}
+                        onClick={() => setExpandedId(isExpanded && !isSearching ? null : diary.id)}>
+                        {diary.id}
+                      </button>
                     </h3>
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded border font-mono font-bold uppercase tracking-wide ${color} border-current opacity-70`}>
+                    <span className={`text-[9px] px-1.5 py-0.5 rounded border font-mono font-bold uppercase tracking-wide ${color} border-current`}>
                       {diary.tier}
                     </span>
                     {hasTasks && (
-                        <span className="text-[9px] text-gray-500 font-mono ml-2">
+                        <span className="text-[9px] text-gray-400 font-mono ml-2">
                             {tasksCompletedCount}/{tasks.length}
                         </span>
                     )}
@@ -396,7 +386,7 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                             style={{ width: `${dReqPct}%` }}
                           />
                         </div>
-                        <span className="text-[9px] text-gray-600 font-mono whitespace-nowrap shrink-0">
+                        <span className="text-[9px] text-gray-400 font-mono whitespace-nowrap shrink-0">
                           {dTotalMet}/{dTotalReqs} reqs
                         </span>
                       </div>
@@ -409,7 +399,7 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="text-[9px] px-1.5 py-0.5 rounded flex items-center gap-1 border bg-amber-900/10 text-amber-400 border-amber-500/30 hover:bg-amber-900/25 transition-colors"
+                              className="relative z-10 text-[9px] px-1.5 py-0.5 rounded flex items-center gap-1 border bg-amber-900/10 text-amber-400 border-amber-500/30 hover:bg-amber-900/25 transition-colors"
                               title={`Wiki: ${q}`}
                             >
                               <BookOpen size={7} /> {q} <ArrowUpRight size={7} />
@@ -488,98 +478,98 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                             <div
                               key={task.id}
                               data-diary-task-row={task.id}
-                              className={`w-full flex flex-wrap items-start gap-2 p-2 rounded group ${(isCompleted || isTaskDone) ? 'cursor-default opacity-70' : 'hover:bg-white/5'}`}
+                              className={`w-full flex flex-wrap items-start gap-2 p-2 rounded group ${(isCompleted || isTaskDone) ? 'cursor-default' : 'hover:bg-white/5'}`}
                             >
-                              <button
-                                onClick={(e) => handleTaskToggle(task, e)}
-                                disabled={isCompleted || isTaskDone}
-                                aria-label={completionLabel}
-                                className={`min-w-0 flex-1 flex items-start gap-3 text-left ${(isCompleted || isTaskDone) ? 'cursor-default' : 'cursor-pointer'}`}
-                              >
+                              <div className="relative min-w-0 flex-1 flex items-start gap-3 text-left">
                                 <div className={`mt-0.5 ${isTaskDone ? 'text-green-400' : 'text-gray-600 group-hover:text-gray-400'}`}>
                                   {isTaskDone ? <CheckSquare size={14} /> : <Square size={14} />}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <span className={`text-xs ${isTaskDone ? 'text-gray-400 line-through' : 'text-gray-300'}`}>{task.description}</span>
+                                  <button aria-label={completionLabel} type="button" disabled={isCompleted || isTaskDone}
+                                    onClick={(e) => handleTaskToggle(task, e)}
+                                    aria-describedby={hasReqs && !isTaskDone ? `diary-reqs-${task.id}` : undefined}
+                                    className={`text-left text-xs after:absolute after:inset-0 ${isTaskDone ? 'text-gray-400 line-through' : 'text-gray-300'}`}>
+                                    {task.description}
+                                  </button>
                                   {canDoNow && (
                                     <span className="ml-1.5 align-middle text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-900/25 text-emerald-400 border border-emerald-500/30">
                                       Can do now
                                     </span>
                                   )}
                                   {hasReqs && !isTaskDone && (
-                                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                                    <div id={`diary-reqs-${task.id}`} className="flex flex-wrap gap-1.5 mt-1.5">
                                       {skillRequirements.filter(([skill, level]) => meetsSkillRequirement(unlocks, skill, level as number)).map(([skill, level]) => (
-                                        <span key={skill} className="text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 border-white/5 text-gray-500 bg-black/30">
+                                        <span key={skill} className="text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 border-white/5 text-gray-400 bg-black/30">
                                           <WikiIcon file={`${skill}_icon.png`} alt="" size={8} /> {skill} {level as number}
                                         </span>
                                       ))}
                                       {/* Items awaiting confirmation appear once, as Confirm chips below. */}
                                       {task.items?.filter(item => !taskEligibility.manualChecks.includes(item)).map(item => (
-                                        <span key={item} className="text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 border-white/5 text-gray-500 bg-black/30">
+                                        <span key={item} className="text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 border-white/5 text-gray-400 bg-black/30">
                                           <WikiIcon file="Inventory.png" alt="" size={8} /> {item}
                                         </span>
                                       ))}
                                       {task.merchants?.map(merchant => (
-                                        <span key={merchant} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.merchants.includes(merchant) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={merchant} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.merchants.includes(merchant) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Lock size={8} /> {merchant}
                                         </span>
                                       ))}
                                       {task.arcana?.map(arcana => (
-                                        <span key={arcana} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.arcana.includes(arcana) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={arcana} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.arcana.includes(arcana) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Lock size={8} /> {arcana}
                                         </span>
                                       ))}
                                       {task.mobility?.map(mobility => (
-                                        <span key={mobility} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.mobility.includes(mobility) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={mobility} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.mobility.includes(mobility) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Lock size={8} /> {mobility}
                                         </span>
                                       ))}
                                       {task.bosses?.map(boss => (
-                                        <span key={boss} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.bosses.includes(boss) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={boss} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.bosses.includes(boss) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Lock size={8} /> {boss}
                                         </span>
                                       ))}
                                       {task.anyOfBosses?.map(group => (
-                                        <span key={group.join('|')} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${group.some(boss => unlocks.bosses.includes(boss)) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={group.join('|')} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${group.some(boss => unlocks.bosses.includes(boss)) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Lock size={8} /> {group.join(' or ')}
                                         </span>
                                       ))}
                                       {task.minigames?.map(minigame => (
-                                        <span key={minigame} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.minigames.includes(minigame) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={minigame} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unlocks.minigames.includes(minigame) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Lock size={8} /> {minigame}
                                         </span>
                                       ))}
                                       {task.guilds?.map(guild => (
-                                        <span key={guild} data-diary-unlock="guild" className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${(unlocks.guilds ?? []).includes(guild) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={guild} data-diary-unlock="guild" className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${(unlocks.guilds ?? []).includes(guild) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Flag size={8} /> {guild}
                                         </span>
                                       ))}
                                       {task.farming?.map(patch => (
-                                        <span key={patch} data-diary-unlock="farming" className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${(unlocks.farming ?? []).includes(patch) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={patch} data-diary-unlock="farming" className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${(unlocks.farming ?? []).includes(patch) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Sprout size={8} /> {farmingPatchLabel(patch)}
                                         </span>
                                       ))}
                                       {task.housing?.map(room => (
-                                        <span key={room} data-diary-unlock="housing" className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${(unlocks.housing ?? []).includes(room) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={room} data-diary-unlock="housing" className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${(unlocks.housing ?? []).includes(room) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Home size={8} /> {room}
                                         </span>
                                       ))}
                                       {task.slayerUnlocks?.map(reward => (
-                                        <span key={reward} data-diary-unlock="slayer" className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${(unlocks.slayerUnlocks ?? []).includes(reward) ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        <span key={reward} data-diary-unlock="slayer" className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${(unlocks.slayerUnlocks ?? []).includes(reward) ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <Skull size={8} /> {reward}
                                         </span>
                                       ))}
                                       {task.equipmentRequirements?.map(requirement => {
                                         const waived = requirement.unlessDiary && unlocks.diaries.includes(requirement.unlessDiary);
                                         const met = !taskEligibility.blockers.some(blocker => blocker.kind === 'equipment' && blocker.slot === requirement.slot);
-                                        return <span key={requirement.slot} title={requirement.reason} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${met ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                        return <span key={requirement.slot} title={requirement.reason} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${met ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                           <WikiIcon file={waived ? "Achievement_Diaries_icon.png" : SLOT_CONFIG[requirement.slot]?.file ?? "Worn_Equipment.png"} alt="" size={8} /> {waived ? `${requirement.unlessDiary} reward` : `${requirement.slot} T${requirement.tier}: ${requirement.reason}`}
                                         </span>;
                                       })}
                                       {withSkillGateQuests(task.quests, task.skills).map(q => {
                                         const met = unlocks.quests.includes(q);
                                         return (
-                                          <span key={q} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${met ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
+                                          <span key={q} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${met ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}>
                                             <BookOpen size={8} /> {q}
                                           </span>
                                         );
@@ -587,7 +577,7 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                                       {task.questPoints !== undefined && (() => {
                                         const label = `Quest Points ${task.questPoints}`;
                                         const met = !taskEligibility.blockers.some(blocker => blocker.label === label);
-                                        return <span className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${met ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}><BookOpen size={8} /> {label}</span>;
+                                        return <span className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${met ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}><BookOpen size={8} /> {label}</span>;
                                       })()}
                                       {taskEligibility.manualChecks.map(requirement => (
                                         <span key={requirement} className="text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 border-cyan-500/30 text-cyan-300 bg-cyan-900/10">
@@ -599,14 +589,14 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                                         return (
                                           <span
                                             title={unmet ? routesTitle(unmet) : undefined}
-                                            className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unmet ? 'border-red-500/30 text-red-400 bg-red-900/10' : 'border-white/5 text-gray-500 bg-black/30'}`}
+                                            className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unmet ? 'border-red-500/30 text-red-400 bg-red-900/10' : 'border-white/5 text-gray-400 bg-black/30'}`}
                                           >
                                             <BookOpen size={8} /> One of: {alternativeLabel}
                                           </span>
                                         );
                                       })()}
                                       {anyRegionAlternativeLabel && (
-                                        <span className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${taskEligibility.blockers.some(blocker => blocker.kind === 'alternative' && blocker.label === anyRegionAlternativeLabel) ? 'border-red-500/30 text-red-400 bg-red-900/10' : 'border-white/5 text-gray-500 bg-black/30'}`}>
+                                        <span className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${taskEligibility.blockers.some(blocker => blocker.kind === 'alternative' && blocker.label === anyRegionAlternativeLabel) ? 'border-red-500/30 text-red-400 bg-red-900/10' : 'border-white/5 text-gray-400 bg-black/30'}`}>
                                           <MapPin size={8} /> Any area: {anyRegionAlternativeLabel}
                                         </span>
                                       )}
@@ -624,12 +614,12 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                                       ))}
                                       {[task.combatLevel ? `Combat level ${task.combatLevel}` : undefined, task.allQuests ? 'All quests' : undefined, task.anySkillLevel ? `Any skill ${task.anySkillLevel}` : undefined].filter((label): label is string => Boolean(label)).map(label => {
                                         const met = !taskEligibility.blockers.some(blocker => blocker.label === label);
-                                        return <span key={label} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${met ? 'border-white/5 text-gray-500 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}><WikiIcon file={label.startsWith("Combat level") ? "Combat_icon.png" : label.startsWith("Any skill") ? "Stats_icon.png" : "Quest_point_icon.png"} alt="" size={8} /> {label}</span>;
+                                        return <span key={label} className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${met ? 'border-white/5 text-gray-400 bg-black/30' : 'border-red-500/30 text-red-400 bg-red-900/10'}`}><WikiIcon file={label.startsWith("Combat level") ? "Combat_icon.png" : label.startsWith("Any skill") ? "Stats_icon.png" : "Quest_point_icon.png"} alt="" size={8} /> {label}</span>;
                                       })}
                                     </div>
                                   )}
                                 </div>
-                              </button>
+                              </div>
 
                               <a
                                 href={getDiaryWikiLink(task.tierId)}
@@ -683,7 +673,7 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                                   </div>)}
                                   {regionRequirements.map(({ region, chunk, optional }) => {
                                     const isUnlocked = optional || isAreaReachable(region, unlocks, gameModeId);
-                                    const cls = isUnlocked ? 'border-white/5 text-gray-500 bg-black/30 hover:bg-white/5' : 'border-red-500/30 text-red-400 bg-red-900/10 hover:bg-red-900/20';
+                                    const cls = isUnlocked ? 'border-white/5 text-gray-400 bg-black/30 hover:bg-white/5' : 'border-red-500/30 text-red-400 bg-red-900/10 hover:bg-red-900/20';
                                     return (
                                       <button
                                         key={region}

@@ -160,7 +160,8 @@ export function buildInteriorContent(data, registry, encode, accessPolicy = poli
   // A reviewed map tile can establish an interior even before the pinned export lists its content.
   for (const [id, rule] of Object.entries(accessPolicy.records ?? {})) {
     if (rule.mapTile && !interiors[id]) {
-      interiors[id] = { name: nameOf(id), content: {}, entrances: routes(id), requirements: {} };
+      const record = rule.content ?? {};
+      interiors[id] = { name: nameOf(id), content: encode(record, id), entrances: routes(id), requirements: entityRequirements(id, record) };
     }
   }
   return interiors;

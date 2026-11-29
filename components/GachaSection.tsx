@@ -115,7 +115,6 @@ export const SpendCard: React.FC<SpendCardProps> = ({
         type="button"
         onClick={onClick}
         disabled={!isClickable}
-        aria-label={`Unlock from ${label}`}
         title={blocked && !complete ? 'No entry here is eligible yet — open more locations or quests first.' : undefined}
         className={`relative overflow-hidden rounded-lg border-2 w-full text-left group flex flex-col p-2.5 min-h-[104px] transition-all duration-200 active:scale-[0.98]
         ${isClickable
@@ -132,7 +131,7 @@ export const SpendCard: React.FC<SpendCardProps> = ({
       {/* Top: icon + price / done */}
       <div className={`flex justify-between items-start w-full relative z-10 transition-opacity duration-300 ${dim}`}>
         <div className={`w-8 h-8 rounded-lg bg-black/40 border border-white/10 shadow-inner flex items-center justify-center shrink-0 ${a.icon} group-hover:scale-110 transition-transform duration-300`}>
-           {iconSrc ? <img src={iconSrc} alt={label} className="w-[18px] h-[18px] object-contain drop-shadow-md" /> : (Icon && <Icon size={18} strokeWidth={1.6} />)}
+           {iconSrc ? <img src={iconSrc} alt="" className="w-[18px] h-[18px] object-contain drop-shadow-md" /> : (Icon && <Icon size={18} strokeWidth={1.6} />)}
         </div>
         {complete ? (
            <span className="flex items-center gap-1 px-1.5 py-0.5 bg-emerald-900/40 text-emerald-300 text-[9px] font-bold uppercase rounded border border-emerald-700/50 tracking-wider"><Check size={10} strokeWidth={3} />Done</span>
@@ -148,8 +147,8 @@ export const SpendCard: React.FC<SpendCardProps> = ({
 
       {/* Title */}
       <div className={`relative z-10 mt-1.5 flex-1 transition-opacity duration-300 ${dim}`}>
-          <h3 className={`text-sm font-bold text-gray-100 ${a.titleHover} transition-colors leading-tight break-words`}>{label}</h3>
-          <p className="text-[9px] text-gray-500 font-mono mt-0.5 uppercase break-words leading-tight">{subLabel}</p>
+          <h3 className={`text-sm font-bold text-gray-100 ${a.titleHover} transition-colors leading-tight break-words`}><span className="sr-only">Unlock from</span> {label}</h3>
+          <p className="text-[9px] text-gray-400 font-mono mt-0.5 uppercase break-words leading-tight">{subLabel}</p>
           {outlook && !complete && (
             <p className="text-[10px] text-amber-200/80 mt-0.5 leading-tight" title={`If drawn now: ${outlook.line} A Key still draws from the whole table.`}>
               {outlook.short}
@@ -170,7 +169,7 @@ export const SpendCard: React.FC<SpendCardProps> = ({
             <div className={`h-full ${complete ? 'bg-emerald-400' : a.bar} rounded-full transition-all duration-700 ease-out`} style={{ width: `${complete ? 100 : pct}%` }} />
           </div>
         </div>
-        <span className="text-[9px] font-mono text-gray-400 font-bold shrink-0 leading-none">{unlocked}<span className="text-gray-600">/{total}</span></span>
+        <span className="text-[9px] font-mono text-gray-400 font-bold shrink-0 leading-none">{unlocked}<span className="text-gray-400">/{total}</span></span>
         {isClickable && (
           <span className={`flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider shrink-0 ${a.ctaText} ${a.titleHover} transition-colors`}>
             Unlock <Dices size={11} className="group-hover:rotate-[24deg] transition-transform duration-300" />
@@ -203,7 +202,7 @@ export interface SpendCategory { type: TableType; label: string; subLabel: strin
  * layout so both read the same tables, counts and roll handlers.
  */
 export const useSpendModel = () => {
-  const { keys, specialKeys, chaosKeys, keysOwed, unlocks, rollUnlock, pendingUnlock, animationsEnabled, gameModeId, customMode } = useGame();
+  const { keys, specialKeys, chaosKeys, keysOwed, unlocks, rollUnlock, pendingUnlock, animationsEnabled, gameModeId, customMode, rngSeed, rngVersion } = useGame();
   const isChunked = gameModeId === 'chunked';
   const bankLocks = bankLocksActive(gameModeId, customMode);
 
@@ -214,10 +213,10 @@ export const useSpendModel = () => {
   const rollable = useMemo(() => {
     const result = new Map<TableType, boolean>();
     for (const table of Object.values(TableType)) {
-      result.set(table, randomUnlockPool(unlocks, gameModeId, 'key', table, customMode).length > 0);
+      result.set(table, randomUnlockPool(unlocks, gameModeId, 'key', table, customMode, { rngSeed, rngVersion }).length > 0);
     }
     return result;
-  }, [unlocks, gameModeId, customMode]);
+  }, [unlocks, gameModeId, customMode, rngSeed, rngVersion]);
   // One chunk count everywhere: owned land chunks, the start chunk included.
   const chunkCount = chunkTotals(unlocks);
 
@@ -339,15 +338,15 @@ const ClassicGachaSection: React.FC = () => {
                     <div className="p-2 bg-black/40 rounded-full border border-white/10 grayscale opacity-50"><Dna className="text-gray-500 w-5 h-5" /></div>
                     <div>
                         <h3 className="text-gray-400 font-bold uppercase tracking-widest text-xs">Chaos Keys</h3>
-                        <p className="text-[10px] text-gray-600 font-mono flex items-center gap-1">
+                        <p className="text-[10px] text-gray-400 font-mono flex items-center gap-1">
                            <AlertTriangle size={10} className="shrink-0" /> Guaranteed at skill levels {andList(SKILL_CHAOS_MILESTONES)}, plus a {LEVEL_CHAOS_CHANCE}% chance on any level-up
                         </p>
                     </div>
                 </div>
                 {/* Total Level Stat */}
                 <div className="text-right">
-                    <span className="text-xs font-bold text-gray-500 block">{totalLevel}</span>
-                    <span className="text-[9px] text-gray-700 uppercase tracking-wide">Total Level</span>
+                    <span className="text-xs font-bold text-gray-400 block">{totalLevel}</span>
+                    <span className="text-[9px] text-gray-400 uppercase tracking-wide">Total Level</span>
                 </div>
             </div>
         )}

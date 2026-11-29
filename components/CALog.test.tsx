@@ -15,6 +15,18 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); game.unlocks.cas = []; game.unlocks.completedTasks = []; });
 describe('CA reward filters', () => {
+  it('keeps disclosure, reward, task and Wiki controls independently focusable', () => {
+    render(<CALog />);
+    const disclosure = screen.getByRole('button', { name: /^Easy Tier,/ });
+    expect(disclosure.tagName).toBe('BUTTON');
+    fireEvent.click(disclosure);
+    expect(disclosure.getAttribute('aria-expanded')).toBe('true');
+    const tier = disclosure.closest('[data-journal-id]')!;
+    expect(tier.querySelector('button[aria-label*="reward tier"]')).toBeTruthy();
+    expect(tier.querySelector('a[href]')).toBeTruthy();
+    expect(tier.querySelector('button button, button a, [role="button"] button')).toBeNull();
+  });
+
   it('shows no available rewards and six locked tiers at zero points', () => {
     render(<CALog />);
     fireEvent.click(screen.getByRole('button', { name: /Available\s*0/i }));

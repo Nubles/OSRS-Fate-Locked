@@ -49,7 +49,7 @@ export const DiaryHeatmap: React.FC<{ onPick: (diaryId: string) => void }> = ({ 
         {open ? <ChevronDown size={12} className="text-gray-500" /> : <ChevronRight size={12} className="text-gray-500" />}
         <LayoutGrid size={12} className="text-green-300" />
         <span className="text-[11px] font-bold uppercase tracking-wider text-green-200/90">Diary map</span>
-        <div className="ml-auto flex items-center gap-2 text-[9px] text-gray-500">
+        <div className="ml-auto flex items-center gap-2 text-[9px] text-gray-400">
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-emerald-500/80" />done</span>
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-500/80" />ready</span>
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-sky-500/70" />almost</span>
@@ -60,7 +60,7 @@ export const DiaryHeatmap: React.FC<{ onPick: (diaryId: string) => void }> = ({ 
         <div className="px-2 pb-2 overflow-x-auto">
           <div className="grid gap-1 min-w-[220px]" style={{ gridTemplateColumns: '78px repeat(4, 1fr)' }}>
             <div />
-            {TIERS.map(t => <div key={t} className="text-[9px] text-gray-600 text-center pb-0.5">{t}</div>)}
+            {TIERS.map(t => <div key={t} className="text-[9px] text-gray-400 text-center pb-0.5">{t}</div>)}
             {areas.map(area => (
               <React.Fragment key={area}>
                 <div className="text-[10px] text-gray-400 flex items-center truncate pr-1" title={area}>{area}</div>

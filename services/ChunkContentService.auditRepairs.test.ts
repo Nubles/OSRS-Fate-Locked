@@ -13,6 +13,45 @@ const first = (name: string) => [...new Set(service.entityLocations(name, ['ques
   .filter(loc => loc.role === 'first').map(loc => `${loc.cx},${loc.cy}`))].sort();
 
 describe('reviewed second-audit content repairs', () => {
+  it('keeps Archive spawns and Prison course rewards on the verified interior routes', () => {
+    expect(service.contentFor(43, 62)?.quests['The Graveyard']).toBe('step');
+    expect(service.taskRequirements('Chest (The Graveyard)', 'object', 43, 62)).toContain('The Graveyard: reached the island with Volf or an ice-ready boat');
+    for (const item of ['Mithril pickaxe', 'Jug of wine']) {
+      const rows = service.itemSourceRecords(item).filter(r => r.sourceId === '16470');
+      expect(rows.map(r => [r.cx, r.cy])).toEqual(expect.arrayContaining([[49, 49], [50, 50]]));
+      for (const row of rows) expect(row.rawRequirements.map(r => r.raw)).toContain('While Guthix Sleeps Complete the quest');
+    }
+    for (const [chest, sourceId] of [['Chest (Ghostly sail fabric)', '10915'], ['Chest (Prison of Ræun)', '10660']]) {
+      const requirements = service.entityRequirementOptions(chest, 'object', 43, 62, sourceId).flat().map(r => r.raw);
+      expect(requirements).toEqual(expect.arrayContaining(['The Graveyard Complete the quest', '65 Agility', '65 Thieving', expect.stringContaining('lockpick')]));
+      expect(requirements.some(r => r.includes('ring of visibility'))).toBe(sourceId === '10915');
+    }
+  });
+
+  it('keeps quest-locked stock separate from ordinary wares at the same shop', () => {
+    for (const [shop, item, requirement] of [
+      ['Temple Supplies', 'Law talisman', 'Troll Stronghold Complete the quest'],
+      ['Temple Supplies', 'Death talisman', "Mourning's End Part II Complete the quest"],
+      ['Temple Supplies', 'Blood talisman', 'Sins of the Father Complete the quest'],
+      ["Zaff's Superior Staffs!", 'Battlestaff', 'What Lies Below 9'],
+      ["Raetul and Co's Cloth Store", 'Desert boots', 'Contact! Complete the quest'],
+    ]) {
+      const rows = service.itemSourceRecords(item).filter(row => row.hostName === shop);
+      expect(rows.length, shop).toBeGreaterThan(0);
+      for (const row of rows) expect(row.rawRequirements.map(req => req.raw)).toContain(requirement);
+    }
+    const robes = service.itemSourceRecords('Desert robe').filter(row => row.hostName === "Raetul and Co's Cloth Store");
+    expect(robes.length).toBeGreaterThan(0);
+    for (const row of robes) expect(row.rawRequirements.map(req => req.raw)).not.toContain('Contact! Complete the quest');
+    const shop = "Justine's stuff for the Last Shopper Standing";
+    const eligibility = "Win a game of Last Man Standing or complete Pete Kayer's final challenge";
+    for (const item of ['Rune pouch note', 'Guthixian icon']) {
+      expect(service.shopItemRequirements(shop, item, 49, 56)).toContain(eligibility);
+    }
+    expect(service.shopItemRequirements(shop, 'Rune pouch', 49, 56)).toEqual([]);
+    expect(service.shopItemRequirements(shop, "Victor's cape (500)", 49, 56)).toEqual(['Win 500 competitive Last Man Standing games']);
+  });
+
   it('retains diary and clue evidence from named interiors without duplicate diary refs', () => {
     expect(service.contentFor(46, 51)?.diaries.Falador.split(',').map(s => s.trim())).toContain('HD3');
     expect(service.contentFor(47, 52)?.diaries.Falador.split(',').map(s => s.trim())).toContain('EA9');

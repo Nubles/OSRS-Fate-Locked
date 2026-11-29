@@ -60,6 +60,7 @@ describe('MonsterService pinned targets', () => {
       rangedDefence: { light: 90, standard: 90, heavy: 90 } });
     // 24 November 2026 capture. Wiki "Nex" (rev 15395228): dcrush = 35 since 20 October 2026.
     expect(service.byName('Nex')?.def.crush).toBe(35);
+    expect(service.byName('Xarth')?.hp).toBe(2450);
     // The Fractured Archive (20 October 2026). Wiki "Ocellus" (rev 15410252) and
     // "Archive Guardian" (rev 15409785).
     expect(service.versionsOf('Ocellus').map(m => [m.version, m.hp, m.defLevel]))

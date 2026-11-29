@@ -4785,7 +4785,8 @@
         {
           "label": "1 Raiments of the Eye piece (Head) and an abyssal lantern, Falador ruins",
           "skills": {
-            "Runecraft": 77
+            "Runecraft": 77,
+            "Firemaking": 30
           },
           "items": [
             "1 Raiments of the Eye piece",
@@ -4812,7 +4813,8 @@
         {
           "label": "1 Raiments of the Eye piece (Head) and an abyssal lantern, through the Abyss",
           "skills": {
-            "Runecraft": 77
+            "Runecraft": 77,
+            "Firemaking": 30
           },
           "items": [
             "1 Raiments of the Eye piece",
@@ -4850,7 +4852,8 @@
         {
           "label": "1 Raiments of the Eye piece (Body) and an abyssal lantern, Falador ruins",
           "skills": {
-            "Runecraft": 77
+            "Runecraft": 77,
+            "Firemaking": 30
           },
           "items": [
             "1 Raiments of the Eye piece",
@@ -4877,7 +4880,8 @@
         {
           "label": "1 Raiments of the Eye piece (Body) and an abyssal lantern, through the Abyss",
           "skills": {
-            "Runecraft": 77
+            "Runecraft": 77,
+            "Firemaking": 30
           },
           "items": [
             "1 Raiments of the Eye piece",
@@ -4915,7 +4919,8 @@
         {
           "label": "1 Raiments of the Eye piece (Legs) and an abyssal lantern, Falador ruins",
           "skills": {
-            "Runecraft": 77
+            "Runecraft": 77,
+            "Firemaking": 30
           },
           "items": [
             "1 Raiments of the Eye piece",
@@ -4942,7 +4947,8 @@
         {
           "label": "1 Raiments of the Eye piece (Legs) and an abyssal lantern, through the Abyss",
           "skills": {
-            "Runecraft": 77
+            "Runecraft": 77,
+            "Firemaking": 30
           },
           "items": [
             "1 Raiments of the Eye piece",
@@ -4980,7 +4986,8 @@
         {
           "label": "1 Raiments of the Eye piece (Boots) and an abyssal lantern, Falador ruins",
           "skills": {
-            "Runecraft": 77
+            "Runecraft": 77,
+            "Firemaking": 30
           },
           "items": [
             "1 Raiments of the Eye piece",
@@ -5007,7 +5014,8 @@
         {
           "label": "1 Raiments of the Eye piece (Boots) and an abyssal lantern, through the Abyss",
           "skills": {
-            "Runecraft": 77
+            "Runecraft": 77,
+            "Firemaking": 30
           },
           "items": [
             "1 Raiments of the Eye piece",
@@ -6288,7 +6296,7 @@
       "tier": "Hard",
       "tierId": "Fremennik Hard",
       "ordinal": 9,
-      "description": "Obtain the Blast Furnace Foremans permission to use the Blast Furnace for free.",
+      "description": "Obtain the Blast Furnace Foreman's permission to use the Blast Furnace for free.",
       "skills": {
         "Smithing": 60
       },
@@ -6303,7 +6311,7 @@
       "questProgress": [
         {
           "quest": "The Giant Dwarf",
-          "label": "Reached the required progress in The Giant Dwarf for: Obtain the Blast Furnace Foremans permission to use the Blast Furnace for free."
+          "label": "Started The Giant Dwarf and can reach the Blast Furnace in Keldagrim"
         }
       ],
       "minigames": [
@@ -11544,7 +11552,7 @@
           "slot": "Gloves",
           "tier": 1,
           "reason": "Gloves to pick belladonna",
-          "manualCheck": "Have Gloves to pick belladonna and confirm that the specific item is permitted by your equipment tier"
+          "manualCheck": "Have gloves that protect against belladonna (such as leather gloves) and confirm that the specific item is permitted by your equipment tier"
         }
       ]
     },

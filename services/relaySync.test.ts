@@ -22,6 +22,8 @@ describe('RelaySyncService', () => {
 
   beforeEach(() => {
     vi.resetModules();
+    // Replacing a pairing retires its old code in the background.
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 204 })));
     for (const key of Object.keys(storage)) delete storage[key];
     tokenByte = 7;
     setItem = vi.fn((key: string, value: string) => {
@@ -97,6 +99,21 @@ describe('RelaySyncService', () => {
     expect(service.code).toBe(firstCode);
     expect(service.pushRequestRevision).toBe(revision);
     expect(JSON.parse(storage[SESSION_KEY]).code).toBe(firstCode);
+  });
+
+  it('keeps the claimed write token when the same pairing link is confirmed again', async () => {
+    const { RelaySyncService } = await import('./relaySync');
+    const first = new RelaySyncService();
+    const otherTab = new RelaySyncService();
+    const code = 'a'.repeat(32);
+    expect(first.adoptCode(code, 'main')).toBe(true);
+    const original = JSON.parse(storage[SESSION_KEY]);
+    // The link may open in a tab before the other tab's storage event arrives.
+    expect(otherTab.adoptCode(code, 'alt')).toBe(true);
+    expect(JSON.parse(storage[SESSION_KEY])).toEqual({ ...original, profileId: 'alt' });
+    expect(otherTab.adoptCode(code, 'alt')).toBe(true);
+    expect(JSON.parse(storage[SESSION_KEY]).token).toBe(original.token);
+    expect(otherTab.pushRequestRevision).toBe(2);
   });
 
   it('uses a revision signal for retry and reports current build failures', async () => {

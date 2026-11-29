@@ -37,6 +37,21 @@ export interface ChangelogRelease {
  */
 export const CHANGELOG_RELEASES = [
   {
+    id: '2026-11-29-tracker-review',
+    title: 'Gear, banks and safer saves',
+    date: '2026-11-29',
+    sections: {
+      fixed: [
+        'The Equipment Lab uses the latest Wiki gear stats, and the kill planner uses 2,450 Hitpoints for Xarth.',
+        'The Resource Engine counts the runes and coins for Plank Make and the runes needed to enchant jewellery.',
+        'The Archive lobby has its own bank, Prison chests check their requirements, and Falador Elite checks Firemaking for willow logs in the lantern.',
+        'Opening the tracker in two tabs is safer for RuneLite pairing, shared progress and Discord unlock announcements.',
+        'When reading your newest online backup fails, you can restore the previous copy if one is available.',
+        'Save Note protects your edit if you reload immediately. You can reach skill levels, guides, notes and roll odds separately with a keyboard.',
+      ],
+    },
+  },
+  {
     id: '2026-11-27-four-quest-routes',
     title: 'Four quest routes checked',
     date: '2026-11-27',

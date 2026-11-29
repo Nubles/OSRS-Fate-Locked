@@ -102,7 +102,7 @@ html[data-ui="osrs"] .ospend-pick { flex: 1; min-height: 0; display: flex; flex-
 html[data-ui="osrs"] .ospend-pick-slot { width: 128px; height: 116px; }
 html[data-ui="osrs"] .ospend-pick-slot img { width: 108px; height: 96px; }
 html[data-ui="osrs"] .ospend-pick-dialog { width: min(470px, 100%); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 14px; text-align: center; }
-html[data-ui="osrs"] .ospend-opt { all: unset; cursor: pointer; font: var(--osrs-fs, 16px) 'RS', sans-serif; color: #0000ff; text-align: center; }
+html[data-ui="osrs"] .ospend-opt { all: unset; cursor: pointer; font: var(--osrs-fs, 16px) 'RS', sans-serif; color: #0000a8; text-align: center; }
 html[data-ui="osrs"] .ospend-opt:hover { color: #fff; text-shadow: 1px 1px 0 #000; }
 html[data-ui="osrs"] .ospend-opt:focus-visible { outline: 1px solid #0000ff; }
 html[data-ui="osrs"] .ospend-opt[disabled] { cursor: default; color: #5c5244; }
@@ -161,8 +161,8 @@ html[data-ui="osrs"] .ohist-fwords { display: flex; flex-direction: column; line
 html[data-ui="osrs"] .ohist-flabel { font: var(--osrs-fs, 16px) 'RS', sans-serif; }
 html[data-ui="osrs"] .ohist-fcount { font: var(--osrs-fs, 16px) 'RSSmall', sans-serif; color: #00ff00; }
 html[data-ui="osrs"] .ohist-compact .ohist-ftab img { width: 18px; height: 16px; }
-html[data-ui="osrs"] input.ohist-search[type="text"] { all: unset; flex: 1; min-width: 0; font: var(--osrs-fs, 16px) 'RS', sans-serif; color: #0000ff; text-shadow: none; }
-html[data-ui="osrs"] input.ohist-search::placeholder { color: #0000ff; opacity: .7; }
+html[data-ui="osrs"] input.ohist-search[type="text"] { all: unset; flex: 1; min-width: 0; font: var(--osrs-fs, 16px) 'RS', sans-serif; color: #0000a8; text-shadow: none; }
+html[data-ui="osrs"] input.ohist-search::placeholder { color: #0000a8; opacity: 1; }
 html[data-ui="osrs"] .ohist-detail { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; }
 
 /* Key summary (the Keys panel's History tab): a table per source, three facts, the pointer to the chatbox. */

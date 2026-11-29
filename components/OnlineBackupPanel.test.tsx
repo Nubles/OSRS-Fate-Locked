@@ -179,6 +179,39 @@ describe('OnlineBackupPanel', () => {
     await waitFor(() => expect(game.importSave).toHaveBeenCalledWith({ history: [1, 2, 3, 4], keys: 5 }));
   });
 
+  it('offers the previous copy if reading the newest backup is interrupted', async () => {
+    backup.fetchBackup.mockImplementation(async (_base, _keys, copy) => {
+      if (copy === 'latest') throw new TypeError('response body interrupted');
+      return { ok: true, envelope: 'older', updatedAt: Date.now() };
+    });
+    const user = userEvent.setup();
+    render(<OnlineBackupPanel />);
+    await user.type(screen.getByRole('textbox', { name: 'Backup code' }), CODE);
+    await user.click(screen.getByRole('button', { name: 'Find backup' }));
+    expect(await screen.findByTestId('online-backup-found-previous')).toBeTruthy();
+    expect(screen.getByText('Older copy, kept from an earlier backup')).toBeTruthy();
+  });
+
+  it('discards a backup lookup if the player edits the code before it finishes', async () => {
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    backup.fetchBackup.mockImplementation(async () => {
+      await pending;
+      return { ok: true, envelope: 'old-code', updatedAt: Date.now() };
+    });
+    const user = userEvent.setup();
+    render(<OnlineBackupPanel />);
+    const input = screen.getByRole('textbox', { name: 'Backup code' });
+    await user.type(input, CODE);
+    await user.click(screen.getByRole('button', { name: 'Find backup' }));
+    await user.clear(input);
+    await user.type(input, '1'.repeat(20));
+    finish();
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Find backup' }) as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.queryByTestId('online-backup-found-latest')).toBeNull();
+    expect(screen.queryByTestId('online-backup-found-previous')).toBeNull();
+  });
+
   it('explains a code that finds nothing, a relay out of reach, and a mistyped code', async () => {
     const user = userEvent.setup();
     render(<OnlineBackupPanel />);

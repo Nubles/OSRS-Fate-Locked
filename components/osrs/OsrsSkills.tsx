@@ -150,6 +150,7 @@ export const OsrsSkills: React.FC<Props> = ({
               else if (canLevel) onLevelUp(skill);
             };
             const isMainActionable = canUnlockStart || canLevel;
+            const skillLabel = `${skill}, level ${level}${isUnlocked ? `, tier ${tier}, methods ${methodRange}` : ', locked'}`;
             const oddsDescriptionId = `skill-roll-odds-${skill.toLowerCase().replace(/\s+/g, '-')}`;
 
             // The trimmed query, as the No skills match note reads it.
@@ -178,14 +179,6 @@ export const OsrsSkills: React.FC<Props> = ({
                 data-examine-name={skill}
                 data-examine={examine}
                 title={skillOddsHover ? `${skill}: ${examine}${action ? ` ${action}` : ''}` : undefined}
-                onClick={isMainActionable ? handleMainClick : undefined}
-                onKeyDown={isMainActionable ? (event) => {
-                  if (event.target !== event.currentTarget) return;
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    handleMainClick();
-                  }
-                } : undefined}
                 className={[
                   'osrs-dash-skill',
                   isUnlocked ? '' : 'is-locked',
@@ -193,11 +186,16 @@ export const OsrsSkills: React.FC<Props> = ({
                   canUnlockStart ? 'can-start' : '',
                   levelingSkill === skill ? 'is-leveling' : '',
                 ].filter(Boolean).join(' ')}
-                role={isMainActionable ? 'button' : 'group'}
-                tabIndex={isMainActionable ? 0 : undefined}
-                aria-label={`${skill}, level ${level}${isUnlocked ? `, tier ${tier}, methods ${methodRange}` : ', locked'}${canUnlockStart ? ', unlock with an Omni-Key' : canLevel ? ', level up' : ''}`}
-                aria-describedby={canLevel ? oddsDescriptionId : undefined}
+                role="group"
+                aria-label={skillLabel}
               >
+                {isMainActionable && (
+                  <button type="button" className="osrs-dash-skill-action"
+                    onClick={handleMainClick}
+                    aria-label={`${skillLabel}, ${canUnlockStart ? 'unlock with an Omni-Key' : 'level up'}`}
+                    aria-describedby={canLevel ? oddsDescriptionId : undefined}
+                  />
+                )}
                 <span className="osrs-char-skrow">
                   <button
                     type="button"

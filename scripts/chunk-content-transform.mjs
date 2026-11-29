@@ -478,6 +478,18 @@ function applyReviewedContent(data, chunks, interiors, taskUnlocks, audit) {
     ((taskUnlocks.NPCs ??= {})[override.name] ??= {})[override.chunkId] = override.requirements;
     audit.add('overrides', `npc/${override.name}`, 'normalized', 'reviewed-content-override', [override.chunkId], false, override.source);
   }
+  for (const site of contentOverrides.surfaceQuestSites ?? []) {
+    if (!validChunks.has(site.chunkId)) continue;
+    const entry = chunks[site.chunkId] ??= {};
+    (entry.q ??= {})[site.name] ??= 'step';
+    const objects = new Map(entry.o);
+    for (const [name, count] of Object.entries(site.objects)) {
+      objects.set(name, count);
+      ((taskUnlocks.Objects ??= {})[name] ??= {})[site.chunkId] = site.requirements;
+    }
+    entry.o = [...objects];
+    audit.add('overrides', `quest-site/${site.name}`, 'normalized', 'reviewed-content-override', [site.chunkId], false, site.source);
+  }
   // Reviewed requirements for one entity in one chunk, in place of the source's, such as the
   // tier each Farming Guild patch is in. A chunk without the entity gains nothing.
   for (const override of contentOverrides.entityRequirements ?? []) {
@@ -814,20 +826,34 @@ export function transformChunkContent(data, sourceManifest, namedLocationRegistr
   for (const override of shopOverrides.records) for (const from of override.sourceNames ?? []) renameShop(from, override.name);
   const shopInfo = {};
   for (const override of shopOverrides.records) {
-    const located = Object.values(chunks).some(e => e.s?.includes(override.name) || override.npcNames?.some(n => e.p?.includes(n)))
+    const located = Object.entries(chunks).some(([id, e]) => e.s?.includes(override.name) || override.placementSourceIds?.includes(id)
+      || override.npcNames?.some(n => e.p?.includes(n)))
       || Object.entries(interiors).some(([id, e]) => e.content.s?.includes(override.name) || override.placementSourceIds?.includes(id)
         || override.npcNames?.some(n => e.content.p?.includes(n)));
     if (!(override.name in shopItems) && !located) continue;
     shopInfo[override.name] = { status: override.status, source: override.source };
     if (override.status === 'removed') { delete shopItems[override.name]; continue; }
     if (override.items) shopItems[override.name] = override.items;
+    if (override.addItems || override.removeItems) {
+      const retained = (shopItems[override.name] ?? []).filter(item => !override.removeItems?.includes(item));
+      shopItems[override.name] = [...new Set([...retained, ...(override.addItems ?? [])])].sort();
+    }
+    for (const { items, requirement } of override.itemRequirements ?? []) {
+      for (const item of items) {
+        if (!shopItems[override.name]?.includes(item)) throw new Error(`Unknown stock item ${item} at ${override.name}`);
+        const locations = (taskUnlocks.Shops ??= {})[`${override.name}^${item}`] ??= {};
+        (locations['*'] ??= []).push(requirement);
+      }
+    }
     if (override.aliasOf) {
       shopItems[override.aliasOf] = [...new Set([...(shopItems[override.aliasOf] ?? []), ...(shopItems[override.name] ?? [])])];
       delete shopItems[override.name];
     }
     const reviewsRequirements = Boolean(override.requirements?.length || override.replaces?.length);
     for (const [id, entry] of Object.entries(chunks)) {
-      if (override.npcNames?.some(n => entry.p?.includes(n))) entry.s = [...new Set([...(entry.s ?? []), override.name])].sort();
+      if (override.placementSourceIds?.includes(id) || override.npcNames?.some(n => entry.p?.includes(n))) {
+        entry.s = [...new Set([...(entry.s ?? []), override.name])].sort();
+      }
       if (reviewsRequirements && entry.s?.includes(override.name)) reviewShopRequirements(override, (taskUnlocks.Shops ??= {})[override.name] ??= {}, id);
     }
     if (taskUnlocks.Shops?.[override.name] && !Object.keys(taskUnlocks.Shops[override.name]).length) delete taskUnlocks.Shops[override.name];

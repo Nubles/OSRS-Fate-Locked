@@ -25,6 +25,7 @@ vi.mock('../utils/progressShare', async importOriginal => ({
 
 import { DiscordSettingsModal } from './DiscordSettingsModal';
 import { readProgressShare, writeProgressShare } from '../utils/progressShare';
+import { profileProgressShareKey } from '../utils/profileStorage';
 
 const record = (fill: string): ProgressShareRecord => ({ id: fill.repeat(22), token: 'T'.repeat(43), enabled: true });
 const publishedIds = () => publishProgress.mock.calls.map(([, sent]) => (sent as ProgressShareRecord).id);
@@ -50,6 +51,38 @@ describe('Discord settings when the relay refuses this browser\'s own run id', (
   const getCode = async () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /link code/i })); });
   };
+
+  it('does not publish or offer a code if this browser cannot keep the sharing settings', async () => {
+    writeProgressShare('P', record('A'));
+    render(<DiscordSettingsModal onClose={() => undefined} />);
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage full', 'QuotaExceededError');
+    });
+    try {
+      await getCode();
+      expect(publishProgress).not.toHaveBeenCalled();
+      expect(requestLinkCode).not.toHaveBeenCalled();
+      expect(screen.getByText(/could not save the sharing settings/)).toBeTruthy();
+    } finally {
+      write.mockRestore();
+    }
+  });
+
+  it('removes a public link and its link code when another tab stops sharing', async () => {
+    const old = { ...record('A'), publicLog: true };
+    writeProgressShare('P', old);
+    publishProgress.mockResolvedValue({ ok: true });
+    render(<DiscordSettingsModal onClose={() => undefined} />);
+    await getCode();
+    expect(screen.getByText('/link ABCD-EFGH')).toBeTruthy();
+    const key = profileProgressShareKey('P');
+    act(() => {
+      localStorage.setItem(key, JSON.stringify({ ...old, enabled: false }));
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    });
+    expect(screen.queryByText('/link ABCD-EFGH')).toBeNull();
+    expect(screen.queryByLabelText("Adventurer's Log link")).toBeNull();
+  });
 
   it('moves the run to a new id, says the links changed, and gets a code for the new id', async () => {
     writeProgressShare('P', { ...record('A'), publicLog: true });

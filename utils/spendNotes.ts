@@ -1,6 +1,7 @@
 import { TableType, type UnlockState } from '../types';
 import type { GameModeRules } from '../config/gameModes';
 import { BANK_BY_ID } from '../data/banks';
+import type { SeededRun } from './seededRng';
 import { randomUnlockPool } from './gameEngine';
 import { hopeLine, hopeOdds, hopeParts, hopesInPool } from './hopes';
 import { OUTLOOK_TABLES, tableOutlook, type OutlookRoutes } from './tableOutlook';
@@ -27,6 +28,7 @@ export const spendNotes = (
   hopes: readonly string[] | undefined,
   outlookOn: boolean,
   routing?: OutlookRoutes & { pending?: boolean },
+  run?: SeededRun,
 ): Map<TableType, SpendNote> => {
   const out = new Map<TableType, SpendNote>();
   const note = (table: TableType): SpendNote => {
@@ -37,7 +39,7 @@ export const spendNotes = (
   if (outlookOn) {
     for (const table of OUTLOOK_TABLES) {
       if (routing?.pending && table !== TableType.BANKS) continue;
-      const outlook = tableOutlook(table, unlocks, gameModeId, customMode, routing);
+      const outlook = tableOutlook(table, unlocks, gameModeId, customMode, routing, run);
       if (outlook && outlook.left > 0) note(table).outlook = { ...outlook, short: outlookShort(outlook), line: outlookLine(outlook) };
     }
   }
@@ -45,7 +47,7 @@ export const spendNotes = (
     const tables = new Set(hopes.map(h => hopeParts(h).table));
     for (const table of Object.values(TableType)) {
       if (!tables.has(table)) continue;
-      const pool = randomUnlockPool(unlocks, gameModeId, 'key', table, customMode).map(c => c.item);
+      const pool = randomUnlockPool(unlocks, gameModeId, 'key', table, customMode, run).map(c => c.item);
       const hoped = hopesInPool(hopes, table, pool);
       if (!hoped.length) continue;
       const names = hoped.map(id => hopeName(table, id));

@@ -13,6 +13,8 @@ describe('classifyShop', () => {
       ["Aaron's Archery Appendages.", 'Archery Shops'],
       ["Lowe's Archery Emporium", 'Archery Shops'],
       ['Varrock Swordshop', 'Sword Shops'],
+      ['Lumbridge Blacksmith', 'Sword Shops'],
+      ["Bea's Hunting Gear", 'Hunter Shops'],
       ["Zeke's Superior Scimitars.", 'Scimitar Shops'],
       ["Aubury's Rune Shop.", 'Magic Shops'],
       ["Scavvo's Rune Store", 'Chainbody Shops'],

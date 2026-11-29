@@ -9,7 +9,16 @@ export interface SlayerMasterRequirementOption {
   label: string;
   skills?: Record<string, number>;
   combatLevel?: number;
+  manualCheck?: string;
 }
+
+// The Wiki Slayer Master table (rev. 15390346) requires showing the cape.
+// The run tracks Slayer level, while possession and presentation are in-game.
+const SLAYER_CAPE: SlayerMasterRequirementOption = {
+  label: 'Slayer cape (99 Slayer)',
+  skills: { Slayer: 99 },
+  manualCheck: 'Confirm you showed this master your Slayer cape',
+};
 
 export interface SlayerMasterRequirement {
   areas?: string[];
@@ -33,14 +42,14 @@ export const SLAYER_MASTER_REQUIREMENTS: Record<string, SlayerMasterRequirement>
     areas: ['Canifis'],
     quests: ['Priest in Peril'],
     oneOf: [
-      { label: 'Slayer cape', skills: { Slayer: 99 } },
+      SLAYER_CAPE,
       { label: 'Combat level 20', combatLevel: 20 },
     ],
   },
   Vannaka: {
     areas: ['Edgeville'],
     oneOf: [
-      { label: 'Slayer cape', skills: { Slayer: 99 } },
+      SLAYER_CAPE,
       { label: 'Combat level 40', combatLevel: 40 },
     ],
   },
@@ -48,21 +57,21 @@ export const SLAYER_MASTER_REQUIREMENTS: Record<string, SlayerMasterRequirement>
     areas: ['Zanaris'],
     quests: ['Lost City'],
     oneOf: [
-      { label: 'Slayer cape', skills: { Slayer: 99 } },
+      SLAYER_CAPE,
       { label: 'Combat level 70', combatLevel: 70 },
     ],
   },
   'Konar quo Maten': {
     areas: ['Mount Karuulm'],
     oneOf: [
-      { label: 'Slayer cape', skills: { Slayer: 99 } },
+      SLAYER_CAPE,
       { label: 'Combat level 75', combatLevel: 75 },
     ],
   },
   Nieve: {
     areas: ['Tree Gnome Stronghold'],
     oneOf: [
-      { label: 'Slayer cape', skills: { Slayer: 99 } },
+      SLAYER_CAPE,
       { label: 'Combat level 85', combatLevel: 85 },
     ],
   },
@@ -70,7 +79,7 @@ export const SLAYER_MASTER_REQUIREMENTS: Record<string, SlayerMasterRequirement>
     areas: ['Shilo Village'],
     quests: ['Shilo Village'],
     oneOf: [
-      { label: 'Slayer cape', skills: { Slayer: 99 } },
+      SLAYER_CAPE,
       { label: 'Slayer 50 + Combat level 100', skills: { Slayer: 50 }, combatLevel: 100 },
     ],
   },
@@ -78,7 +87,7 @@ export const SLAYER_MASTER_REQUIREMENTS: Record<string, SlayerMasterRequirement>
     areas: ['Wyrmscraig'],
     questProgress: [{ quest: 'Fallen From Grace', label: 'Confirm you reached Mortimer during Fallen From Grace (full completion is not required)' }],
     oneOf: [
-      { label: 'Slayer 99', skills: { Slayer: 99 } },
+      SLAYER_CAPE,
       { label: 'Slayer 70 + Combat 100', skills: { Slayer: 70 }, combatLevel: 100 },
     ],
   },

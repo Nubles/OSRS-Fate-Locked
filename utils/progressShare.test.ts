@@ -95,6 +95,20 @@ describe('progress share requests', () => {
     await deleteProgress(BASE, other, reply(500));
     expect(lastAcceptedSummary(other.id)).toBeUndefined();
   });
+
+  it('finishes a pending publish before sending a later request to stop sharing', async () => {
+    let finish!: (response: Response) => void;
+    const publishing = vi.fn(() => new Promise<Response>(resolve => { finish = resolve; }));
+    const deleting = reply(200);
+    const publish = publishProgress(BASE, record, { v: 1 }, publishing);
+    const stop = deleteProgress(BASE, record, deleting);
+    expect(deleting).not.toHaveBeenCalled();
+    finish(new Response(null, { status: 200 }));
+    await expect(publish).resolves.toEqual({ ok: true });
+    await expect(stop).resolves.toBe(true);
+    expect(deleting).toHaveBeenCalledOnce();
+    expect(lastAcceptedSummary(record.id)).toBeUndefined();
+  });
 });
 
 describe('moving a run whose id another token holds', () => {

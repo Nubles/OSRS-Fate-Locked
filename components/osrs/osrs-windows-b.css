@@ -32,7 +32,7 @@ html[data-ui="osrs"] .owb-check:hover { color: var(--osrs-white); }
 /* Text on parchment uses the chatbox's own colours, which never change with
    the interface style (see OsrsChatbox.tsx). */
 html[data-ui="osrs"] {
-  --owb-chat-green: #005f00;
+  --owb-chat-green: #004e00;
   --owb-chat-red: #7f0000;
   --owb-chat-amber: #7a4400;
   --owb-chat-blue: #000080;

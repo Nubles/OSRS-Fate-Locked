@@ -92,17 +92,18 @@ export const bankChunkKey = (bank: string): string | undefined => {
   return `${Math.floor(id / 256)},${id % 256}`;
 };
 
-/**
- * Chunked: a bank counts only when its own chunk is owned, or, for a bank at
- * sea such as the Bank boat, once the run can sail (chunkUnlocked); a virtual
- * entry always does.
- */
-export const chunkedBankOwned = (bank: string, unlocks: UnlockState): boolean => {
+/** Whether the run owns a physical way into the bank. Sea facilities use Sailing access. */
+export const bankInOwnedLand = (bank: string, unlocks: UnlockState, mode?: string): boolean => {
   const key = bankChunkKey(bank);
-  if (key === undefined) return true;
+  if (key === undefined) return false;
   const { cx, cy } = parseChunkKey(key);
-  return chunkUnlocked(cx, cy, unlocks, 'chunked');
+  return chunkUnlocked(cx, cy, unlocks, mode) || (BANK_BY_ID[bank]?.alternateEntrances ?? [])
+    .some(({ chunkId, quest }) => unlocks.quests.includes(quest) && chunkUnlocked(Math.floor(Number(chunkId) / 256), Number(chunkId) % 256, unlocks, mode));
 };
+
+/** The virtual Forestry service has no fixed chunk and is always in the Chunked pool. */
+export const chunkedBankOwned = (bank: string, unlocks: UnlockState): boolean =>
+  bankChunkKey(bank) === undefined || bankInOwnedLand(bank, unlocks, 'chunked');
 
 const access = (eligible: boolean, requiredAreas: readonly string[]): ActivityAccessResult =>
   ({ eligible, requiredAreas, explanation: eligible ? '' : `Needs ${requiredAreas.join(' or ')}` });

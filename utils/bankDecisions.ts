@@ -5,6 +5,7 @@
  * point to the nearest usable bank.
  */
 import { BANKS, MERGED_BANKS } from '../data/banks';
+import { BANK_INTERIOR_OWNERS } from '../data/bankAccess';
 import { DEPOSIT_ONLY_BANK_IDS } from '../data/bankDepositOnly';
 import type { ChunkContent } from '../services/ChunkContentService';
 import { chunkEntry } from './chunkEntry';
@@ -62,7 +63,8 @@ export function bankDecisions(source: BankDecisionSource, context: ChunkPermissi
     const physical = [
       ...(surface && bankFacilities(surface, bank.id).length ? [id] : []),
       ...source.interiorsEnteredFrom(coord.cx, coord.cy)
-        .filter(({ sourceId, content: inside }) => /^\d+$/.test(sourceId) && bankFacilities(inside, bank.id).length)
+        .filter(({ sourceId, content: inside }) => /^\d+$/.test(sourceId)
+          && (BANK_INTERIOR_OWNERS[sourceId] ?? bank.id) === bank.id && bankFacilities(inside, bank.id).length)
         .map(({ sourceId }) => Number(sourceId)),
       ...Object.entries(MERGED_BANKS)
         .filter(([from, into]) => {

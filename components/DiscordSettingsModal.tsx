@@ -15,7 +15,7 @@ import {
   readProgressShare, replaceRefusedShare, requestLinkCode, writeProgressShare, type PublishResult,
 } from '../utils/progressShare';
 import {
-  PROGRESS_SHARE_EVENT, type ProgressShareEventDetail, type ProgressShareRecord,
+  mayPublishProgress, subscribeProgressShare, type ProgressShareRecord,
 } from '../utils/progressShareRecord';
 
 /** The public Adventurer's Log page for a shared run (index.tsx, #/log/<id>). */
@@ -138,14 +138,17 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
   const [record, setRecord] = useState(() => readProgressShare(storageKey));
   const [link, setLink] = useState<LinkState>({ kind: 'idle' });
   const [now, setNow] = useState(() => Date.now());
+  const ownership = useRef(game.saveOwnershipStatus);
+  ownership.current = game.saveOwnershipStatus;
 
   // A move to a new id (replaceRefusedShare) while the window is open shows its new Log link.
   useEffect(() => {
-    const onChange = (event: Event) => {
-      if ((event as CustomEvent<ProgressShareEventDetail>).detail?.storageKey === storageKey) setRecord(readProgressShare(storageKey));
+    const onChange = () => {
+      const current = readProgressShare(storageKey);
+      setRecord(current);
+      if (!current?.enabled) setLink({ kind: 'idle' });
     };
-    window.addEventListener(PROGRESS_SHARE_EVENT, onChange);
-    return () => window.removeEventListener(PROGRESS_SHARE_EVENT, onChange);
+    return subscribeProgressShare(storageKey, onChange);
   }, [storageKey]);
 
   useEffect(() => {
@@ -160,14 +163,15 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
    * progress, so it only saves the record: the owner tab's driver publishes it.
    */
   const publishNow = useCallback(async (next: ProgressShareRecord): Promise<PublishResult | { ok: false; held: true }> => {
-    if (game.saveOwnershipStatus !== 'owner') return { ok: false, held: true };
+    if (ownership.current !== 'owner') return { ok: false, held: true };
     const { buildProgressSnapshot } = await import('../utils/progressSnapshot');
+    if (ownership.current !== 'owner' || !mayPublishProgress(storageKey, next)) return { ok: false, held: true };
     const snapshot = buildProgressSnapshot({
       unlocks: game.unlocks, history: game.history, gameModeId: game.gameModeId,
       customMode: game.customMode, linkedAccount: game.linkedAccount, publicLog: next.publicLog === true,
     });
     return publishProgress(relaySync.base(), next, snapshot);
-  }, [game.saveOwnershipStatus, game.unlocks, game.history, game.gameModeId, game.customMode, game.linkedAccount]);
+  }, [storageKey, game.unlocks, game.history, game.gameModeId, game.customMode, game.linkedAccount]);
 
   /**
    * Publish `next`; when the relay refuses this run's id because another token
@@ -186,11 +190,17 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
     setLink({ kind: 'working' });
     const current = readProgressShare(storageKey);
     const next = current ? { ...current, enabled: true } : newProgressShareRecord();
-    writeProgressShare(storageKey, next);
-    setRecord(next);
+    if (!writeProgressShare(storageKey, next)) {
+      setLink({ kind: 'error', message: 'This browser could not save the sharing settings. Check available storage and try again.' });
+      return;
+    }
     const base = relaySync.base();
     // A code needs a published run, so publish now. A refusal within a minute means one is already there.
     const { published, record: shared } = await publishOrMove(next);
+    if (!mayPublishProgress(storageKey, shared)) {
+      setLink({ kind: 'idle' });
+      return;
+    }
     if (!published.ok && 'error' in published) {
       setLink({ kind: 'error', message: published.error === 'network'
         ? 'Could not reach the relay. Check your connection and try again.'
@@ -198,6 +208,10 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
       return;
     }
     const issued = await requestLinkCode(base, shared);
+    if (!mayPublishProgress(storageKey, shared)) {
+      setLink({ kind: 'idle' });
+      return;
+    }
     setNow(Date.now());
     setLink(issued.ok
       ? { kind: 'code', code: issued.code, expiresAt: issued.expiresAt }
@@ -216,16 +230,20 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
     const current = readProgressShare(storageKey);
     const base = current ? { ...current, enabled: on ? true : current.enabled } : newProgressShareRecord();
     const next: ProgressShareRecord = on ? { ...base, publicLog: true } : { id: base.id, token: base.token, enabled: base.enabled };
-    writeProgressShare(storageKey, next);
-    setRecord(next);
+    if (!writeProgressShare(storageKey, next)) {
+      setLogBusy(false);
+      showToast('This browser could not save the sharing settings');
+      return;
+    }
     const { published, moved } = next.enabled ? await publishOrMove(next) : { published: { ok: true }, moved: false };
     setLogBusy(false);
+    if (!moved && !mayPublishProgress(storageKey, next)) return;
     if (moved) {
       // replaceRefusedShare has told the player the link changed.
     } else if (!published.ok && 'held' in published) {
       showToast('Saved. It goes to the relay from the tab that is saving your progress.');
     } else if (!published.ok && 'error' in published) {
-      showToast('Could not reach the relay. It will try again shortly.');
+      showToast(published.error === 'network' ? 'Could not reach the relay. It will try again shortly.' : 'The relay refused the visibility change.');
     } else if (!published.ok) {
       showToast(on ? 'Your Adventurer\'s Log goes public within a few minutes' : 'Your Adventurer\'s Log goes private within a few minutes');
     } else if (on) {
@@ -249,8 +267,10 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
     const current = readProgressShare(storageKey);
     if (!current) return;
     const stopped = { id: current.id, token: current.token, enabled: false };
-    writeProgressShare(storageKey, stopped);
-    setRecord(stopped);
+    if (!writeProgressShare(storageKey, stopped)) {
+      showToast('This browser could not turn off sharing. Check available storage and try again.');
+      return;
+    }
     setLink({ kind: 'idle' });
     const deleted = await deleteProgress(relaySync.base(), current);
     showToast(deleted ? 'Stopped sharing progress with Discord' : 'Sharing is off; the relay copy expires on its own');

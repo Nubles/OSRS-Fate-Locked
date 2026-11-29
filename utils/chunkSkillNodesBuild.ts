@@ -305,6 +305,7 @@ export interface ShopLock { quest?: string; guild?: string; skills?: Readonly<Re
  */
 export const SHOP_LOCKS: Readonly<Record<string, ShopLock>> = {
   'Razmire Builders Merchants': { quest: "Shades of Mort'ton" },
+  "Bea's Hunting Gear": { quest: 'The Birds and the Wasps' },
   "Imia's Supplies": { guild: 'Hunter Guild', skills: { Hunter: 46 } },
 };
 const ESSENCE_NPC = /^(aubury|wizard cromperty|archmage sedridor|brimstail)$/i;

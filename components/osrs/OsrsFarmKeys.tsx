@@ -612,8 +612,8 @@ const RecentRolls: React.FC<{ history: readonly LogEntry[] }> = ({ history }) =>
             : e.details ?? '';
           return (
             <div key={e.id} className="ln" title={`${who}: ${e.message} ${detail}`}>
-              <span style={{ color: '#0000ff' }}>{who}:</span>{' '}
-              <span style={{ color: w.won ? '#005f00' : '#7f0000' }}>{w.won ? 'Key found!' : 'No Key.'}</span> {detail}
+              <span style={{ color: '#0000a8' }}>{who}:</span>{' '}
+              <span style={{ color: w.won ? '#004e00' : '#7f0000' }}>{w.won ? 'Key found!' : 'No Key.'}</span> {detail}
             </div>
           );
         })}
@@ -942,7 +942,7 @@ export const OsrsFarmKeys: React.FC<{ wide?: boolean }> = ({ wide = false }) => 
       <div className="okf okf-compact" data-osrs-farm="">
         {categoryButtons(COMPACT_TAB_ICONS)}
         <div className="osrs-inner okf-list">
-          <div className="okf-list-scroll">
+          <div className="okf-list-scroll" role="region" aria-label="Key sources for the selected tab" tabIndex={0}>
             {bossSearch}
             {subTab === 'BOSSING' && !reserves ? tierGroups : cards.map((c) => <SourceRow key={c.id} card={c} />)}
             {emptyBosses}

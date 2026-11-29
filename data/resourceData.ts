@@ -341,15 +341,15 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   // --- CONSTRUCTION ---
   'Oak Plank': [
     { type: 'MERCHANT', name: 'Sawmill Operator', regions: ['Misthalin', 'Kourend & Kebos'], inputs: {'Oak Logs': 1, 'Coins': 250}, notes: 'Convert logs' },
-    { type: 'SKILL', name: 'Plank Make', regions: ['Fremennik'], skills: {'Magic': 86}, quests: ['Dream Mentor'], inputs: {'Oak Logs': 1, 'Nature Rune': 1, 'Astral Rune': 2}, notes: 'Lunar Spell' }
+    { type: 'SKILL', name: 'Plank Make', regions: ['Any'], skills: {'Magic': 86}, quests: ['Dream Mentor'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: {'Oak Logs': 1, 'Coins': 175, 'Nature Rune': 1, 'Astral Rune': 2, 'Earth Rune': 15}, notes: 'Lunar Spell' }
   ],
   'Teak Plank': [
     { type: 'MERCHANT', name: 'Sawmill Operator', regions: ['Misthalin', 'Kourend & Kebos'], inputs: {'Teak Logs': 1, 'Coins': 500} },
-    { type: 'SKILL', name: 'Plank Make', regions: ['Fremennik'], skills: {'Magic': 86}, quests: ['Dream Mentor'], inputs: {'Teak Logs': 1, 'Nature Rune': 1, 'Astral Rune': 2} }
+    { type: 'SKILL', name: 'Plank Make', regions: ['Any'], skills: {'Magic': 86}, quests: ['Dream Mentor'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: {'Teak Logs': 1, 'Coins': 350, 'Nature Rune': 1, 'Astral Rune': 2, 'Earth Rune': 15} }
   ],
   'Mahogany Plank': [
     { type: 'MERCHANT', name: 'Sawmill Operator', regions: ['Misthalin', 'Kourend & Kebos'], inputs: {'Mahogany Logs': 1, 'Coins': 1500} },
-    { type: 'SKILL', name: 'Plank Make', regions: ['Fremennik'], skills: {'Magic': 86}, quests: ['Dream Mentor'], inputs: {'Mahogany Logs': 1, 'Nature Rune': 1, 'Astral Rune': 2} }
+    { type: 'SKILL', name: 'Plank Make', regions: ['Any'], skills: {'Magic': 86}, quests: ['Dream Mentor'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: {'Mahogany Logs': 1, 'Coins': 1050, 'Nature Rune': 1, 'Astral Rune': 2, 'Earth Rune': 15} }
   ],
 
   // --- CRAFTING & PROCESSING ---
@@ -372,7 +372,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
     { type: 'SPAWN', name: 'Ground Spawn', regions: ['Kandarin'], notes: 'Seers\' Village Fields' }
   ],
   'Molten Glass': [
-    { type: 'SKILL', name: 'Superglass Make', regions: ['Fremennik'], skills: {'Magic': 77, 'Crafting': 61}, quests: ['Lunar Diplomacy'], inputs: {'Bucket of Sand': 18, 'Giant Seaweed': 3, 'Astral Rune': 2, 'Fire Rune': 6, 'Air Rune': 10}, outputYield: 28.8, notes: '18 sand and 3 giant seaweed make 28.8 glass on average' },
+    { type: 'SKILL', name: 'Superglass Make', regions: ['Any'], skills: {'Magic': 77, 'Crafting': 61}, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: {'Bucket of Sand': 18, 'Giant Seaweed': 3, 'Astral Rune': 2, 'Fire Rune': 6, 'Air Rune': 10}, outputYield: 28.8, notes: '18 sand and 3 giant seaweed make 28.8 glass on average' },
     { type: 'SKILL', name: 'Furnace', regions: ['Any'], skills: {'Crafting': 1}, inputs: {'Bucket of Sand': 1, 'Soda Ash': 1} }
   ],
   'Black D\'hide Body': [
@@ -905,7 +905,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
     { type: 'SHOP', name: 'Tenzing', regions: ['Asgarnia'], quests: ['Death Plateau'], notes: 'Burthorpe' }
   ],
   'Amulet of Glory': [
-    { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: {'Crafting': 80, 'Magic': 68}, inputs: {'Dragonstone Amulet': 1, 'Cosmic Rune': 1}, notes: 'Enchant Lvl-5' },
+    { type: 'SKILL', name: 'Enchanting', regions: ['Any'], skills: {'Magic': 68}, inputs: {'Dragonstone Amulet': 1, 'Cosmic Rune': 1, 'Water Rune': 15, 'Earth Rune': 15}, notes: 'Enchant Lvl-5' },
     { type: 'DROP', name: 'Dragon Impling', regions: ['Any'], skills: {'Hunter': 83} }
   ],
   'Dragonstone Amulet': [
@@ -917,7 +917,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: {'Crafting': 55}, inputs: {'Uncut Dragonstone': 1, 'Chisel': 0} }
   ],
   'Amulet of Power': [
-    { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: {'Crafting': 70, 'Magic': 57}, inputs: {'Diamond Amulet': 1, 'Cosmic Rune': 1}, notes: 'Enchant Lvl-4' },
+    { type: 'SKILL', name: 'Enchanting', regions: ['Any'], skills: {'Magic': 57}, inputs: {'Diamond Amulet': 1, 'Cosmic Rune': 1, 'Earth Rune': 10}, notes: 'Enchant Lvl-4' },
     { type: 'DROP', name: 'Magpie Impling', regions: ['Any'], skills: {'Hunter': 65} }
   ],
   'Diamond Amulet': [
@@ -948,13 +948,13 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: {'Crafting': 89}, inputs: {'Uncut Zenyte': 1, 'Chisel': 0} }
   ],
   'Amulet of Torture': [
-    { type: 'SKILL', name: 'Enchanting', regions: ['Any'], skills: {'Magic': 93}, inputs: {'Zenyte Amulet': 1, 'Cosmic Rune': 1, 'Blood Rune': 20} }
+    { type: 'SKILL', name: 'Enchanting', regions: ['Any'], skills: {'Magic': 93}, inputs: {'Zenyte Amulet': 1, 'Cosmic Rune': 1, 'Soul Rune': 20, 'Blood Rune': 20} }
   ],
   'Necklace of Anguish': [
-    { type: 'SKILL', name: 'Enchanting', regions: ['Any'], skills: {'Magic': 93}, inputs: {'Zenyte Necklace': 1, 'Cosmic Rune': 1, 'Blood Rune': 20} }
+    { type: 'SKILL', name: 'Enchanting', regions: ['Any'], skills: {'Magic': 93}, inputs: {'Zenyte Necklace': 1, 'Cosmic Rune': 1, 'Soul Rune': 20, 'Blood Rune': 20} }
   ],
   'Tormented Bracelet': [
-    { type: 'SKILL', name: 'Enchanting', regions: ['Any'], skills: {'Magic': 93}, inputs: {'Zenyte Bracelet': 1, 'Cosmic Rune': 1, 'Blood Rune': 20} }
+    { type: 'SKILL', name: 'Enchanting', regions: ['Any'], skills: {'Magic': 93}, inputs: {'Zenyte Bracelet': 1, 'Cosmic Rune': 1, 'Soul Rune': 20, 'Blood Rune': 20} }
   ],
   'Elysian Spirit Shield': [
     { type: 'SKILL', name: 'Smithing', regions: ['Any'], skills: {'Prayer': 90, 'Smithing': 85}, inputs: {'Elysian Sigil': 1, 'Blessed Spirit Shield': 1}, notes: 'Requires NPC in Edgeville if skill too low' }
@@ -1229,7 +1229,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
     { type: 'MINIGAME', name: 'Barbarian Assault', regions: ['Kandarin'], unlockId: 'Barbarian Assault', notes: 'Purchase with points' }
   ],
   'Rune Pouch': [
-    { type: 'MINIGAME', name: 'LMS Shop', regions: ['Wilderness'], unlockId: 'Last Man Standing', notes: 'Purchase with points' },
+    { type: 'MINIGAME', name: 'LMS Shop', regions: ['Ferox Enclave'], unlockId: 'Last Man Standing', merchantCategory: 'Reward Shops', notes: "Justine sells the untradeable pouch for 75 LMS points. Pete's vouchers also exchange for one point each." },
     { type: 'MERCHANT', name: 'Slayer Master', regions: ['Any'], notes: 'Purchase with Slayer Points' }
   ],
   'Looting Bag': [
@@ -1534,13 +1534,13 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
 
   // --- TREASURE TRAIL REWARDS ---
   'Ranger Boots': [
-    { type: 'CLUE', name: 'Clue Scroll (Medium)', regions: ['Any'], rarity: '1/1133', notes: 'Reward casket' }
+    { type: 'CLUE', name: 'Clue Scroll (Medium)', regions: ['Any'], rarity: '1/1133', notes: 'Per reward roll. Each medium casket gives several rolls.' }
   ],
   'Robin Hood Hat': [
-    { type: 'CLUE', name: 'Clue Scroll (Hard)', regions: ['Any'], rarity: '1/1625', notes: 'Reward casket' }
+    { type: 'CLUE', name: 'Clue Scroll (Hard)', regions: ['Any'], rarity: '1/1625', notes: 'Per reward roll. Each hard casket gives several rolls.' }
   ],
   'Holy Sandals': [
-    { type: 'CLUE', name: 'Clue Scroll (Medium)', regions: ['Any'], rarity: '1/1133', notes: 'Reward casket' }
+    { type: 'CLUE', name: 'Clue Scroll (Medium)', regions: ['Any'], rarity: '1/1133', notes: 'Per reward roll. Each medium casket gives several rolls.' }
   ],
 
   // --- CRAFTED ITEMS (generated by scripts/buildCraftables.mjs) ---
@@ -1784,7 +1784,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   ],
   'Emerald Amulet': [
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: { 'Crafting': 1 }, inputs: { 'Emerald Amulet (u)': 1, 'Ball of Wool': 1 } },
-    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], inputs: { 'Emerald Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
+    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: { 'Emerald Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
   ],
   'Emerald Amulet (u)': [
     { type: 'SKILL', name: 'Furnace', regions: ['Any'], skills: { 'Crafting': 31 }, inputs: { 'Emerald': 1, 'Gold Bar': 1 } }
@@ -1806,7 +1806,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   ],
   'Gold Amulet': [
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: { 'Crafting': 1 }, inputs: { 'Gold Amulet (u)': 1, 'Ball of Wool': 1 } },
-    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], inputs: { 'Gold Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
+    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: { 'Gold Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
   ],
   'Gold Amulet (u)': [
     { type: 'SKILL', name: 'Furnace', regions: ['Any'], skills: { 'Crafting': 8 }, inputs: { 'Gold Bar': 1 } }
@@ -1927,7 +1927,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   ],
   'Jade Amulet': [
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: { 'Crafting': 1 }, inputs: { 'Jade Amulet (u)': 1, 'Ball of Wool': 1 } },
-    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], inputs: { 'Jade Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
+    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: { 'Jade Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
   ],
   'Jade Amulet (u)': [
     { type: 'SKILL', name: 'Furnace', regions: ['Any'], skills: { 'Crafting': 34 }, inputs: { 'Jade': 1, 'Silver Bar': 1 } }
@@ -2041,11 +2041,11 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
     { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 49 }, inputs: { 'Topaz Necklace': 1, 'Cosmic Rune': 1, 'Fire Rune': 5 } }
   ],
   'Onyx Amulet': [
-    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], inputs: { 'Onyx Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
+    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: { 'Onyx Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
   ],
   'Opal Amulet': [
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: { 'Crafting': 1 }, inputs: { 'Opal Amulet (u)': 1, 'Ball of Wool': 1 } },
-    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], inputs: { 'Opal Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
+    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: { 'Opal Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
   ],
   'Opal Amulet (u)': [
     { type: 'SKILL', name: 'Furnace', regions: ['Any'], skills: { 'Crafting': 27 }, inputs: { 'Silver Bar': 1, 'Opal': 1 } }
@@ -2100,7 +2100,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   ],
   'Ruby Amulet': [
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: { 'Crafting': 1 }, inputs: { 'Ruby Amulet (u)': 1, 'Ball of Wool': 1 } },
-    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], inputs: { 'Ruby Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
+    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: { 'Ruby Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
   ],
   'Ruby Amulet (u)': [
     { type: 'SKILL', name: 'Furnace', regions: ['Any'], skills: { 'Crafting': 50 }, inputs: { 'Ruby': 1, 'Gold Bar': 1 } }
@@ -2182,7 +2182,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   ],
   'Sapphire Amulet': [
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: { 'Crafting': 1 }, inputs: { 'Sapphire Amulet (u)': 1, 'Ball of Wool': 1 } },
-    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], inputs: { 'Sapphire Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
+    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: { 'Sapphire Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
   ],
   'Sapphire Amulet (u)': [
     { type: 'SKILL', name: 'Furnace', regions: ['Any'], skills: { 'Crafting': 24 }, inputs: { 'Sapphire': 1, 'Gold Bar': 1 } }
@@ -2285,7 +2285,7 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   ],
   'Topaz Amulet': [
     { type: 'SKILL', name: 'Crafting', regions: ['Any'], skills: { 'Crafting': 1 }, inputs: { 'Topaz Amulet (u)': 1, 'Ball of Wool': 1 } },
-    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], inputs: { 'Topaz Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
+    { type: 'SKILL', name: 'Magic', regions: ['Any'], skills: { 'Magic': 80 }, quests: ['Lunar Diplomacy'], unlockId: 'Lunar Spellbook', unlockTable: TableType.ARCANA, inputs: { 'Topaz Amulet (u)': 1, 'Water Rune': 5, 'Earth Rune': 10, 'Astral Rune': 2 } }
   ],
   'Topaz Amulet (u)': [
     { type: 'SKILL', name: 'Furnace', regions: ['Any'], skills: { 'Crafting': 45 }, inputs: { 'Red Topaz': 1, 'Silver Bar': 1 } }

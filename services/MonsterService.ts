@@ -170,7 +170,8 @@ class MonsterService {
         version: r.version ?? '',
         imageFile: r.image ?? '',
         level: r.level ?? 0,
-        hp,
+        // Wiki Xarth rev. 15414377 lists 2,450 HP after the November rebalance.
+        hp: r.id === 16684 && r.name === 'Xarth' && hp === 2600 ? 2450 : hp,
         maxHit: parseMaxHit(r.max_hit),
         defLevel: (r.skills?.def === 0 ? DEFENCE_OVERRIDES[key] : undefined) ?? r.skills?.def ?? 1,
         magicLevel: r.skills?.magic ?? 1,

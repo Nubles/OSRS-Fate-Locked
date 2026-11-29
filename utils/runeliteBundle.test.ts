@@ -7,7 +7,7 @@ import { REGION_GROUPS, MISTHALIN_AREAS } from '../constants';
 import { buildBundlePayload } from './runeliteExport';
 import { buildRuneliteBundle, RuneliteRunState, wireChunks } from './runeliteBundle';
 import type { ChunkPermissionSnapshot } from './chunkPermissionSnapshot';
-import equipmentCatalogueJson from '../public/equipment-catalogue.294c0a5ab539ea503cb22f0fafe1cb4521049724.json?raw';
+import equipmentCatalogueJson from '../public/equipment-catalogue.455eaf8564c99dc955d536143828453f60d74694.json?raw';
 import { EQUIPMENT_CATALOGUE, EQUIPMENT_CACHE_SOURCE } from '../data/equipmentCatalogue';
 import { setStartArea } from './freeAreas';
 import { ZERO_BONUSES } from './gearStats';
@@ -294,7 +294,7 @@ describe('buildBundlePayload - failed rules data', () => {
       expect(Object.keys(full.rules.chunks).length).toBeGreaterThan(100);
       expect(Object.keys(full.rules.chunkEntries).length).toBeGreaterThan(Object.keys(full.rules.chunks).length);
       expect(Object.keys(full.rules.places).length).toBeGreaterThan(500);
-      expect(Object.keys(full.rules.banks)).toHaveLength(124);
+      expect(Object.keys(full.rules.banks)).toHaveLength(125);
       expect(Object.keys(full.rules.slayerTasks).sort()).toEqual(Object.keys(full.slayerChunks).sort());
       expect(full.rules.itemRules['1205']).toEqual({ tier: 1, slot: 'Weapon' });
     } finally {

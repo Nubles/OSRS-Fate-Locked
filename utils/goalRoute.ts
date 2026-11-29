@@ -1,3 +1,4 @@
+import type { SeededRun } from './seededRng';
 import { randomUnlockPool } from './gameEngine';
 import type { GameModeRules } from '../config/gameModes';
 import { GameState, TableType, UnlockState } from '../types';
@@ -255,7 +256,7 @@ export function buildGoalRoute(pinnedId: string, gameState: GameState): GoalRout
       manualChecks: plan.manualSteps.map(step => ({ name: step.label, met: step.done, detail: step.detail })),
       diaries: [],
       sources: [],
-      tables: suggestTables(dependencies, unlocks, gameModeId, gameState.customMode),
+      tables: suggestTables(dependencies, unlocks, gameModeId, gameState.customMode, gameState),
       totalSteps,
       completedSteps,
       percentage: eligibility.eligible || eligibility.status === 'COMPLETED'
@@ -337,7 +338,7 @@ export function buildGoalRoute(pinnedId: string, gameState: GameState): GoalRout
       diaries: [],
       questPoints: qpNeed > 0 ? { need: qpNeed, have: qpHave, met: qpHave >= qpNeed } : undefined,
       sources: [],
-      tables: suggestTables(dependencies, unlocks, gameModeId, gameState.customMode),
+      tables: suggestTables(dependencies, unlocks, gameModeId, gameState.customMode, gameState),
       totalSteps,
       completedSteps,
       percentage: eligibility.eligible || eligibility.status === 'COMPLETED'
@@ -366,7 +367,7 @@ export function buildGoalRoute(pinnedId: string, gameState: GameState): GoalRout
       for (const missing of source.status.missing) collectNeededFromMissing(missing, unlocks, dependencies, gameModeId);
       dependencies.push(...source.status.unlockDependencies);
     }
-    const tables = suggestTables(dependencies, unlocks, gameModeId, gameState.customMode);
+    const tables = suggestTables(dependencies, unlocks, gameModeId, gameState.customMode, gameState);
     const total = Math.max(1, sources.length);
     const done = sources.filter(s => s.available).length;
     return {
@@ -572,7 +573,7 @@ export function buildGoalRoute(pinnedId: string, gameState: GameState): GoalRout
     canonicalQuestPlan?.alternativeSteps.flatMap(step => step.routes.flatMap(route => route.blockers)) ?? [],
   ));
   dependencies.push(...keyDependencies);
-  const tables = suggestTables(dependencies, unlocks, gameModeId, gameState.customMode);
+  const tables = suggestTables(dependencies, unlocks, gameModeId, gameState.customMode, gameState);
 
   // ── Totals ────────────────────────────────────────────────────────────────
   const items: { met: boolean }[] = [
@@ -635,6 +636,7 @@ export function suggestTables(
   unlocks: UnlockState,
   gameModeId = 'vanilla',
   customMode?: GameModeRules,
+  run?: SeededRun,
 ): TableSuggestion[] {
   const neededByTable = new Map<TableType, Set<string>>();
   for (const { table, id } of dependencies) {
@@ -653,7 +655,7 @@ export function suggestTables(
       continue; // tables without a gacha pool (Quests, Diaries, CAs)
     }
     if (!pool || pool.length === 0) continue;
-    const remaining = randomUnlockPool(unlocks, gameModeId, 'key', table, customMode).map(candidate => candidate.item);
+    const remaining = randomUnlockPool(unlocks, gameModeId, 'key', table, customMode, run).map(candidate => candidate.item);
     if (remaining.length === 0) continue;
     const needed = remaining.filter(item => neededNames.has(item));
     if (needed.length === 0) continue;

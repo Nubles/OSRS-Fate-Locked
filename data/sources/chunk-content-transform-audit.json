@@ -178789,6 +178789,24 @@
     },
     {
       "category": "lite",
+      "sourceKey": "12850/poi",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "lite-cap",
+      "targetKeys": [
+        "Altar",
+        "Bank Deposit Box",
+        "Bank booth",
+        "Cooking range",
+        "Fairy ring",
+        "Furnace",
+        "Rusted anvil",
+        "Spinning wheel"
+      ],
+      "detail": "9 source values capped at 8"
+    },
+    {
+      "category": "lite",
       "sourceKey": "12850/shop",
       "terminal": false,
       "disposition": "normalized",
@@ -178799,11 +178817,11 @@
         "Dorgesh-Kaan General Supplies",
         "Leagues Reward Shop",
         "Lost Property shop",
+        "Lumbridge Blacksmith",
         "Lumbridge General Store",
-        "Miltog's Lamps",
         "The Sheared Ram"
       ],
-      "detail": "21 source values capped at 8"
+      "detail": "22 source values capped at 8"
     },
     {
       "category": "lite",
@@ -179934,6 +179952,17 @@
         "12086"
       ],
       "detail": "https://oldschool.runescape.wiki/w/Chase?oldid=15350971"
+    },
+    {
+      "category": "overrides",
+      "sourceKey": "quest-site/The Graveyard",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "reviewed-content-override",
+      "targetKeys": [
+        "11070"
+      ],
+      "detail": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15416122"
     },
     {
       "category": "overrides",

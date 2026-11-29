@@ -217,26 +217,18 @@ export const CALog: React.FC<CALogProps> = ({ searchTerm: externalSearch = '' })
                 <div
                   key={ca.id}
                   data-journal-id={ca.id}
-                  className={`relative border rounded-lg transition-all group ${isCompleted ? 'bg-green-900/10 border-green-500/30 opacity-60' : `bg-[#1a1a1a] ${style}`} ${highlightedId === ca.id ? 'ring-2 ring-amber-400/70 shadow-[0_0_20px_rgba(251,191,36,0.25)]' : ''}`}
+                  className={`relative border rounded-lg transition-all group ${isCompleted ? 'bg-green-900/10 border-green-500/30' : `bg-[#1a1a1a] ${style}`} ${highlightedId === ca.id ? 'ring-2 ring-amber-400/70 shadow-[0_0_20px_rgba(251,191,36,0.25)]' : ''}`}
                 >
-                    <div
-                        className="p-4 flex justify-between items-start cursor-pointer"
-                        onClick={() => setExpandedId(isExpanded && !isSearching ? null : ca.id)}
-                        onKeyDown={(event) => {
-                            if (event.target !== event.currentTarget) return;
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                setExpandedId(isExpanded && !isSearching ? null : ca.id);
-                            }
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        aria-expanded={isExpanded}
-                        aria-label={`${ca.id} Tier, ${totalPoints}/${ca.pointsRequired} cumulative points`}
-                    >
+                    <div className="relative p-4 flex justify-between items-start">
                         <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
-                                <h3 className={`font-bold text-lg ${isCompleted ? 'text-gray-400 line-through' : 'text-white'}`}>{ca.id} Tier</h3>
+                                <h3 className={`font-bold text-lg ${isCompleted ? 'text-gray-400 line-through' : 'text-white'}`}>
+                                    <button type="button" className="text-left after:absolute after:inset-0"
+                                        aria-expanded={isExpanded} aria-label={`${ca.id} Tier, ${totalPoints}/${ca.pointsRequired} cumulative points`}
+                                        onClick={() => setExpandedId(isExpanded && !isSearching ? null : ca.id)}>
+                                        {ca.id} Tier
+                                    </button>
+                                </h3>
                                 <span className="text-[10px] bg-black/40 px-2 py-0.5 rounded border border-white/10 text-gray-400 font-mono">{totalPoints}/{ca.pointsRequired} cumulative pts</span>
                                 {hasTasks && (
                                     <span className="text-[10px] text-gray-400 font-mono">
@@ -299,18 +291,16 @@ export const CALog: React.FC<CALogProps> = ({ searchTerm: externalSearch = '' })
                                 if (!caTaskMatches(compileJournalQuery(searchTerm), task)) return null;
 
                                 return (
-                                    <button
+                                    <div
                                         key={task.id}
-                                        onClick={(e) => handleTaskComplete(task, e)}
-                                        disabled={isTaskDone}
-                                        className={`w-full flex items-start gap-3 p-2 rounded text-left group ${isTaskDone ? 'cursor-default opacity-70' : 'hover:bg-white/5 cursor-pointer'}`}
+                                        className={`relative w-full flex items-start gap-3 p-2 rounded text-left group ${isTaskDone ? 'cursor-default' : 'hover:bg-white/5'}`}
                                     >
                                         <div className={`mt-0.5 ${isTaskDone ? 'text-green-400' : 'text-gray-600 group-hover:text-gray-400'}`}>
                                             {isTaskDone ? <CheckSquare size={14} /> : <Square size={14} />}
                                         </div>
                                         <div className="flex-1">
                                             <div className="flex items-center gap-2 mb-0.5">
-                                                <span className="text-[10px] uppercase font-bold text-gray-500 bg-white/5 px-1.5 rounded">{task.monster}</span>
+                                                <span className="text-[10px] uppercase font-bold text-gray-400 bg-white/5 px-1.5 rounded">{task.monster}</span>
                                                 {blocker && (
                                                   <span
                                                     className="text-[10px] font-semibold text-amber-300 bg-amber-500/10 px-1.5 rounded"
@@ -319,33 +309,34 @@ export const CALog: React.FC<CALogProps> = ({ searchTerm: externalSearch = '' })
                                                     {blocker.kind === 'boss' ? 'Boss not unlocked' : "Can't reach yet"}
                                                   </span>
                                                 )}
-                                                {task.name && <WikiLink name={task.name} className="text-[11px] font-semibold text-gray-300 hover:underline decoration-dotted underline-offset-2 hover:text-amber-200" />}
+                                                {task.name && <WikiLink name={task.name} className="relative z-10 text-[11px] font-semibold text-gray-300 hover:underline decoration-dotted underline-offset-2 hover:text-amber-200" />}
                                                 <a
                                                     href={getWikiUrl(task.monster)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="text-gray-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
+                                                    className="relative z-10 text-gray-400 hover:text-white transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
                                                     onClick={(e) => e.stopPropagation()}
-                                                    title="Open Wiki"
+                                                    title={`Open ${task.monster} on the OSRS Wiki`}
                                                 >
                                                     <ExternalLink size={10} />
                                                 </a>
                                             </div>
-                                            <span className={`text-xs ${isTaskDone ? 'text-gray-400 line-through' : 'text-gray-300'}`}>{task.description}</span>
+                                            <button type="button" disabled={isTaskDone} onClick={(e) => handleTaskComplete(task, e)}
+                                                className={`block text-left text-xs after:absolute after:inset-0 ${isTaskDone ? 'text-gray-400 line-through' : 'text-gray-300'}`}>
+                                                <span className="sr-only">{isTaskDone ? 'Completed: ' : 'Complete task: '}</span>{task.description}
+                                            </button>
                                             {/* Where to fight this monster — green/red by unlock, click to map. */}
                                             {!isTaskDone && (
-                                              <div onClick={(e) => e.stopPropagation()}>
-                                                <EntityLocations name={task.monster} kinds={['monster']} cap={3} className="mt-1" />
-                                              </div>
+                                              <EntityLocations name={task.monster} kinds={['monster']} cap={3} className="relative z-10 mt-1" />
                                             )}
                                         </div>
-                                    </button>
+                                    </div>
                                 )
                             })}
                         </div>
                     )}
                     {isExpanded && !hasTasks && (
-                        <div className="border-t border-white/10 bg-black/20 p-4 text-center text-xs text-gray-600 italic">
+                        <div className="border-t border-white/10 bg-black/20 p-4 text-center text-xs text-gray-400 italic">
                             Tasks data not loaded for this tier yet.
                         </div>
                     )}

@@ -28,7 +28,7 @@ const BUCKET_META: Record<DoabilityBucket, { label: string; cls: string; dot: st
   STRANDED:{ label: 'Stranded (no route)',  cls: 'text-orange-300',  dot: 'bg-orange-400' },
   LOCKED:  { label: 'Locked region',        cls: 'text-red-300',     dot: 'bg-red-400' },
   NO_DATA: { label: 'No chunk data',        cls: 'text-gray-400',    dot: 'bg-gray-500' },
-  DONE:    { label: 'Completed',            cls: 'text-gray-500',    dot: 'bg-gray-600' },
+  DONE:    { label: 'Completed',            cls: 'text-gray-400',    dot: 'bg-gray-600' },
 };
 const ORDER: DoabilityBucket[] = ['DOABLE', 'REQS', 'STRANDED', 'LOCKED', 'NO_DATA', 'DONE'];
 
@@ -284,7 +284,7 @@ export const QuestDoabilityPanel: React.FC<Props> = ({ searchTerm = '' }) => {
   }, [filtered]);
 
   if (isChunked && !ready && loadError) return <div role="alert" className="p-4 text-xs text-amber-300">Could not load the chunk data. <button type="button" onClick={retry} className="underline">Retry chunk data</button></div>;
-  if (isChunked && !ready) return <div className="p-4 text-sm text-gray-500">Loading chunk data…</div>;
+  if (isChunked && !ready) return <div className="p-4 text-sm text-gray-400">Loading chunk data…</div>;
 
   const doableCount = byBucket.DOABLE.length;
   const total = filtered.length;
@@ -294,7 +294,7 @@ export const QuestDoabilityPanel: React.FC<Props> = ({ searchTerm = '' }) => {
       <div className="flex items-center gap-2 flex-wrap">
         <Route size={16} className="text-emerald-400" />
         <h3 className="text-sm font-bold text-white">Quest doability</h3>
-        <span className="text-[11px] text-gray-500">
+        <span className="text-[11px] text-gray-400">
           <span className="text-emerald-300 font-semibold">{doableCount}</span> of {total} doable now — {isChunked ? 'by chunk reachability + requirements' : 'by area unlocks + requirements'}
         </span>
       </div>
@@ -313,7 +313,7 @@ export const QuestDoabilityPanel: React.FC<Props> = ({ searchTerm = '' }) => {
               {isOpen ? <ChevronDown size={13} className="text-gray-500" /> : <ChevronRight size={13} className="text-gray-500" />}
               <span className={`w-2 h-2 rounded-full ${meta.dot}`} />
               <span className={`text-xs font-semibold ${meta.cls}`}>{!isChunked && bucket === 'REQS' ? 'Requirements remaining' : meta.label}</span>
-              <span className="text-[10px] text-gray-500 font-mono">{list.length}</span>
+              <span className="text-[10px] text-gray-400 font-mono">{list.length}</span>
             </button>
             {isOpen && (
               <div className="divide-y divide-white/5">
@@ -343,7 +343,7 @@ export const QuestDoabilityPanel: React.FC<Props> = ({ searchTerm = '' }) => {
                           <MapPin size={10} className="shrink-0" /> {r.strandedChunk.label}
                         </button>
                       )}
-                      {r.bucket === 'NO_DATA' && <span className="text-gray-500 flex items-center gap-1 justify-end"><HelpCircle size={10} /> no chunk data</span>}
+                      {r.bucket === 'NO_DATA' && <span className="text-gray-400 flex items-center gap-1 justify-end"><HelpCircle size={10} /> no chunk data</span>}
                     </div>
                   </div>
                 ))}
@@ -353,7 +353,7 @@ export const QuestDoabilityPanel: React.FC<Props> = ({ searchTerm = '' }) => {
         );
       })}
 
-      <p className="text-[10px] text-gray-600 flex items-start gap-1">
+      <p className="text-[10px] text-gray-400 flex items-start gap-1">
         <AlertTriangle size={11} className="shrink-0 mt-0.5 text-gray-700" />
         {isChunked ? <>
           "Doable now" = every chunk a quest's steps touch is reachable from Lumbridge over your transport links, and its skill/quest

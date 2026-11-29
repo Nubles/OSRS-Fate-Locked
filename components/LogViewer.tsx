@@ -132,7 +132,7 @@ export const LogRow = ({ index, style, data }: ListChildComponentProps<{ entries
         {/* Top Row: Icon, Time, Title */}
         <div className="flex items-center gap-2 mb-1">
           <Icon size={14} className={styles.color} />
-          <span className="text-[10px] text-gray-500 font-mono">
+          <span className="text-[10px] text-gray-400 font-mono">
             {date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </span>
           <span className={`text-xs font-bold truncate ${styles.color}`}>
@@ -273,7 +273,7 @@ const ClassicLogViewer: React.FC = () => {
         flex items-center gap-1.5 px-3 sm:px-2 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wide border transition-all shrink-0
         ${filterType === type 
           ? 'bg-white text-black border-white shadow-[0_0_10px_rgba(255,255,255,0.2)]' 
-          : 'bg-black/30 text-gray-500 border-white/10 hover:border-white/30 hover:text-gray-300'}
+          : 'bg-black/30 text-gray-400 border-white/10 hover:border-white/30 hover:text-gray-300'}
       `}
     >
       <Icon size={12} /> {label}
@@ -290,7 +290,7 @@ const ClassicLogViewer: React.FC = () => {
           <h3 className="text-gray-200 text-sm font-bold flex items-center gap-2">
             <Scroll size={16} className="text-amber-500" />
             Fate Timeline
-            <span className="text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-gray-500 font-mono">
+            <span className="text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-gray-300 font-mono">
               {filteredHistory.length}
             </span>
           </h3>

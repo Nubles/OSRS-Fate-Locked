@@ -170,6 +170,30 @@ describe('altars and Plank Make need their quest (resource-a.d4[2])', () => {
     expect(missingFor(item, 'Plank Make', state(areasOf('Fremennik'), { quests: ['Lunar Diplomacy'] })))
       .toContain('Quest: Dream Mentor');
   });
+
+  it.each([['Oak', 175], ['Teak', 350], ['Mahogany', 1050]] as const)(
+    'charges the Wiki Plank Make recipe for %s, wherever the spell is cast', (wood, coins) => {
+      const [spell] = rows(`${wood} Plank`, 'Plank Make');
+      expect(spell).toMatchObject({
+        regions: ['Any'], unlockId: 'Lunar Spellbook',
+        inputs: { [`${wood} Logs`]: 1, Coins: coins, 'Astral Rune': 2, 'Nature Rune': 1, 'Earth Rune': 15 },
+      });
+    },
+  );
+});
+
+describe('enchanting a finished piece of jewellery', () => {
+  it.each([
+    ['Amulet of Power', 'Diamond Amulet', 57, { 'Earth Rune': 10 }],
+    ['Amulet of Glory', 'Dragonstone Amulet', 68, { 'Earth Rune': 15, 'Water Rune': 15 }],
+    ['Amulet of Torture', 'Zenyte Amulet', 93, { 'Blood Rune': 20, 'Soul Rune': 20 }],
+    ['Necklace of Anguish', 'Zenyte Necklace', 93, { 'Blood Rune': 20, 'Soul Rune': 20 }],
+    ['Tormented Bracelet', 'Zenyte Bracelet', 93, { 'Blood Rune': 20, 'Soul Rune': 20 }],
+  ] as const)('%s consumes the runes for its enchant spell', (item, base, level, runes) => {
+    const [spell] = rows(item, 'Enchanting');
+    expect(spell.skills).toEqual({ Magic: level });
+    expect(spell.inputs).toEqual({ [base]: 1, 'Cosmic Rune': 1, ...runes });
+  });
 });
 
 describe('recipes behind a quest (resource-b.d1[0])', () => {

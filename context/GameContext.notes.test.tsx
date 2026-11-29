@@ -14,13 +14,13 @@ import {
 } from '../components/SaveBootstrap';
 import { serializeCurrent } from '../utils/gamePersistence';
 import { resetPendingSavesForTest } from '../utils/pendingSaves';
-import { writerLeaseKey } from '../utils/profileWriterLease';
+import { WRITER_LEASE_TTL_MS, WRITER_LEASE_VERSION, writerLeaseKey } from '../utils/profileWriterLease';
 import { openRecoveryDatabase } from '../utils/recoveryDatabase';
 import type { RecoveryHead, RecoveryRepository } from '../utils/recoveryTypes';
 import { checksumSave } from '../utils/saveIntegrity';
 import { resolveSaveRecovery, type SaveRecoveryDecision } from '../utils/saveRecovery';
 import { profileMirrorMetadataKey } from '../utils/storageRecovery';
-import { profileLifecycleMarkKey } from '../utils/lifecycleMark';
+import { lifecycleMarkMatches, profileLifecycleMarkKey } from '../utils/lifecycleMark';
 import { GameProvider, initialState, useGame } from './GameContext';
 import { deobfuscateFateSave, encodeFateSaveExport } from '../utils/encryption';
 import { MAX_NOTE_CHARS, validateAndMigrateSave } from '../utils/saveSchema';
@@ -121,6 +121,44 @@ const openTab = async (profileId: string) => {
 
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+it('writes an explicit note save to the owned browser copy in the click turn and then to its journal', async () => {
+  const profileId = 'explicit-note';
+  const baseline = await recordFor(profileId, 'old note', 1);
+  await writeJournal(baseline);
+  writeBrowserCopy(baseline);
+  const { game } = await openTab(profileId);
+  await waitFor(() => expect(game().saveOwnershipStatus).toBe('owner'));
+  let saving!: ReturnType<Game['retrySave']>;
+  act(() => {
+    game().saveNote('Attack', 'train Attack');
+    saving = game().retrySave({ mirrorImmediately: true });
+    const stored = values.get(keyFor(profileId))!;
+    expect(JSON.parse(stored).userNotes.Attack).toBe('train Attack');
+    expect(lifecycleMarkMatches(values.get(profileLifecycleMarkKey(keyFor(profileId))), stored)).toBe(true);
+  });
+  await act(async () => { expect(await saving).toMatchObject({ primary: 'saved' }); });
+  const head = await repository.getHead(profileId);
+  expect(head && JSON.parse(head.data).userNotes.Attack).toBe('train Attack');
+});
+
+it('preserves both copies when another tab acquired the lease just before Save Note', async () => {
+  const profileId = 'explicit-note-lease';
+  const baseline = await recordFor(profileId, 'owned note', 1);
+  await writeJournal(baseline);
+  writeBrowserCopy(baseline);
+  const { game } = await openTab(profileId);
+  await waitFor(() => expect(game().saveOwnershipStatus).toBe('owner'));
+  values.set(writerLeaseKey(keyFor(profileId)), JSON.stringify({
+    version: WRITER_LEASE_VERSION, ownerId: 'other-page', expiresAt: Date.now() + WRITER_LEASE_TTL_MS,
+  }));
+  await act(async () => {
+    game().saveNote('goal', 'unsaved draft');
+    expect(await game().retrySave({ mirrorImmediately: true })).toMatchObject({ primary: 'failed' });
+  });
+  expect(values.get(keyFor(profileId))).toBe(baseline.data);
+  expect((await repository.getHead(profileId))?.data).toBe(baseline.data);
+});
 
 describe('long run notes', () => {
   it('a note over the limit is cut to MAX_NOTE_CHARS, keeps saving, exports, re-imports and loads', async () => {

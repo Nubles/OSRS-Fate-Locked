@@ -264,7 +264,7 @@ export interface ItemSourceRecord {
 
 // Bump when public/chunk-content.json changes so the fetch URL changes and
 // browsers don't serve a stale cached copy (the filename itself never changes).
-export const CHUNK_CONTENT_DATA_VERSION = 18;
+export const CHUNK_CONTENT_DATA_VERSION = 19;
 // A stalled request must fail, so its panels offer Retry instead of loading
 // forever. The file is about 300 kB gzipped, so this only ends a request that
 // has stopped, not a slow one.
@@ -501,7 +501,10 @@ export class ChunkContentService {
     if (!this.taskIdx) {
       const idx = new Map<string, Record<string, string[]>>();
       for (const [cat, entries] of Object.entries(this.doc.taskUnlocks ?? {})) {
-        for (const [name, byChunk] of Object.entries(entries)) idx.set(`${cat}|${name.toLowerCase()}`, byChunk);
+        for (const [name, byChunk] of Object.entries(entries)) {
+          const key = cat === 'Shops' ? name.replace('.^', '^') : name;
+          idx.set(`${cat}|${key.toLowerCase()}`, byChunk);
+        }
       }
       this.taskIdx = idx;
     }
@@ -517,6 +520,11 @@ export class ChunkContentService {
   taskRequirements(name: string, kind: EntityKind, cx: number, cy: number): string[] {
     const byChunk = this.getTaskIdx()?.get(`${TASK_CATEGORY[kind]}|${name.toLowerCase()}`);
     return [...new Set([...(byChunk?.['*'] ?? []), ...(byChunk?.[String(cx * 256 + cy)] ?? [])])];
+  }
+
+  /** Extra purchase conditions on a particular item at one branch of a shop. */
+  shopItemRequirements(shop: string, item: string, cx: number, cy: number): string[] {
+    return this.taskRequirements(`${shop.replace(/\.$/, '')}^${item}`, 'shop', cx, cy);
   }
 
   /** Keep alternative host locations separate from unrelated interior requirements. */
@@ -655,7 +663,12 @@ export class ChunkContentService {
             cx: location.cx,
             cy: location.cy,
             ...(location.sourceId ? { sourceId: location.sourceId } : {}),
-            rawRequirements: [...merchantRequirements(hostName, kind), ...option],
+            rawRequirements: [
+              ...merchantRequirements(hostName, kind),
+              ...option,
+              ...(kind === 'shop' ? this.shopItemRequirements(hostName, itemName, location.cx, location.cy)
+                .map(raw => ({ raw, origin: 'ENTITY' as const })) : []),
+            ],
           });
         }
       }

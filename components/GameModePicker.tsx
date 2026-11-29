@@ -87,6 +87,7 @@ export const GameModePicker: React.FC<Props> = ({ onClose }) => {
                 key={mode.id}
                 onClick={() => !locked && setSelectedId(mode.id)}
                 disabled={locked && !isActive}
+                aria-pressed={isSelected}
                 data-osrs-on={isSelected ? 'true' : undefined}
                 className={`ogm-mode osrs-wa-tile text-left rounded-lg border p-3 transition-all ${
                   isSelected

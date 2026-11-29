@@ -140,8 +140,10 @@ describe('DiaryLog access evidence', () => {
       '<button aria-label="Complete diary task: Enter the Champions&#x27; Guild."',
     );
 
-    expect(completion).toContain('Quest Points 32');
-    expect(completion).toContain('border-red-500/30');
+    expect(completion).toContain('aria-describedby="diary-reqs-var_med_2"');
+    const requirements = elementMarkup(row, '<div id="diary-reqs-var_med_2"');
+    expect(requirements).toContain('Quest Points 32');
+    expect(requirements).toContain('border-red-500/30');
   });
 
   it('shows Druidic Ritual beside a Herblore task that does not list it', () => {
@@ -154,7 +156,8 @@ describe('DiaryLog access evidence', () => {
       '<button aria-label="Complete diary task: Create a combat potion in the desert."',
     );
 
-    expect(completion).toContain('Druidic Ritual');
+    expect(completion).toContain('aria-describedby="diary-reqs-des_med_8"');
+    expect(elementMarkup(row, '<div id="diary-reqs-des_med_8"')).toContain('Druidic Ritual');
   });
 
   it('shows the Varrock Kudos confirmation before completion is attempted', () => {
@@ -167,8 +170,10 @@ describe('DiaryLog access evidence', () => {
       '<button aria-label="Complete diary task: Speak to Orlando Smith when you have achieved 153 Kudos."',
     );
 
-    expect(completion).toContain('Confirm: 153 Varrock Museum Kudos');
-    expect(completion).toContain('border-cyan-500/30');
+    expect(completion).toContain('aria-describedby="diary-reqs-var_hard_2"');
+    const requirements = elementMarkup(row, '<div id="diary-reqs-var_hard_2"');
+    expect(requirements).toContain('Confirm: 153 Varrock Museum Kudos');
+    expect(requirements).toContain('border-cyan-500/30');
   });
   it.each([
     ['mind tiara', 'Ice Mountain'],

@@ -167,7 +167,7 @@ describe('slayerReachability', () => {
     expect(r.masters[0]).toMatchObject({
       masterBlocker: {
         status: 'slayer-locked',
-        label: 'Master: Slayer 99 or Slayer 70 + Combat 100',
+        label: 'Master: Slayer cape (99 Slayer) or Slayer 70 + Combat 100',
       },
     });
     expect(r.masters[0].rows.map(row => row.status)).toEqual(['slayer-locked', 'slayer-locked']);
@@ -196,7 +196,7 @@ describe('slayerReachability', () => {
     expect(r.masters[0].rows.map(row => row.status)).toEqual(['ready', 'ready']);
   });
 
-  it('accepts effective Slayer 99 even when Combat is below 100', () => {
+  it('asks about the cape when effective Slayer 99 can bypass Combat 100', () => {
     const r = mortimerReach(mortimerUnlocks({
       skills: { Attack: 1, Strength: 1, Defence: 1, Hitpoints: 1, Prayer: 1, Ranged: 1, Magic: 1, Slayer: 10 },
       levels: { Attack: 1, Strength: 1, Defence: 1, Hitpoints: 10, Prayer: 1, Ranged: 1, Magic: 1, Slayer: 99 },
@@ -204,8 +204,8 @@ describe('slayerReachability', () => {
 
     expect(r.slayerLevel).toBe(99);
     expect(r.combatLevel).toBeLessThan(100);
-    expect(r.masters[0]).not.toHaveProperty('masterBlocker');
-    expect(r.masters[0].rows.map(row => row.status)).toEqual(['ready', 'ready']);
+    expect(r.masters[0].masterBlocker).toEqual({ status: 'access-unknown', label: 'Confirm you showed this master your Slayer cape' });
+    expect(r.masters[0].rows.map(row => row.status)).toEqual(['access-unknown', 'access-unknown']);
   });
 
   it("uses Mortimer's own chunk in Chunked mode, not any chunk of Wyrmscraig", () => {
@@ -229,7 +229,7 @@ describe('slayerReachability', () => {
       expect(blocked.masters[0].masterBlocker).toEqual({ status: 'area-locked', label });
 
       const ready = standardMasterReach(master, base({
-        skills: { Slayer: 10 }, levels: { Slayer: 99 }, chunks: [...chunks, '48,54'],
+        skills: { Slayer: 10 }, levels: { ...COMBAT_LEVELS, Slayer: 99 }, chunks: [...chunks, '48,54'],
       }), 'chunked');
       expect(ready.masters[0]).not.toHaveProperty('masterBlocker');
     }
@@ -237,7 +237,7 @@ describe('slayerReachability', () => {
 
   it('counts the 51 Agility pipe to Vannaka only at 51 Agility (area-access.d3[1])', () => {
     const at = (agility: number) => standardMasterReach('Vannaka', base({
-      skills: { Slayer: 10, Agility: 6 }, levels: { Slayer: 99, Agility: agility }, chunks: ['50,51', '50,52', '50,53', '50,54'],
+      skills: { Slayer: 10, Agility: 6 }, levels: { ...COMBAT_LEVELS, Slayer: 99, Agility: agility }, chunks: ['50,51', '50,52', '50,53', '50,54'],
     }), 'chunked').masters[0];
     expect(at(51)).not.toHaveProperty('masterBlocker');
     expect(at(50).masterBlocker).toEqual({ status: 'area-locked', label: 'Master: Edgeville (48, 54) or Varrock (50, 54) with Agility level 51' });
@@ -277,7 +277,7 @@ describe('slayerReachability', () => {
     ['Nieve', 'Tree Gnome Stronghold', [], 85, 1],
     ['Duradel', 'Shilo Village', ['Shilo Village'], 100, 50],
   ] as const)(
-    'enforces %s master combat and accepts the Slayer cape bypass',
+    'enforces %s master combat and flags the Slayer cape alternative for confirmation',
     (master, area, quests, combatRequirement, slayerLevel) => {
       const common = {
         regions: [area],
@@ -297,8 +297,8 @@ describe('slayerReachability', () => {
         skills: { Slayer: 10 },
         levels: { Slayer: 99 },
       }));
-      expect(cape.masters[0]).not.toHaveProperty('masterBlocker');
-      expect(cape.masters[0].rows[0].status).toBe('ready');
+      expect(cape.masters[0].masterBlocker?.label).toBe('Confirm you showed this master your Slayer cape');
+      expect(cape.masters[0].rows[0].status).toBe('access-unknown');
     },
   );
 

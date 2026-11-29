@@ -591,7 +591,7 @@ describe('U2: a mixed-stock armour shop goes by its stock, and its only-source i
       }
     }
     const directory = [...shopsByCategory()!.values()].flat();
-    expect(directory.find(entry => entry.name === "Scavvo's Rune Store")?.onlySource).toEqual(['Rune sword']);
+    expect(directory.find(entry => entry.name === "Scavvo's Rune Store")?.onlySource).toEqual(['Rune shortsword']);
     expect(directory.find(entry => entry.name === "Seddu's Adventurer's Store")?.onlySource).toEqual(['Black med helm']);
   });
 });
@@ -784,7 +784,10 @@ describe('M3 and M4: the south Pollnivneach carpet, and the teleport crystal\'s 
 describe('reviewed shop records', () => {
   it('cite a wiki revision, and give every place the shop stands its requirements', () => {
     for (const record of shopOverrides.records as Array<{ name: string; source: { url: string; revision: number }; requirements?: string[]; replaces?: string[] }>) {
-      expect(record.source.url, record.name).toMatch(new RegExp(`\\?oldid=${record.source.revision}$`));
+      const source = new URL(record.source.url);
+      expect(source.origin, record.name).toBe('https://oldschool.runescape.wiki');
+      const revision = source.searchParams.get('oldid') ?? source.pathname.match(/^\/w\/Special:PermanentLink\/(\d+)$/)?.[1];
+      expect(revision, record.name).toBe(String(record.source.revision));
       if (!record.requirements?.length && !record.replaces?.length) continue;
       const places = [
         ...Object.entries(rawContent.chunks).filter(([, entry]) => entry.s?.includes(record.name))

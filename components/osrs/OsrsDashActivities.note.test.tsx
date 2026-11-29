@@ -24,6 +24,7 @@ vi.mock('../../context/GameContext', async () => {
       toggleHope: vi.fn(),
       userNotes: game.userNotes,
       saveNote: game.saveNote,
+      retrySave: () => true,
     }),
   };
 });

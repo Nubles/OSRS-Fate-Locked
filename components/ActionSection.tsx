@@ -592,7 +592,7 @@ const ClassicActionSection: React.FC = () => {
               className={`min-w-0 flex flex-wrap items-center justify-center gap-1 py-2 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all
                 ${isActive
                   ? 'bg-[#252525] text-gray-100 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-300 hover:bg-[#1d1d1d]'}`}
+                  : 'text-gray-400 hover:text-gray-300 hover:bg-[#1d1d1d]'}`}
             >
               <img src={tab.icon} alt="" className={`w-4 h-4 object-contain ${isActive ? 'opacity-100' : 'opacity-50'}`} />
               {tab.label}
@@ -606,7 +606,7 @@ const ClassicActionSection: React.FC = () => {
           desktop only; on a phone it grows and the page scrolls. */}
       <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar lg:-mr-1 lg:pr-1">
         {subTab === 'SLAYER' && slayers.length === 0 && (
-          <div className="text-center text-gray-600 text-xs py-6">{FARM_NO_SLAYER_MASTER}</div>
+          <div className="text-center text-gray-400 text-xs py-6">{FARM_NO_SLAYER_MASTER}</div>
         )}
         {subTab === 'SLAYER' && (
           <React.Suspense fallback={<div className="h-28" />}>
@@ -645,7 +645,7 @@ const ClassicActionSection: React.FC = () => {
               value={bossQuery}
               onChange={(e) => setBossQuery(e.target.value)}
               placeholder={VANILLA_BOSS_SEARCH_PLACEHOLDER}
-              className="w-full mb-3 bg-[#161616] border border-white/10 rounded-lg px-3 py-2 text-xs text-gray-200 placeholder:text-gray-600 focus:outline-none focus:border-white/25"
+              className="w-full mb-3 bg-[#161616] border border-white/10 rounded-lg px-3 py-2 text-xs text-gray-200 placeholder:text-gray-400 focus:outline-none focus:border-white/25"
             />
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
               {vanillaBosses
@@ -670,7 +670,7 @@ const ClassicActionSection: React.FC = () => {
                 })}
             </div>
             {vanillaBosses.filter(name => name.toLowerCase().includes(bossQuery.trim().toLowerCase())).length === 0 && (
-              <div className="text-center text-gray-600 text-xs py-6">{vanillaBosses.length === 0 ? FARM_NO_BOSS : vanillaBossSearchEmptyMessage(bossQuery)}</div>
+              <div className="text-center text-gray-400 text-xs py-6">{vanillaBosses.length === 0 ? FARM_NO_BOSS : vanillaBossSearchEmptyMessage(bossQuery)}</div>
             )}
           </div>
         )}
@@ -692,7 +692,7 @@ const ClassicActionSection: React.FC = () => {
                 <div key={tier} className="mb-3">
                   <div className="flex items-center justify-between px-1 mb-1.5">
                     <span className={`text-[10px] font-bold uppercase tracking-wider ${style.text}`}>{TIER_LABEL[tier]}-tier</span>
-                    <span className="text-[9px] font-mono text-gray-500">{effectiveRate(source)}% · {list.length}</span>
+                    <span className="text-[9px] font-mono text-gray-400">{effectiveRate(source)}% · {list.length}</span>
                   </div>
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                     {list.map(name => (
@@ -710,7 +710,7 @@ const ClassicActionSection: React.FC = () => {
               );
             })}
             {BOSSES_LIST.filter(b => b.toLowerCase().includes(bossQuery.trim().toLowerCase())).length === 0 && (
-              <div className="text-center text-gray-600 text-xs py-6">No bosses match “{bossQuery}”.</div>
+              <div className="text-center text-gray-400 text-xs py-6">No bosses match “{bossQuery}”.</div>
             )}
           </div>
         )}
@@ -757,7 +757,7 @@ const ClassicActionSection: React.FC = () => {
 
       {/* Other key sources — compact, always-visible navigational hints */}
       <div className="shrink-0">
-        <div className="text-[9px] font-bold text-[#666] uppercase tracking-widest mb-1.5">Other Key Sources</div>
+        <div className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Other Key Sources</div>
         <div className="flex gap-2 items-stretch">
           <InfoChip
             icon={<img src={OSRS_ICONS.STATS} alt="" className="w-3.5 h-3.5" />}

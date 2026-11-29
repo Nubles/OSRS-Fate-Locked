@@ -2,9 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { useProfiles } from '../context/ProfileContext';
 import { relaySync } from '../services/relaySync';
-import { profileProgressShareKey } from '../utils/profileStorage';
 import {
-  PROGRESS_SHARE_EVENT, readProgressShare, type ProgressShareEventDetail,
+  readProgressShare, subscribeProgressShare,
 } from '../utils/progressShareRecord';
 
 /** Coalesce changes: publish once they pause this long. */
@@ -37,21 +36,9 @@ export const ProgressShareDriver: React.FC = () => {
   const lastAt = useRef(0);
 
   useEffect(() => {
-    setRecord(readProgressShare(storageKey));
-    const onChange = (event: Event) => {
-      const detail = (event as CustomEvent<ProgressShareEventDetail>).detail;
-      if (detail?.storageKey === storageKey) setRecord(readProgressShare(storageKey));
-    };
-    // Another tab's Stop sharing or Public: off arrives as a storage event.
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === profileProgressShareKey(storageKey)) setRecord(readProgressShare(storageKey));
-    };
-    window.addEventListener(PROGRESS_SHARE_EVENT, onChange);
-    window.addEventListener('storage', onStorage);
-    return () => {
-      window.removeEventListener(PROGRESS_SHARE_EVENT, onChange);
-      window.removeEventListener('storage', onStorage);
-    };
+    const refresh = () => setRecord(readProgressShare(storageKey));
+    refresh();
+    return subscribeProgressShare(storageKey, refresh);
   }, [storageKey]);
 
   useEffect(() => {
@@ -83,6 +70,7 @@ export const ProgressShareDriver: React.FC = () => {
       if (cancelled) return;
       if (result.ok) publishedId.current = current.id;
       else if ('retryAfterMs' in result) timer = window.setTimeout(send, result.retryAfterMs);
+      else if ('error' in result && result.error === 'network') timer = window.setTimeout(send, PROGRESS_MIN_GAP_MS);
       else if ('error' in result && result.error === 'forbidden') {
         // Another token holds this run's id: move to a new one, once (replaceRefusedShare).
         const next = replaceRefusedShare(storageKey, current);

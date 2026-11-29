@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => {
       chunkEntryRequirements: vi.fn(() => []),
       hasBank: vi.fn(() => false),
       shopStock: vi.fn(() => []),
+      shopItemRequirements: vi.fn(() => [] as string[]),
     },
   };
 });

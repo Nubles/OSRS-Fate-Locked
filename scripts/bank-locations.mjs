@@ -72,6 +72,7 @@ export function validateBankLocationRegistry(registry, { validChunkIds, validBan
 
   const ids = new Set();
   const names = new Set();
+  const physicalInteriors = new Set();
   for (const location of registry.locations) {
     assertCanonicalChunkId(location.id, 'Bank location id');
     assertNonEmptyString(location.name, `Bank location ${location.id} name`);
@@ -87,6 +88,14 @@ export function validateBankLocationRegistry(registry, { validChunkIds, validBan
       throw new Error(`Unknown bank reference kind for ${location.id}: ${location.referenceKind}`);
     }
     if (location.referenceKind === 'entrance') assertNonEmptyString(location.accessVia, `Bank location ${location.id} accessVia`);
+    for (const id of location.interiorIds ?? []) {
+      if (location.referenceKind !== 'entrance' || !/^\d+$/.test(id) || physicalInteriors.has(id)) throw new Error(`Invalid or duplicate bank interior: ${id}`);
+      physicalInteriors.add(id);
+    }
+    for (const { chunkId: id, quest } of location.alternateEntrances ?? []) {
+      assertNonEmptyString(quest, `Bank ${location.id} alternate entrance quest`);
+      if (location.referenceKind !== 'entrance' || id === location.id || !/^\d+$/.test(id) || (validChunkIds && !validChunkIds.has(id))) throw new Error(`Invalid alternate bank entrance: ${id}`);
+    }
     if (!Array.isArray(location.facilities) || !location.facilities.length) throw new Error(`Bank location ${location.id} has no facilities`);
     for (const facility of location.facilities) assertNonEmptyString(facility, `Bank location ${location.id} facility`);
     validateWikiEvidence(location.wiki, `Bank location ${location.id}`, sourceUrls);

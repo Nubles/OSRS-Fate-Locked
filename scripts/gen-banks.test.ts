@@ -14,10 +14,10 @@ describe('bank source generator', () => {
   // Seeded runs replay their Banks draws by position in BANK_IDS (context/chaosReplay.test.ts),
   // so the pool order is pinned whole: it was the label order of 22 November 2026.
   it('keeps the Banks roll pool in its fixed order', () => {
-    expect(BANK_IDS).toHaveLength(125);
+    expect(BANK_IDS).toHaveLength(126);
     expect(BANK_IDS.slice(0, 3)).toEqual(['13618', '13105', '5678']);
-    expect(BANK_IDS.at(-1)).toBe('woodcutting-leprechaun');
-    expect(createHash('sha256').update(BANK_IDS.join(',')).digest('hex'))
+    expect(BANK_IDS.slice(-2)).toEqual(['woodcutting-leprechaun', '12593']);
+    expect(createHash('sha256').update(BANK_IDS.slice(0, 125).join(',')).digest('hex'))
       .toBe('027ebcd096260e36a10e719919ae53f2772139f4b74f92733842b145bc102315');
     expect(BANK_IDS).toEqual(readBankRollOrder());
   });
@@ -45,14 +45,14 @@ describe('bank source generator', () => {
     expect(() => orderBanksForRolls(defs, ['1', '2', '1'])).toThrow(/twice/);
   });
 
-  it('uses reviewed labels before chunk nicknames and appends the virtual bank after all 124 physical banks', () => {
+  it('uses reviewed labels before chunk nicknames and preserves the virtual bank position', () => {
     const doc = JSON.parse(readFileSync('public/chunk-content.json', 'utf8'));
     const registry = readBankLocationRegistry();
     const defs = buildBankDefinitions(doc, registry);
     const byId = Object.fromEntries(defs.map(def => [def.id, def.name]));
 
-    expect(defs).toHaveLength(125);
-    expect(defs.at(-1)).toEqual({
+    expect(defs).toHaveLength(126);
+    expect(defs.at(-2)).toEqual({
       id: 'woodcutting-leprechaun',
       name: 'Woodcutting Leprechaun (Forestry)',
     });
@@ -214,7 +214,7 @@ describe('bank source generator', () => {
     const importers = Object.entries(sources)
       .filter(([, text]) => /from '[^']*data\/bankAccess'/.test(text))
       .map(([path]) => path.replace(/^\.\.\//, ''));
-    expect(importers).toEqual(['utils/entityAccess.ts']);
+    expect(importers.sort()).toEqual(['utils/bankDecisions.ts', 'utils/entityAccess.ts']);
   });
 
   it("gives the app the registry's access rules without its evidence, each location labelled by its name", () => {

@@ -360,6 +360,9 @@ describe('Chunked deadlock audit (18 October 2026): nothing counts as trainable 
     expect(chunkedSkillHasRoom('Hunter', desert([], ['Hunter Shops']))).toBe(false);
     expect(chunkedSkillHasRoom('Hunter', desert(['53,45'], []))).toBe(false);
     expect(chunkedSkillHasRoom('Hunter', desert(['53,45'], ['Hunter Shops']))).toBe(true);
+    const beasFarm = desert(['51,52'], ['Hunter Shops']);
+    expect(chunkedSkillHasRoom('Hunter', beasFarm)).toBe(false);
+    expect(chunkedSkillHasRoom('Hunter', { ...beasFarm, quests: ['The Birds and the Wasps'] })).toBe(true);
     // At level 1 the warblers are still out of reach.
     expect(chunkedSkillHasRoom('Hunter', { ...desert(['53,45'], ['Hunter Shops']), levels: fresh().levels })).toBe(false);
   });
@@ -389,6 +392,7 @@ describe('Chunked deadlock audit (18 October 2026): nothing counts as trainable 
     expect(CHUNK_SKILL_SERVICES.traps['24,47']).toBe('Hunter Shops');
     expect(built.serviceLocks).toEqual({
       '24,47': { traps: { guild: 'Hunter Guild', skills: { Hunter: 46 } } },
+      '51,52': { traps: { quest: 'The Birds and the Wasps' } },
       '54,51': { planks: { quest: "Shades of Mort'ton" } },
     });
     const shops = new Set(Object.values((chunkDoc as unknown as { chunks: Record<string, { s?: string[] }> }).chunks).flatMap(entry => entry.s ?? []));

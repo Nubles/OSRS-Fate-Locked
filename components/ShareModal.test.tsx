@@ -149,8 +149,8 @@ describe('ShareModal region summary', () => {
 
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(writeText.mock.calls[0][0]).toContain(`Banks: 2/${BANK_IDS.length}`);
-    // The pool includes 124 physical chunk entries plus the virtual registry unlock.
-    expect(BANK_IDS).toHaveLength(125);
+    // The pool includes 125 physical chunk entries plus the virtual registry unlock.
+    expect(BANK_IDS).toHaveLength(126);
   });
 
   it('copies the same figures as the card in Vanilla, counting only what the card counts', async () => {

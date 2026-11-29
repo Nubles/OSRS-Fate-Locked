@@ -333,12 +333,7 @@ describe('App changelog lifecycle', () => {
       .mockReturnValue(0.99);
     render(<App />);
 
-    const attackCard = await waitFor(() => {
-      const card = document.querySelector<HTMLElement>('[data-skill-card="Attack"]');
-      expect(card).toBeTruthy();
-      return card!;
-    });
-    fireEvent.click(attackCard);
+    fireEvent.click(await screen.findByRole('button', { name: /^Attack, level .*level up$/ }));
 
     // The level's Key roll result follows the reward (utils/rollOutcomeText.ts).
     const escaped = expectedMessage.replace(/[+!]/g, '\\$&');
@@ -620,12 +615,12 @@ describe('App changelog lifecycle', () => {
     expect(screen.queryByRole('dialog', { name: "What's New" })).toBeNull();
   }, 25_000);
 
-  it('scrubs a valid RuneLite pairing fragment and owns the startup modal', async () => {
+  it('scrubs a valid RuneLite pairing fragment and owns the startup modal in StrictMode', async () => {
     const code = '0123456789abcdef0123456789abcdef';
     window.history.replaceState(
       null, '', `/#runelite-pair=${code}`,
     );
-    render(<App />);
+    render(<React.StrictMode><App /></React.StrictMode>);
 
     // The pairing dialog loads lazily, which takes a while under a full test run.
     const dialog = await screen.findByRole('dialog', {

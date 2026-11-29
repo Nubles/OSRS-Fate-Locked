@@ -62,7 +62,7 @@ describe('SlayerReachabilityPanel Mortimer access', () => {
     render(<SlayerReachabilityPanel />);
     fireEvent.click(screen.getByRole('button', { name: /Mortimer/ }));
 
-    expect(screen.getAllByText('Master: Slayer 99 or Slayer 70 + Combat 100')).toHaveLength(2);
+    expect(screen.getAllByText('Master: Slayer cape (99 Slayer) or Slayer 70 + Combat 100')).toHaveLength(2);
     expect(screen.queryByText('Slayer 5')).toBeNull();
     expect(screen.queryByText('lvl 5')).toBeNull();
   });

@@ -56,6 +56,17 @@ describe('reviewed equipment placements', () => {
     expect(requirementTier({ ranged: 50 }, 'Weapon', 'Crossbow')).toBe(4);
   });
 
+  it('keeps permanent raid gear separate from supplied challenge replicas', () => {
+    for (const name of ['Ascension crossbows', 'Obligator', 'Rondache', "Zorya's tome", 'Diamond ascension bolts (e)']) {
+      expect(tierOf(name, 'Weapon'), name).toBe(9);
+    }
+    for (const item of catalogue.filter((row: { name: string }) => row.name.endsWith("(Pete Kayer's Challenges)"))) {
+      expect(tierOf(item.name, item.slot), item.name).toBe(1);
+    }
+    expect(tierOf('Black shortsword', 'Weapon')).toBe(tierOf('Black sword', 'Weapon'));
+    expect(tierOf('White shortsword', 'Weapon')).toBe(tierOf('White sword', 'Weapon'));
+  });
+
   it('keeps each armour set on one tier', () => {
     const sets: [number, string[]][] = [
       [5, ['Infinity hat', 'Infinity top', 'Infinity bottoms', 'Infinity gloves', 'Infinity boots', 'Dark infinity top', 'Light infinity hat']],

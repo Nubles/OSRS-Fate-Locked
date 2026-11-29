@@ -703,13 +703,16 @@ describe('Diary tasks with Raiments of the Eye routes', () => {
     const lantern = (task('fal_elite_1').oneOf ?? []).filter(route => route.label?.includes('abyssal lantern'));
     expect(lantern).toHaveLength(8);
     for (const route of lantern) {
-      expect(route.skills).toEqual({ Runecraft: 77 });
+      expect(route.skills).toEqual({ Runecraft: 77, Firemaking: 30 });
       expect(route.equipmentRequirements?.map(requirement => requirement.slot)).toContain('Shield');
     }
     const crafter = account({
-      skills: { Runecraft: 10 }, levels: { Runecraft: 77 }, regions: ['Falador'], quests: ['Rune Mysteries'], equipment: { Head: 1 },
+      skills: { Runecraft: 10, Firemaking: 10 }, levels: { Runecraft: 77, Firemaking: 30 }, regions: ['Falador'], quests: ['Rune Mysteries'], equipment: { Head: 1 },
     });
     expect(evaluateDiaryTaskEligibility(task('fal_elite_1'), crafter).machineEligible).toBe(false);
+    expect(evaluateDiaryTaskEligibility(task('fal_elite_1'), {
+      ...crafter, levels: { Runecraft: 77, Firemaking: 29 }, equipment: { Head: 1, Shield: 1 },
+    }).machineEligible).toBe(false);
     expect(evaluateDiaryTaskEligibility(task('fal_elite_1'), { ...crafter, equipment: { Head: 1, Shield: 1 } }).machineEligible)
       .toBe(true);
   });

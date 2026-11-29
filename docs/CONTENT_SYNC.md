@@ -364,7 +364,7 @@ increase is seven, but the refresh is not a seven-row append.
 Combat Achievement tasks are generated offline from
 `data/sources/combat-achievement-tasks.json`. The reviewed baseline is pinned
 to the official [Combat Achievements](https://oldschool.runescape.wiki/w/Combat_Achievements)
-overview revision `15296909`, verified on 2026-09-21, plus the exact six tier
+overview revision `15347364`, verified on 2026-09-21, plus the exact six tier
 page revisions and official API queries recorded in the snapshot. The overview,
 authoritative Globals, and tier tables now reconcile at 655 tasks, including
 nine Mad Angel tasks. Maggot King Speed Chaser remains Grandmaster.

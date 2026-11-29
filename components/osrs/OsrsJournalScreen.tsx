@@ -812,7 +812,7 @@ const DiaryGrid: React.FC<{
             const key = `tier:${v.diary.id}`;
             return (
               <button key={tier} type="button" data-sel-key={key} className={`ojs-dcell${currentKey === key ? ' is-sel' : ''}`} style={{ color: v.tone }}
-                aria-label={`${v.diary.id}: ${v.done} of ${v.tasks.length} tasks done`} aria-current={currentKey === key ? 'true' : undefined}
+                aria-label={`${v.diary.id}: ${v.done}/${v.tasks.length} tasks done`} aria-current={currentKey === key ? 'true' : undefined}
                 onClick={() => onPick(v.diary.id)} onContextMenu={(e) => { onPick(v.diary.id); onMenu(e, v.diary.id); }}>
                 {v.done}/{v.tasks.length}
               </button>

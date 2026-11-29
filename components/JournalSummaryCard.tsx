@@ -392,7 +392,7 @@ const ClassicJournalSummaryCard: React.FC<Props> = ({ onNavClick }) => {
       <div className="flex items-center gap-2 mb-3">
         <WikiIcon file="Quest_list_icon.png" alt="" Fallback={Sparkles} size={14} />
         <h3 className="text-xs font-bold text-amber-300 uppercase tracking-widest">Journal Summary</h3>
-        <span className="ml-auto text-[10px] text-gray-600">click to jump</span>
+        <span className="ml-auto text-[10px] text-gray-400">click to jump</span>
       </div>
 
       {/* ── Recommended next action (advisory — hidden when advisors are off) ── */}
@@ -421,13 +421,11 @@ const ClassicJournalSummaryCard: React.FC<Props> = ({ onNavClick }) => {
         </button>
       ))}
 
-      <div className="space-y-2" role="list">
+      <div className="space-y-2" role="group">
         {rows.map((row, idx) => (
           <button
             key={row.key}
-            role="listitem"
             onClick={() => onNavClick(row.key)}
-            aria-label={`${row.label}: ${row.headline}, ${row.sub}`}
             style={{ animationDelay: `${idx * 40}ms` }}
             className="w-full text-left bg-[#1a1a1a] border border-white/5 rounded-lg px-3 py-2 hover:bg-white/5 hover:border-white/10 transition-all group outline-none focus-visible:ring-2 focus-visible:ring-white/30 animate-in fade-in slide-in-from-bottom-1 duration-300 fill-mode-both"
           >
@@ -458,8 +456,8 @@ const ClassicJournalSummaryCard: React.FC<Props> = ({ onNavClick }) => {
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-gray-500">{row.headline}</span>
-              <span className={`text-[10px] ${row.badgeValue > 0 ? row.accent : 'text-gray-700'}`}>
+              <span className="text-[10px] text-gray-400">{row.headline}</span>
+              <span className={`text-[10px] ${row.badgeValue > 0 ? row.accent : 'text-gray-400'}`}>
                 {row.sub}
               </span>
             </div>

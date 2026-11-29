@@ -92,6 +92,7 @@ export const BANK_PICTURE_KINDS: Readonly<Record<string, BankPictureKind>> = {
   '12349': 'chest',
   '12581': 'booth',
   '12588': 'chest',
+  '12593': 'booth',
   '12597': 'booth',
   '12598': 'booth',
   '12838': 'box',

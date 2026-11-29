@@ -61,9 +61,10 @@ Spot-checked against the Wiki: Nex, Vorkath, Barrelchest, Brawler, Guard
 (Port Roberts), both Calvar'ion hellhounds, Shadow Rift, Spawn, Totem (The
 Nightmare), Ocellus, Archive Guardian and Xarth.
 
-Known gaps in this capture: Vardorvis is still listed at Defence 0 (see the
-override above), and Xarth has 2,600 hitpoints where the Wiki infobox now
-gives 2,450 (its HP values were revised on 20 November 2026). Raid bosses'
+The service applies the reviewed Defence levels for Vardorvis above.
+Normalization version 6 also corrects Xarth's stale 2,600 hitpoints to 2,450
+for NPC 16684. [Xarth, revision 15414377](https://oldschool.runescape.wiki/w/Special:PermanentLink/15414377).
+Raid bosses'
 hitpoints scale with party size, and the catalogue gives one value. The Boss Kill Planner keeps
 The Fractured Archive under Encounters, like the other raids, while the DPS
 tab can target each of its bosses.

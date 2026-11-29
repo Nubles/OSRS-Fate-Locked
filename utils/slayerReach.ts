@@ -124,7 +124,8 @@ const masterBlocker = (
   const optionMet = (option: SlayerMasterRequirementOption): boolean =>
     optionSkillsMet(option) && (option.combatLevel == null || combat >= option.combatLevel);
 
-  if (requirements.oneOf?.length && !requirements.oneOf.some(optionMet)) {
+  const eligible = requirements.oneOf?.filter(optionMet);
+  if (requirements.oneOf?.length && !eligible?.length) {
     const status = requirements.oneOf.some(optionSkillsMet) ? 'combat-locked' : 'slayer-locked';
     return {
       status,
@@ -133,6 +134,9 @@ const masterBlocker = (
   }
 
   const pendingProgress = pendingQuestProgress(requirements.questProgress, [...questSet]);
+  if (eligible?.length && eligible.every(option => option.manualCheck)) {
+    pendingProgress.push(eligible.map(option => option.manualCheck).join(' or '));
+  }
   if (pendingProgress.length) return { status: 'access-unknown', label: pendingProgress.join('; ') };
   return undefined;
 };

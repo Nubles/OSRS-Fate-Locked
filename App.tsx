@@ -328,7 +328,7 @@ const KeyCount = ({ label, value, lit, file, Fallback, tone, title }: {
     </span>
     <span className="flex flex-col items-center sm:items-start gap-0.5">
       <span className={`text-[9px] font-bold uppercase tracking-wider leading-none ${lit ? tone.label : 'text-gray-400'}`}>{label}</span>
-      <span className={`font-bold text-lg leading-none ${lit ? tone.num : 'text-gray-500'}`}><PopOnChange value={value} /></span>
+      <span className={`font-bold text-lg leading-none ${lit ? tone.num : 'text-gray-400'}`}><PopOnChange value={value} /></span>
     </span>
   </div>
 );
@@ -505,7 +505,7 @@ const Header = ({ setShowAltar, setShowStats, setShowReference, setShowOracle, s
             </div>
             <div className="sr-only lg:not-sr-only">
               <h1 className="text-lg font-black text-gray-100 tracking-tight uppercase leading-none">Fate Locked Ironman</h1>
-              <p className="text-[10px] text-gray-500 font-mono mt-0.5 tracking-wide">Ironman challenge tracker</p>
+              <p className="text-[10px] text-gray-400 font-mono mt-0.5 tracking-wide">Ironman challenge tracker</p>
             </div>
             <div className="hidden lg:block"><ProfileSwitcher /></div>
           </div>
@@ -516,7 +516,7 @@ const Header = ({ setShowAltar, setShowStats, setShowReference, setShowOracle, s
                 ? `Fate Points: failed rolls build these, and at ${pityRules.pityThreshold} you get a guaranteed Pity Key. You can also spend them on rituals at the Altar.`
                 : 'Fate Points: failed rolls build these. Spend them on rituals at the Altar.'}>
                <div className="flex justify-between text-[10px] mb-1.5 font-bold uppercase tracking-wider">
-                  <span className={nearPity ? "text-red-400 animate-pulse" : "text-gray-500"}>Fate<span className="hidden sm:inline"> Points</span></span>
+                  <span className={nearPity ? "text-red-400 animate-pulse" : "text-gray-400"}>Fate<span className="hidden sm:inline"> Points</span></span>
                   <span className="text-gray-400">{pityRules.pityEnabled ? `${fatePoints}/${pityRules.pityThreshold}` : `${fatePoints} Fate`}</span>
                </div>
                <div className="h-2 bg-black/50 rounded-full overflow-hidden border border-white/10 relative">
@@ -720,7 +720,7 @@ const ControlPanel: React.FC<{ suspendModals?: boolean }> = ({ suspendModals = f
           type="button" role="tab" aria-selected={activeTab === 'FARM'}
           data-tour="farm"
           onClick={() => setActiveTab('FARM')}
-          className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${activeTab === 'FARM' ? 'bg-[#252525] text-green-400 border-b-2 border-green-400' : 'text-gray-500 hover:text-gray-300 hover:bg-[#1a1a1a]'}`}
+          className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${activeTab === 'FARM' ? 'bg-[#252525] text-green-400 border-b-2 border-green-400' : 'text-gray-400 hover:text-gray-300 hover:bg-[#1a1a1a]'}`}
         >
           <WikiIcon file="Slayer_icon.png" alt="" Fallback={Swords} size={15} className={activeTab === 'FARM' ? '' : 'opacity-60 grayscale'} /> Farm Keys
         </button>
@@ -728,21 +728,21 @@ const ControlPanel: React.FC<{ suspendModals?: boolean }> = ({ suspendModals = f
           type="button" role="tab" aria-selected={activeTab === 'SPEND'}
           data-tour="spend"
           onClick={() => setActiveTab('SPEND')}
-          className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${activeTab === 'SPEND' ? 'bg-[#252525] text-osrs-gold border-b-2 border-osrs-gold' : 'text-gray-500 hover:text-gray-300 hover:bg-[#1a1a1a]'}`}
+          className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${activeTab === 'SPEND' ? 'bg-[#252525] text-osrs-gold border-b-2 border-osrs-gold' : 'text-gray-400 hover:text-gray-300 hover:bg-[#1a1a1a]'}`}
         >
           <WikiIcon file="Mystery_box.png" alt="" Fallback={ShoppingBag} size={15} className={activeTab === 'SPEND' ? '' : 'opacity-60 grayscale'} /> Spend Keys
         </button>
         {showLogTab && <button
           type="button" role="tab" aria-selected={activeTab === 'LOG'}
           onClick={() => setActiveTab('LOG')}
-          className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${activeTab === 'LOG' ? 'bg-[#252525] text-blue-400 border-b-2 border-blue-400' : 'text-gray-500 hover:text-gray-300 hover:bg-[#1a1a1a]'}`}
+          className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${activeTab === 'LOG' ? 'bg-[#252525] text-blue-400 border-b-2 border-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-[#1a1a1a]'}`}
         >
           <WikiIcon file="Watch.png" alt="" Fallback={ScrollText} size={15} className={activeTab === 'LOG' ? '' : 'opacity-60 grayscale'} /> History
         </button>}
       </div>
 
       {/* Contextual guide for the active panel */}
-      <div className="flex items-center justify-end gap-1.5 px-3 py-1 bg-[#141414] border-b border-[#2a2a2a] shrink-0 text-[10px] text-gray-500">
+      <div className="flex items-center justify-end gap-1.5 px-3 py-1 bg-[#141414] border-b border-[#2a2a2a] shrink-0 text-[10px] text-gray-400">
         <span>{GUIDES[activeTab]?.title}</span>
         <SectionGuide id={activeTab} suspendModals={suspendModals} />
       </div>
@@ -840,17 +840,14 @@ const GameLayout = () => {
   );
 
   const [runelitePairCode, setRunelitePairCode] = useState<string | null>(
-    () => {
-      if (typeof window === 'undefined') return null;
-      const code = parseRunelitePairFragment(window.location.hash);
-      if (code) {
-        window.history.replaceState(
-          null, '', window.location.pathname + window.location.search,
-        );
-      }
-      return code;
-    },
+    () => typeof window === 'undefined' ? null : parseRunelitePairFragment(window.location.hash),
   );
+  // React can retry a render. Keep the fragment until the dialog's owner commits.
+  useLayoutEffect(() => {
+    if (runelitePairCode && parseRunelitePairFragment(window.location.hash) === runelitePairCode) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+  }, [runelitePairCode]);
   const [runelitePairPhase, setRunelitePairPhase] =
     useState<RunelitePairingPhase>('confirm');
   const [runelitePairError, setRunelitePairError] =
@@ -1180,7 +1177,7 @@ const GameLayout = () => {
             {showOracle && <OracleSearch onClose={() => setShowOracle(false)} />}
             {showStrategy && <StrategyGuide onClose={() => setShowStrategy(false)} />}
             {showSupplyChain && <SupplyChainCalculator initialQuery={supplyChainPreset} onClose={() => { setShowSupplyChain(false); setSupplyChainPreset(undefined); }} />}
-            {showGameMode && <GameModePicker onClose={() => setShowGameMode(false)} />}
+            {hasSeenOnboarding && showGameMode && <GameModePicker onClose={() => setShowGameMode(false)} />}
             {showSyncCode && <SyncCodeModal onClose={() => { setShowSyncCode(false); setSyncImportCode(undefined); setSyncInitialTab(undefined); }} initialImportCode={syncImportCode} initialTab={syncInitialTab} />}
             {showGallery && <ModelGallery onClose={() => setShowGallery(false)} />}
             {showDiscord && <DiscordSettingsModal onClose={() => setShowDiscord(false)} />}
