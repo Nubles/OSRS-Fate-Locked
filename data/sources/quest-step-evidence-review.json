@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "status": "REVIEWED_FACTS_ONLY",
-  "reviewedAt": "2026-09-23",
+  "reviewedAt": "2026-11-29",
   "scope": "Restless Ghost destination chunks and worn-equipment requirement; not approval of every imported branch or travel route",
   "questId": "The Restless Ghost",
   "questHelperCommit": "a52646118f0e5ea63a6b3331cefa98087a7b4d6c",
   "questHelperPath": "src/main/java/com/questhelper/helpers/quests/therestlessghost/TheRestlessGhost.java",
-  "chunkPickerCommit": "629e9fee6183773e8df26d7e4bc5db792290ce0b",
+  "chunkPickerCommit": "356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09",
   "wiki": {
     "title": "The Restless Ghost",
     "revision": 15331162,

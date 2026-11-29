@@ -12,7 +12,17 @@ const diaryRefs = value => String(value).split(',').map(ref => ref.trim()).filte
 
 /** Retain playable interior evidence without creating purchasable underground coordinates. */
 export function buildInteriorContent(data, registry, encode, accessPolicy = policy) {
-  const source = data.chunks ?? {};
+  const source = { ...data.chunks };
+  // Chunk Picker sometimes places a whole site at a representative region.
+  // Use the reviewed rooms instead, retaining the named raid aggregate when
+  // its individual instance templates have no single physical region.
+  for (const [id, correction] of Object.entries(accessPolicy.regionCorrections ?? {})) {
+    if (source[id]?.Name !== correction.sourceName) continue;
+    if (!correction.replacements.includes(correction.sourceName)) delete source[correction.sourceName];
+    delete source[id];
+    const retained = accessPolicy.records?.[id]?.content;
+    if (retained) source[id] = retained;
+  }
   const surface = new Set((data.walkableChunks ?? []).map(String));
   const reviewed = new Map((registry?.locations ?? []).flatMap(row => row.sourceKeys.map(key => [key.toLowerCase(), row])));
   const names = new Map();
@@ -204,6 +214,11 @@ export function validateInteriorAccessPolicy(data, accessPolicy = policy) {
   const surface = new Set((data.walkableChunks ?? []).map(String));
   const source = data.chunks ?? {};
   const names = new Set(Object.values(source).map(row => row.Name).filter(Boolean));
+  for (const [id, { sourceName, replacements }] of Object.entries(accessPolicy.regionCorrections ?? {})) {
+    if (source[id]?.Name !== sourceName || !source[sourceName] || !replacements?.length ||
+      replacements.some(key => !accessPolicy.records?.[key]?.mapTile && !accessPolicy.locations?.[key]?.anchors))
+      throw new Error(`Invalid reviewed interior replacement for ${id}: ${sourceName}`);
+  }
   for (const [scope, rows] of Object.entries({ locations: accessPolicy.locations, records: accessPolicy.records ?? {} })) {
     for (const [key, rule] of Object.entries(rows ?? {})) {
       if (rule.mapTile) {

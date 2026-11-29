@@ -142,17 +142,14 @@ The reviewed Chunk Picker pin is recorded in
 repository, branch, commit, blob, byte count, and raw SHA-256. Never replace it
 with a moving branch response.
 
-The current October content pin is commit
-`629e9fee6183773e8df26d7e4bc5db792290ce0b` (the 7 October 2026 export), reviewed
-on 2026-10-10. Its immutable export is additionally identified by blob
-`dc55e978a90dd7eb913a187d544694618d0370a6` and raw SHA-256
-`81E1A4740E9B1B5E6C5F7E1DBF682003FCB17E7D8CF0FE9B9EE20FFF672EC878`.
+The current November content pin is commit
+`356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09` (the 28 November 2026 export), reviewed
+on 2026-11-29. Its immutable export is additionally identified by blob
+`9b8e9bcbea5f1ae28a3205d989c1962c679d943e` and raw SHA-256
+`E97B651881709C9E441DC306EE6E8A1BDF22399ED33D8ED8B894679077669674`.
 
-Cloud sessions cannot read `source-chunk/chunk-picker-v2` directly. For that
-re-pin the export was fetched by a one-off `workflow_dispatch` run on the work
-branch (GitHub's own runner downloaded the raw file at the exact commit and
-recorded its byte count, blob SHA-1 and SHA-256), then checked again locally by
-`node scripts/chunk-source.mjs --rewrite` before any output was regenerated.
+The November refresh used GitHub’s immutable Git blob API. The source guard
+verified the byte count, Git blob SHA-1 and SHA-256 before regenerating outputs.
 
 Interior records are retained separately in `public/chunk-content.json`, with
 their original IDs, entrance routes, and access requirements. Reviewed overrides

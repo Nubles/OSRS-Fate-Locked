@@ -2,7 +2,29 @@
   "schemaVersion": 2,
   "reviewedAt": "2026-09-22",
   "note": "Reviewed entrances take precedence over general Connect edges. Named rules also apply to their #Section records; record-specific rules add phase or entity restrictions. Mapped geography is not proof of every inventory, quest-stage or door requirement.",
+  "regionCorrections": {
+    "12690": { "sourceName": "The Fractured Archive", "replacements": ["The Fractured Archive"] },
+    "12691": { "sourceName": "The Fractured Archive#Lobby", "replacements": ["16470"] },
+    "11170": { "sourceName": "Prison of Raeun", "replacements": ["10915", "10660"] }
+  },
   "locations": {
+    "The Fractured Archive": {
+      "anchors": ["12593", "12850"],
+      "requirements": ["While Guthix Sleeps Complete the quest"],
+      "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15414647",
+      "note": "The raid is entered through the Archive lobby below the Chasm of Tears. The upstream source represents all instance templates together."
+    },
+    "Gryphon Caves#Task-only": {
+      "entityRequirements": { "monster": { "Gryphon": ["Current Slayer assignment: Gryphon"] } },
+      "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15411752",
+      "note": "Elder Kelmo permits kills in the eastern cave only during a gryphon assignment. The western cave stays available off task."
+    },
+    "Lithkren Vault#Entrance": {
+      "anchors": ["14142"],
+      "requirements": ["Dragon Slayer II: reached Lithkren during the quest"],
+      "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/14973033",
+      "note": "Dallas and Bob appear at the vault entrance during the quest; post-quest metal dragons remain behind separate barriers."
+    },
     "Catacombs of Kourend": {
       "entrances": [
         { "chunkId": "6457", "requirements": [] },
@@ -630,7 +652,7 @@
       "mapTile": { "x": 2698, "y": 10486 },
       "anchors": ["11070"],
       "requirements": ["The Graveyard Complete the quest", "65 Agility"],
-      "content": { "Object": { "Scoreboard (Prison of Ræun)": 1, "Chest (Ghostly sail fabric)": 1 } },
+      "content": { "Object": { "Scoreboard (Prison of Ræun)": 1, "Chest (Ghostly sail fabric)": 1 }, "Quest": { "The Graveyard": "step" } },
       "entityRequirements": { "object": { "Chest (Ghostly sail fabric)": ["65 Thieving", "Carry a lockpick, strange old lockpick or hair clip", "Wear a ring of visibility or ring of shadows to reach the secret chest"] } },
       "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15418348",
       "evidence": ["https://oldschool.runescape.wiki/w/Special:PermanentLink/15416818","https://oldschool.runescape.wiki/w/Special:PermanentLink/15416976","https://archive.openrs2.org/caches/runescape/2777"],
@@ -656,11 +678,28 @@
     },
     "12690": {
       "name": "Kalphite Lair (potato cactus chamber)",
+      "content": { "Spawn": { "Potato cactus": 1 } },
       "anchors": ["12848"],
       "requirements": ["Kalphite Lair: ropes or permanently attached ropes and the route to the potato cactus chamber need confirmation"],
       "source": "https://oldschool.runescape.wiki/w/Potato_cactus?oldid=15298144",
       "evidence": ["https://oldschool.runescape.wiki/w/Kalphite_Lair?oldid=15326675"],
       "note": "The source record contains the reviewed ground-item identity. Spawn quantity is intentionally not inferred from conflicting Wiki prose/table counts."
+    },
+    "13722": {
+      "name": "Paterdomus Temple basement",
+      "mapTile": { "x": 3405, "y": 9901 },
+      "anchors": ["13622"],
+      "coordinates": [{ "x": 3405, "y": 3507 }],
+      "requirements": ["Priest in Peril: the temple basement must be open"],
+      "content": {
+        "Monster": { "Temple guardian": 1 },
+        "NPC": { "Drezel": 1, "Veliaf Hurtz": 1 },
+        "Object": { "Holy barrier": 1, "Keyhole": 1, "Monument": 7, "Well": 1 }
+      },
+      "entityRequirements": { "monster": { "Temple guardian": ["Priest in Peril: guardian is still alive during the quest"] } },
+      "source": "https://oldschool.runescape.wiki/w/Special:PermanentLink/15390039",
+      "evidence": ["https://oldschool.runescape.wiki/w/Special:PermanentLink/15362690", "https://github.com/Zoinkwiz/quest-helper/blob/a52646118f0e5ea63a6b3331cefa98087a7b4d6c/src/main/java/com/questhelper/helpers/quests/priestinperil/PriestInPeril.java"],
+      "note": "The November export omits the basement. The prior export records the mausoleum fixtures, the Wiki confirms the basement and guardian, and Quest Helper places the guardian below the northern trapdoor."
     },
     "6303": {
       "name": "Library Historical Archive",

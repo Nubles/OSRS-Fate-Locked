@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 // @ts-expect-error Node types are intentionally excluded from the browser app.
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { resolveQuest } from '../utils/contentIdentity';
 import { AREA_ALIAS_POLICIES, AREA_REFERENCES, canonicalAreaName } from './areaMapPolicy';
 import { interiorArea } from './interiorAreas';
 import { MISTHALIN_AREAS, REGION_GROUPS } from './items';
@@ -78,21 +79,6 @@ const REVIEWED: Readonly<Record<string, string>> = {
   '~|The Red Reef|~ Complete the quest': 'The Summer Shore; Troubled Tortugans, a prerequisite, needs it.',
 };
 
-/** The export's names for quests the app names otherwise. */
-const EXPORT_NAMES: Readonly<Record<string, string>> = {
-  "Recipe for Disaster/Another Cook's Quest": 'RFD: The Cook',
-  'Recipe for Disaster/Freeing the Mountain Dwarf': 'RFD: Dwarf',
-  'Recipe for Disaster/Freeing the Goblin generals': 'RFD: Goblins',
-  'Recipe for Disaster/Freeing Pirate Pete': 'RFD: Pirate Pete',
-  'Recipe for Disaster/Freeing the Lumbridge Guide': 'RFD: Lumbridge Guide',
-  'Recipe for Disaster/Freeing Evil Dave': 'RFD: Evil Dave',
-  'Recipe for Disaster/Freeing Skrach Uglogwee': 'RFD: Skrach Uglogwee',
-  'Recipe for Disaster/Freeing Sir Amik Varze': 'RFD: Sir Amik Varze',
-  'Recipe for Disaster/Freeing King Awowogei': 'RFD: King Awowogei',
-  'Recipe for Disaster/Defeating the Culinaromancer': 'RFD: Finale',
-  'Vale Totems (miniquest)': 'Vale Totems',
-};
-
 const evidence: Evidence = JSON.parse(gunzipSync(readFileSync(new URL('./sources/quest-step-evidence.json.gz', import.meta.url)))
   .toString());
 
@@ -147,13 +133,8 @@ const placeOpen = (candidate: Candidate, routes: readonly Route[]): boolean => {
   return (fixed ? fixed.chunks : [candidate.chunkKey]).some(chunk => chunkOpen(chunk, routes));
 };
 
-const questByName = new Map<string, QuestData>();
-for (const quest of Object.values(QUEST_DATA)) {
-  questByName.set(quest.id, quest);
-  questByName.set(quest.name, quest);
-}
 const exportQuests = evidence.chunkPicker.quests.map(({ questId, tasks }) => ({
-  questId, quest: questByName.get(EXPORT_NAMES[questId] ?? questId), tasks: tasks.filter(task => task.location.candidates.length > 0),
+  questId, quest: resolveQuest(questId), tasks: tasks.filter(task => task.location.candidates.length > 0),
 }));
 
 /** The located tasks of a quest that none of its places opens. */

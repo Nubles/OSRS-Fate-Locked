@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "policyVersion": 1,
   "sourceRepository": "source-chunk/chunk-picker-v2",
-  "sourceCommit": "629e9fee6183773e8df26d7e4bc5db792290ce0b",
-  "reviewedAt": "2026-08-03",
+  "sourceCommit": "356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09",
+  "reviewedAt": "2026-11-29",
   "locations": [
     {
       "name": "Abyssal Nexus",

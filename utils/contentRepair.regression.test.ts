@@ -26,7 +26,7 @@ beforeAll(async () => {
 describe('reviewed content repairs', () => {
   it('maps reviewed interiors and metadata supplements while keeping unresolved records outside permission indexes', () => {
     const unlocated = Object.values(content.interiors).filter(entry => !entry.entrances.length);
-    expect(unlocated).toHaveLength(149);
+    expect(unlocated).toHaveLength(148);
     expect(unlocated.every(entry => entry.name.startsWith('Interior '))).toBe(true);
     expect(Object.keys(content.interiors)).toHaveLength(936);
     for (const id of ['12690', '6303', '5278', '11081', '16199', '16470', '10660', '10915'] as const) expect(content.interiors[id].entrances.length).toBeGreaterThan(0);

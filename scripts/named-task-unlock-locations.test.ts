@@ -8,14 +8,14 @@ import {
   validateNamedTaskUnlockRegistry,
 } from './named-task-unlock-locations.mjs';
 
-const manifest = { commit: '629e9fee6183773e8df26d7e4bc5db792290ce0b' };
+const manifest = { commit: '356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09' };
 
 const validRegistry = {
   schemaVersion: 1,
   policyVersion: 1,
   sourceRepository: 'source-chunk/chunk-picker-v2',
   sourceCommit: manifest.commit,
-  reviewedAt: '2026-08-03',
+  reviewedAt: '2026-11-29',
   locations: [
     {
       name: 'Example Cave',
@@ -61,7 +61,7 @@ describe('named task-unlock registry', () => {
     const { rows, locationKeys } = collectNamedTaskUnlockSourceInventory(data);
     const registry = readNamedTaskUnlockRegistry();
 
-    expect(rows).toHaveLength(140);
+    expect(rows).toHaveLength(146);
     expect(locationKeys).toHaveLength(47);
     expect(() => validateNamedTaskUnlockRegistry(registry, {
       sourceCommit: sourceManifest.commit,
@@ -85,7 +85,7 @@ describe('named task-unlock registry', () => {
       policyVersion: 1,
       sourceRepository: 'source-chunk/chunk-picker-v2',
       sourceCommit: manifest.commit,
-      reviewedAt: '2026-08-03',
+      reviewedAt: '2026-11-29',
     });
     expect(registry.locations).toHaveLength(46);
     expect(indexNamedTaskUnlockRegistry(registry).size).toBe(47);
@@ -136,7 +136,7 @@ describe('named task-unlock registry', () => {
     registry.sourceCommit = 'stale';
 
     expect(() => validateNamedTaskUnlockRegistry(registry, context))
-      .toThrow('Named task-unlock source commit mismatch: expected 629e9fee6183773e8df26d7e4bc5db792290ce0b, received stale');
+      .toThrow('Named task-unlock source commit mismatch: expected 356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09, received stale');
   });
 
   it('rejects entrances outside the canonical chunk list', () => {

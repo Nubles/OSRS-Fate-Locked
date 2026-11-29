@@ -13,6 +13,17 @@ const first = (name: string) => [...new Set(service.entityLocations(name, ['ques
   .filter(loc => loc.role === 'first').map(loc => `${loc.cx},${loc.cy}`))].sort();
 
 describe('reviewed second-audit content repairs', () => {
+  it('reconciles the source region stand-ins with game-map rooms and quest gates', () => {
+    expect(full.interiors).not.toHaveProperty('11170');
+    expect(full.interiors).not.toHaveProperty('12691');
+    expect(full.interiors['12690'].content.i).toEqual(['Potato cactus']);
+    expect(full.interiors['The Fractured Archive'].entrances).toEqual(['12593', '12850'].map(chunkId =>
+      expect.objectContaining({ chunkId, requirements: ['While Guthix Sleeps Complete the quest'] })));
+    expect(full.interiors['12937'].requirements.monster.Gryphon).toContain('Current Slayer assignment: Gryphon');
+    expect(full.interiors['12426'].requirements).not.toHaveProperty('monster.Gryphon');
+    expect(full.chunks['12598'].s).toContain('Leagues Reward Shop');
+  });
+
   it('keeps Archive spawns and Prison course rewards on the verified interior routes', () => {
     expect(service.contentFor(43, 62)?.quests['The Graveyard']).toBe('step');
     expect(service.taskRequirements('Chest (The Graveyard)', 'object', 43, 62)).toContain('The Graveyard: reached the island with Volf or an ice-ready boat');

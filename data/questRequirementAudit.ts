@@ -43,6 +43,7 @@ const APPROVED_CHUNK_SOURCE_COMMITS = new Set([
   'a9a5c74760eb76dbe39f90d2b04f023fc1de3746',
   'fa71ed3b207e6a501444987dee23b875ec27cacd',
   '629e9fee6183773e8df26d7e4bc5db792290ce0b',
+  '356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09',
 ]);
 const KINDS = new Set<QuestKind>(['quest', 'miniquest']);
 const ACCESS_POLICIES = new Set<QuestAccessPolicy>([
