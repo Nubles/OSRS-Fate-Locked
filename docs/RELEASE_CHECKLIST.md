@@ -22,9 +22,11 @@ separate operation.
    documentation, workflows, and maintainer-only scripts are exempt when they
    are the only files changed. Write it the way the comment at the top of
    `data/changelog.ts` says: a short sentence-case title, one plain line per
-   bullet, no backstory, six bullets at most. Entries are posted to the
-   Discord's #updates channel as written, and `data/changelog.test.ts` checks
-   the limits on entries dated from 10 October 2026.
+   bullet, no backstory, six bullets at most. The app keeps every entry in
+   What's New. When a Pages deployment adds entries, the tracker sends one
+   summary to Discord's #updates channel. Publishing a GitHub Release for the
+   same update requires no separate announcement. `data/changelog.test.ts`
+   checks the limits on entries dated from 10 October 2026.
 3. Run the full test suite.
 4. Run the TypeScript check.
 5. Run deterministic content verification.

@@ -726,6 +726,43 @@ describe('App changelog lifecycle', () => {
     expect(screen.queryByRole('dialog', { name: 'Rules' })).toBeNull();
   }, 25_000);
 
+  it('opens the linked historical release before onboarding without marking newer notes read', async () => {
+    storage.setItem(profileBaseKey(PROFILE_ID), seedOnboardingRun(false));
+    window.history.replaceState(null, '', '/?source=discord#whats-new-2026-11-23-shared-progress-link');
+    const user = userEvent.setup();
+    render(<React.StrictMode><App /></React.StrictMode>);
+
+    const notes = await screen.findByRole('dialog', { name: "What's New" }, { timeout: 10_000 });
+    const linked = within(notes).getByRole('button', { name: /Shared progress keeps its link/ });
+    expect(linked.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(linked);
+    expect(within(notes).getByRole('region', { name: /Shared progress keeps its link/ }).textContent).toContain('180 days');
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+
+    await user.click(within(notes).getByRole('button', { name: "Close What's New" }));
+    expect(await screen.findByRole('button', { name: 'Next' }, { timeout: 10_000 })).toBeTruthy();
+    expect(window.location.search).toBe('?source=discord');
+    expect(window.location.hash).toBe('');
+    expect(storage.getItem(changelogStorageKey)).toBeNull();
+  }, 25_000);
+
+  it('opens release links in an existing tracker tab even after the latest release was read', async () => {
+    const readyState = JSON.parse(seedOnboardingRun());
+    readyState.hasSeenOnboarding = true;
+    storage.setItem(profileBaseKey(PROFILE_ID), JSON.stringify(readyState));
+    storage.setItem(changelogStorageKey, latestChangelogId);
+    render(<App />);
+
+    await act(async () => { window.location.hash = '#whats-new-2026-11-23-shared-progress-link'; });
+    const notes = await screen.findByRole('dialog', { name: "What's New" }, { timeout: 10_000 });
+    expect(within(notes).getByRole('button', { name: /Shared progress keeps its link/ }).getAttribute('aria-expanded')).toBe('true');
+
+    await act(async () => { window.location.hash = `#whats-new-${latestChangelogId}`; });
+    await waitFor(() => expect(document.activeElement?.id).toBe(`changelog-release-toggle-${latestChangelogId}`));
+    expect(document.activeElement?.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: /Shared progress keeps its link/ }).getAttribute('aria-expanded')).toBe('false');
+  }, 25_000);
+
   it('shows a new visitor the Rules they followed a link to before the intro', async () => {
     storage.setItem(profileBaseKey(PROFILE_ID), seedOnboardingRun(false));
     window.history.replaceState(null, '', '/?open=rules');

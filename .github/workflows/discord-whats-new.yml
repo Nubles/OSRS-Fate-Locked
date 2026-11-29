@@ -1,8 +1,8 @@
 name: Announce What's New
+run-name: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && format('Tracker summary for {0}', github.event.workflow_run.head_sha) || 'No tracker deployment to announce' }}
 
-# Once a push to main is live on Pages, post its new What's New entries in the
-# Discord's #updates channel (scripts/send-whats-new-event.mjs). Entries the
-# last successful run already announced are not sent again.
+# workflow_run's own head SHA can be ahead of the deployment. The title records
+# the commit actually deployed, so the next successful announcement can resume.
 on:
   workflow_run:
     workflows: [Deploy to GitHub Pages]
@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: discord-whats-new
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   announce:
@@ -31,20 +31,35 @@ jobs:
         with:
           node-version: 22
       - name: Find what was already announced
+        id: checkpoint
         env:
           GH_TOKEN: ${{ github.token }}
+          DEPLOYED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          previous=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow discord-whats-new.yml \
-            --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
-          if [ -z "$previous" ]; then
-            echo "No earlier announcement; the bot's own check stops repeats."
-          elif git show "$previous:data/changelog.ts" > "$RUNNER_TEMP/previous-changelog.ts"; then
-            echo "Leaving out entries already in $previous."
-            echo "PREVIOUS_CHANGELOG=$RUNNER_TEMP/previous-changelog.ts" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Could not read data/changelog.ts at $previous; the bot's own check stops repeats."
+          # The final run of the old workflow confirmed ten entries posted at this commit.
+          checkpoints="$RUNNER_TEMP/announced-commits"
+          echo a4b5f097c6f436c78b4fa43feaf70cf2463ef74d > "$checkpoints"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/discord-whats-new.yml/runs?per_page=100" \
+            --jq '.workflow_runs[] | select(.event == "workflow_run" and .head_branch == "main" and .conclusion == "success") | .display_title | select(test("^Tracker summary for [0-9a-f]{40}$")) | ltrimstr("Tracker summary for ")' >> "$checkpoints"
+
+          # Runs can finish out of order, including a rerun of an old deployment.
+          # Pick the most advanced successful commit and keep that progress on retries.
+          git rev-list --topo-order origin/main > "$RUNNER_TEMP/main-history"
+          if grep -Fvxq -f "$RUNNER_TEMP/main-history" "$checkpoints"; then
+            echo "::error::An announced commit is missing from main's history."
+            exit 1
           fi
+          previous=$(grep -Fxm1 -f "$checkpoints" "$RUNNER_TEMP/main-history")
+          if git merge-base --is-ancestor "$DEPLOYED_SHA" "$previous"; then
+            echo "Deployment $DEPLOYED_SHA is already covered by $previous."
+            exit 0
+          fi
+          git merge-base --is-ancestor "$previous" "$DEPLOYED_SHA"
+          git show "$previous:data/changelog.ts" > "$RUNNER_TEMP/previous-changelog.ts"
+          echo "PREVIOUS_CHANGELOG=$RUNNER_TEMP/previous-changelog.ts" >> "$GITHUB_ENV"
+          echo "announce=true" >> "$GITHUB_OUTPUT"
       - name: Announce new What's New entries
+        if: steps.checkpoint.outputs.announce == 'true'
         env:
           DISCORD_AUTOMATION_ENDPOINT: ${{ secrets.DISCORD_AUTOMATION_ENDPOINT }}
           DISCORD_AUTOMATION_HMAC: ${{ secrets.DISCORD_AUTOMATION_HMAC }}

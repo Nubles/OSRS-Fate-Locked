@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -27,7 +27,8 @@ const UPLOAD_PAGES_ARTIFACT = 'actions/upload-pages-artifact@56afc609e74202658d3
 const DEPLOY_PAGES = 'actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e';
 const UPLOAD_ARTIFACT = 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02';
 const DOWNLOAD_ARTIFACT = 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093';
-const WORKFLOWS = ['ci.yml', 'deploy.yml', 'sync-content.yml', 'discord-release.yml', 'discord-whats-new.yml', 'relay-kv-usage.yml', 'balance-check.yml'];
+const workflowFiles = async () =>
+  (await readdir(resolve(repositoryRoot, '.github/workflows'))).filter((name) => /\.ya?ml$/.test(name));
 const shardedTestCommand = `npm test -- --shard=\${{ matrix.shard }}/${TEST_SHARDS}`;
 
 const pullRequestCommandOrder = [
@@ -491,7 +492,7 @@ describe('Pages deployment workflow contract', () => {
     const onBlock = yamlBlock(workflow, 'on');
 
     expect(onBlock.replace(/\r\n/g, '\n').trim()).toBe(
-      "on:\n  push:\n    branches: [main]\n    paths-ignore:\n      - 'scripts/send-release-event.mjs'\n      - '.github/workflows/discord-release.yml'",
+      'on:\n  push:\n    branches: [main]',
     );
   });
 
@@ -762,9 +763,26 @@ describe('content sync workflow contract', () => {
   });
 });
 
+describe('tracker Discord release announcements', () => {
+  it('posts through the Pages completion workflow only', async () => {
+    const senders = [];
+    for (const name of await workflowFiles()) {
+      const workflow = await readRepositoryFile(`.github/workflows/${name}`);
+      if (workflow.includes('secrets.DISCORD_AUTOMATION_ENDPOINT')) senders.push(name);
+    }
+    expect(senders).toEqual(['discord-whats-new.yml']);
+
+    const announce = await readRepositoryFile('.github/workflows/discord-whats-new.yml');
+    expect(yamlBlock(announce, 'on').trim()).toBe(
+      'on:\n  workflow_run:\n    workflows: [Deploy to GitHub Pages]\n    types: [completed]\n    branches: [main]',
+    );
+    expect(announce).toContain("github.event.workflow_run.conclusion == 'success'");
+  });
+});
+
 describe('action pinning contract', () => {
   it('pins every action in every workflow to a full commit SHA with its tag as a comment', async () => {
-    for (const name of WORKFLOWS) {
+    for (const name of await workflowFiles()) {
       const workflow = await readRepositoryFile(`.github/workflows/${name}`);
       const usesLines = workflow.split(/\r?\n/).filter((line) => /^\s*(?:-\s*)?uses:/.test(line));
       expect(usesLines.length, `${name} has no actions`).toBeGreaterThan(0);

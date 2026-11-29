@@ -90,6 +90,8 @@ const ChangelogModal = lazyWithRetry(() =>
       ),
     })),
 );
+const readChangelogFragment = (): string | null =>
+  typeof window === 'undefined' ? null : /^#whats-new-([a-z0-9-]+)$/.exec(window.location.hash)?.[1] ?? null;
 // Shown only on demand (onboarding, rituals, the altar) or mounted as idle
 // listeners (palette, tour, quest celebration), so they stay out of the entry
 // chunk.
@@ -826,7 +828,13 @@ const GameLayout = () => {
     );
   }, []);
 
-  const [showChangelog, dispatchChangelog] = useReducer(
+  const [linkedChangelogId, setLinkedChangelogId] = useState(readChangelogFragment);
+  useEffect(() => {
+    const onHashChange = () => setLinkedChangelogId(readChangelogFragment());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+  const [changelogOpen, dispatchChangelog] = useReducer(
     changelogVisibilityReducer,
     undefined,
     () => shouldAutoOpenChangelog({
@@ -838,6 +846,7 @@ const GameLayout = () => {
       hasPendingCompensation: hasPendingOffer,
     }),
   );
+  const showChangelog = changelogOpen || linkedChangelogId !== null;
 
   const [runelitePairCode, setRunelitePairCode] = useState<string | null>(
     () => typeof window === 'undefined' ? null : parseRunelitePairFragment(window.location.hash),
@@ -864,7 +873,14 @@ const GameLayout = () => {
   };
   const closeChangelog = () => {
     if (hasPendingOffer) return;
-    markChangelogSeen(LATEST_CHANGELOG_ID);
+    if (!linkedChangelogId || linkedChangelogId === LATEST_CHANGELOG_ID) markChangelogSeen(LATEST_CHANGELOG_ID);
+    if (linkedChangelogId) {
+      changelogAutoOpenedRelease.current = changelogAutoOpenKey;
+      if (readChangelogFragment() === linkedChangelogId) {
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      }
+      setLinkedChangelogId(null);
+    }
     dispatchChangelog({ type: 'DISMISS' });
     changelogReturnFocusTarget.current = null;
   };
@@ -1158,7 +1174,7 @@ const GameLayout = () => {
       <ToastNotification />
 
       <Suspense fallback={null}>
-        {/* A new visitor who followed a link to the Rules reads them first. */}
+        {/* Direct links to help and release notes take precedence over the intro. */}
         {!hasSeenOnboarding && !topLevelGuideOpen && !showReference && <OnboardingWizard />}
 
         {activeRitual && (
@@ -1183,7 +1199,7 @@ const GameLayout = () => {
             {showDiscord && <DiscordSettingsModal onClose={() => setShowDiscord(false)} />}
           </>
         )}
-        {showRuneliteGuide && (
+        {showRuneliteGuide && !showChangelog && (
           <RunelitePluginGuide
             onClose={closeRuneliteGuide}
             returnFocusTarget={runeliteGuideReturnFocusTarget.current}
@@ -1191,6 +1207,8 @@ const GameLayout = () => {
         )}
         {showChangelog && (
           <ChangelogModal
+            key={linkedChangelogId}
+            linkedReleaseId={linkedChangelogId}
             onClose={closeChangelog}
             compensation={fateCompensation}
             onResolveCompensation={resolveCompensation}
