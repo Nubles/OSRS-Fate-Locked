@@ -94,6 +94,18 @@ Rolling back: `npx wrangler@latest rollback`; records stay readable by both.
 
 ---
 
+# Confirmed Stop sharing (November 2026)
+
+Deploy the Worker and keep the existing KV binding. A confirmed Stop sharing
+now replaces the summary and reserves its ID in one write. DELETE returns
+`{deleted:true,reservedUntil}` with a Unix timestamp in milliseconds, or
+`null` for a run nobody holds. Repeat delivery returns the same expiry.
+If storage is unavailable the Worker returns 503. The tracker persists and
+retries the request while the profile is open. Old clients can use the new
+Worker. New clients keep stops pending against an old Worker's incomplete
+acknowledgement. Public logs now return `Cache-Control: no-store`; KV changes
+can still take a minute or more to propagate.
+
 # Shared-progress ownership outlives its record (November 2026)
 
 **This change needs a relay deploy** (`npx wrangler@latest deploy` from

@@ -3,7 +3,7 @@ import { useGame } from '../context/GameContext';
 import { useProfiles } from '../context/ProfileContext';
 import { relaySync } from '../services/relaySync';
 import {
-  readProgressShare, subscribeProgressShare,
+  mayPublishProgress, readProgressShare, subscribeProgressShare, writeProgressShare,
 } from '../utils/progressShareRecord';
 
 /** Coalesce changes: publish once they pause this long. */
@@ -41,6 +41,51 @@ export const ProgressShareDriver: React.FC = () => {
     return subscribeProgressShare(storageKey, refresh);
   }, [storageKey]);
 
+  // Only the tab responsible for this profile sends the stored request. It
+  // survives closing settings, going offline, reloading and a change of writer.
+  useEffect(() => {
+    if (!record?.stopPending || saveOwnershipStatus !== 'owner') return;
+    let cancelled = false;
+    let running = false;
+    let timer: number | undefined;
+    let delay = 5_000;
+    const stillPending = () => {
+      const current = readProgressShare(storageKey);
+      return !cancelled && current?.stopPending === true && current.id === record.id && current.token === record.token;
+    };
+    const remove = async () => {
+      if (running || !stillPending()) return;
+      window.clearTimeout(timer);
+      running = true;
+      try {
+        const { deleteProgress } = await import('../utils/progressShare');
+        if (!stillPending()) return;
+        const result = await deleteProgress(relaySync.base(), record, fetch, stillPending);
+        if (!stillPending()) return;
+        if (result.status === 'confirmed' || result.status === 'refused') {
+          const stopped = { id: record.id, token: record.token, enabled: false,
+            reservedUntil: result.status === 'confirmed' ? result.reservedUntil : null };
+          if (writeProgressShare(storageKey, stopped)) return;
+        }
+      } catch {
+        // Loading the request module can also fail when the player goes offline.
+      } finally {
+        running = false;
+      }
+      if (stillPending()) {
+        timer = window.setTimeout(remove, delay);
+        delay = Math.min(delay * 2, PROGRESS_MIN_GAP_MS);
+      }
+    };
+    void remove();
+    window.addEventListener('online', remove);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('online', remove);
+    };
+  }, [storageKey, record, saveOwnershipStatus]);
+
   useEffect(() => {
     if (!record?.enabled) {
       publishedId.current = null; // the relay copy went with Stop sharing
@@ -66,7 +111,8 @@ export const ProgressShareDriver: React.FC = () => {
       // Skip only a summary the relay already took from this page (the settings publish too).
       if (publishedId.current === current.id && lastAcceptedSummary(current.id) === body) return;
       lastAt.current = Date.now();
-      const result = await publishProgress(relaySync.base(), current, JSON.parse(body));
+      const result = await publishProgress(relaySync.base(), current, JSON.parse(body), fetch,
+        () => !cancelled && mayPublishProgress(storageKey, current));
       if (cancelled) return;
       if (result.ok) publishedId.current = current.id;
       else if ('retryAfterMs' in result) timer = window.setTimeout(send, result.retryAfterMs);

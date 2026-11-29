@@ -25,6 +25,23 @@ export type PublishResult =
 
 const auth = (record: ProgressShareRecord) => ({ Authorization: `Bearer ${record.token}` });
 
+/** Serialize privacy changes with pending publishes, including a writer handoff between tabs. */
+const writeProgress = (url: string, init: RequestInit, fetchFn: typeof fetch, isCurrent: () => boolean) => {
+  const send = async () => {
+    if (!isCurrent()) return new Response(null, { status: 409 });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15_000);
+    try {
+      return await fetchFn(url, { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  return orderedRelayWrite(url, init, async () => globalThis.navigator?.locks
+    ? navigator.locks.request(`fate-progress:${url}`, send)
+    : send());
+};
+
 /**
  * The summary the relay last accepted from this page for each run id, as sent,
  * whichever part of the page sent it (ProgressShareDriver or the Discord
@@ -38,14 +55,15 @@ export async function publishProgress(
   record: ProgressShareRecord,
   snapshot: unknown,
   fetchFn: typeof fetch = fetch,
+  isCurrent: () => boolean = () => true,
 ): Promise<PublishResult> {
   try {
     const body = JSON.stringify(snapshot);
-    const response = await orderedRelayWrite(`${base}/p/${record.id}`, {
+    const response = await writeProgress(`${base}/p/${record.id}`, {
       method: 'POST',
       headers: { ...auth(record), 'Content-Type': 'application/json' },
       body,
-    }, fetchFn);
+    }, fetchFn, isCurrent);
     if (response.ok) {
       acceptedSummaries.set(record.id, body);
       return { ok: true };
@@ -81,19 +99,30 @@ export async function requestLinkCode(
   }
 }
 
-/** Ask the relay to forget the run's progress. Best effort: it expires after 90 days anyway. */
+type StopResult = { status: 'confirmed'; reservedUntil: number | null } | { status: 'retry' | 'refused' };
+
+/** An old worker can answer 200 without confirming a reservation. Keep that request pending. */
 export async function deleteProgress(
   base: string,
   record: ProgressShareRecord,
   fetchFn: typeof fetch = fetch,
-): Promise<boolean> {
+  isCurrent: () => boolean = () => true,
+): Promise<StopResult> {
   try {
-    return (await orderedRelayWrite(`${base}/p/${record.id}`, { method: 'DELETE', headers: auth(record) }, fetchFn)).ok;
+    const response = await writeProgress(`${base}/p/${record.id}`, { method: 'DELETE', headers: auth(record) }, fetchFn, isCurrent);
+    if (response.status === 403) return { status: 'refused' };
+    if (response.ok) {
+      const body = await response.json();
+      if (body?.deleted === true && (body.reservedUntil === null || Number.isFinite(body.reservedUntil))) {
+        return { status: 'confirmed', reservedUntil: body.reservedUntil };
+      }
+    }
   } catch {
-    return false;
+    // Offline, timed out, or an unreadable acknowledgement. The driver retries.
   } finally {
     acceptedSummaries.delete(record.id);
   }
+  return { status: 'retry' };
 }
 
 /** Ids this page made to replace a refused one. */

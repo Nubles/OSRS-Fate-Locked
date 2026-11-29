@@ -89,7 +89,7 @@ export type LogFetch =
 export async function fetchAdventurersLog(base: string, id: string): Promise<LogFetch> {
   if (!LOG_ID_RE.test(id)) return { kind: 'missing' };
   try {
-    const response = await fetch(`${base}/p/${id}`);
+    const response = await fetch(`${base}/p/${id}`, { cache: 'no-store' });
     if (response.status === 404) return { kind: 'missing' };
     if (!response.ok) return { kind: 'error' };
     const log = parseAdventurersLog(await response.json());

@@ -275,7 +275,8 @@ near the limit.
 |---|---|---|
 | Profile publish (`r:<code>`) | The tracker tab saving a paired profile | When something RuneLite uses changes: after 15 s of quiet, at most every 2 min while changes never pause, at once when the tab is hidden; an unchanged profile is not re-sent for six hours, which keeps it well inside RuneLite's 12-hour limit for Strict Mode (see step 4 above) |
 | Owner record (`own:r:<code>`) | A publish or Disconnect | At most once a week per code |
-| Owner record (`own:p:<id>`) | A first publish, a stored summary, a link code, Stop sharing | At most once a week per run, plus once on Stop sharing; an unchanged summary writes it only for a run stored before owner records |
+| Owner record (`own:p:<id>`) | A first publish, a stored summary, a link code | At most once a week per run; an unchanged summary writes it only for a run stored before owner records |
+| Stopped progress (`p:<id>`, JSON `null`) | Stop sharing | Once on confirmation. Replaces the summary and reserves the link for 180 days; retries keep the original expiry |
 | Tombstone (`r:<code>`, `gone`) | Disconnect, or a pairing for a new code replacing it | Once |
 | Backup (`b:<id>`) | `OnlineBackupDriver` | Changed runs only: at most every 30 min, or every 15 min when the tab is hidden with a change waiting; Back up now at once |
 | Previous backup copy (`b:<id>:previous`) | The first upload each day, or from another browser | At most about once a day |

@@ -344,13 +344,12 @@ async function cachedPublicRead(request, ctx, read) {
  * when the player chose to make it public. A private run and a missing one
  * both answer 404.
  */
-async function publicProgressRoute(request, env, headers, id, ctx) {
-  return cachedPublicRead(request, ctx, async () => {
-    const { value, metadata } = await env.RELAY.getWithMetadata(`p:${id}`);
-    const snapshot = value === null ? null : publicProgress(value);
-    if (!snapshot) return json({}, publicHeaders(headers), 404);
-    return json({ snapshot, updatedAt: metadata?.updatedAt ?? null }, publicHeaders(headers));
-  });
+async function publicProgressRoute(env, headers, id) {
+  const readHeaders = { ...headers, 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
+  const { value, metadata } = await env.RELAY.getWithMetadata(`p:${id}`);
+  const snapshot = value === null ? null : publicProgress(value);
+  if (!snapshot) return json({}, readHeaders, 404);
+  return json({ snapshot, updatedAt: metadata?.updatedAt ?? null }, readHeaders);
 }
 
 /**
@@ -362,7 +361,7 @@ async function publicProgressRoute(request, env, headers, id, ctx) {
  * otherwise the bot reads a run only through a Discord link the player made with a code.
  */
 async function progressRoute(request, env, headers, id, linkCode, ctx) {
-  if (request.method === 'GET' && !linkCode) return publicProgressRoute(request, env, headers, id, ctx);
+  if (request.method === 'GET' && !linkCode) return publicProgressRoute(env, headers, id);
   if (request.method !== 'POST' && request.method !== 'DELETE') {
     return new Response('method not allowed', { status: 405, headers });
   }
@@ -389,20 +388,25 @@ async function progressRoute(request, env, headers, id, linkCode, ctx) {
   if (!owner) return new Response('forbidden', { status: 403, headers });
 
   if (request.method === 'DELETE') {
-    // Stop sharing deletes the summary but keeps the owner record, refreshed
-    // now, so the id stays the owner's (as a code's Disconnect tombstone
-    // does) and their Discord link stays theirs. An id nobody holds has
-    // nothing to delete.
-    if (!owner.claim) {
-      if (existing.value !== null) await env.RELAY.delete(key);
-      await recordOwner(env, key, { ...owner, refresh: true }, PROGRESS_OWNER_TTL_SECONDS);
+    // No claim to reserve if sharing was never published or already expired.
+    if (owner.claim) return json({ deleted: true, reservedUntil: null }, headers);
+    // An acknowledgement may have been lost. Keep the original expiry on retry.
+    if (existing.value === 'null' && Number.isFinite(existing.metadata?.reservedUntil)) {
+      return json({ deleted: true, reservedUntil: existing.metadata.reservedUntil }, headers);
     }
-    return json({ deleted: true }, headers);
+    const reservedUntil = Date.now() + PROGRESS_OWNER_TTL_SECONDS * 1000;
+    // One KV write both erases the snapshot and holds the id. This also works
+    // on legacy summaries whose metadata is the only proof of ownership.
+    await env.RELAY.put(key, 'null', {
+      expirationTtl: PROGRESS_OWNER_TTL_SECONDS,
+      metadata: { writeHash, reservedUntil, ...(owner.claimedAt ? { claimedAt: owner.claimedAt } : {}) },
+    });
+    return json({ deleted: true, reservedUntil }, headers);
   }
 
   if (linkCode) {
     // A code names a run that has been published, so the bot always has something to show.
-    if (existing.value === null) return json({}, headers, 404);
+    if (existing.value === null || existing.value === 'null') return json({}, headers, 404);
     // Each code is a new record.
     if (!await withinLimit(env, 'claim', request)) return tooManyRequests(headers);
     const code = newLinkCode();

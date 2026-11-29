@@ -98,6 +98,41 @@ describe('the public Adventurer\'s Log switch', () => {
     for (let i = 0; i < 10; i++) await advance(300); // the driver's first publish, 2 s after load
   };
 
+  it('retries Stop sharing after reloading offline and confirms the reservation after reconnecting', async () => {
+    const realFetch = fetch;
+    let offline = true;
+    let deletes = 0;
+    vi.stubGlobal('fetch', async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'DELETE') {
+        deletes++;
+        if (offline) throw new TypeError('offline');
+      }
+      return realFetch(url, init);
+    });
+    await open({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    expect((await publicRead()).status).toBe(200);
+    await click('Stop sharing');
+    expect(deletes).toBe(1);
+    expect(readProgressShare('P')).toEqual({ id: ID, token: TOKEN, enabled: false, stopPending: true });
+    expect(screen.getByRole('status').textContent).toContain('Waiting for the relay');
+    expect(screen.getByRole('button', { name: 'Public: off' }).hasAttribute('disabled')).toBe(true);
+    expect((await publicRead()).status).toBe(200);
+
+    cleanup();
+    await open(readProgressShare('P')!);
+    expect(deletes).toBe(2);
+    offline = false;
+    act(() => window.dispatchEvent(new Event('online')));
+    await settle();
+    const stopped = readProgressShare('P');
+    expect(stopped).toEqual({ id: ID, token: TOKEN, enabled: false, reservedUntil: expect.any(Number) });
+    expect(stopped!.reservedUntil! - Date.now()).toBe(180 * 86400_000);
+    expect(screen.getByRole('status').textContent).toContain('The relay removed your summary');
+    expect((await publicRead()).status).toBe(404);
+    await advance(5 * 60_000);
+    expect(deletes).toBe(3);
+  }, 30_000);
+
   it('ends private on the relay after on and off within a minute, and only says private once it is', async () => {
     await open({ id: ID, token: TOKEN, enabled: true });
     expect(posts).toEqual(['2s public=false -> 200']);

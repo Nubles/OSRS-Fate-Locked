@@ -11,7 +11,7 @@ import { showToast } from '../utils/toast';
 import { X, Webhook, Send, Link2, BookOpen, Copy } from 'lucide-react';
 import { relaySync } from '../services/relaySync';
 import {
-  deleteProgress, formatLinkCode, newProgressShareRecord, publishProgress,
+  formatLinkCode, newProgressShareRecord, publishProgress,
   readProgressShare, replaceRefusedShare, requestLinkCode, writeProgressShare, type PublishResult,
 } from '../utils/progressShare';
 import {
@@ -170,7 +170,7 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
       unlocks: game.unlocks, history: game.history, gameModeId: game.gameModeId,
       customMode: game.customMode, linkedAccount: game.linkedAccount, publicLog: next.publicLog === true,
     });
-    return publishProgress(relaySync.base(), next, snapshot);
+    return publishProgress(relaySync.base(), next, snapshot, fetch, () => ownership.current === 'owner' && mayPublishProgress(storageKey, next));
   }, [storageKey, game.unlocks, game.history, game.gameModeId, game.customMode, game.linkedAccount]);
 
   /**
@@ -187,8 +187,9 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
   }, [storageKey, publishNow]);
 
   const getCode = useCallback(async () => {
-    setLink({ kind: 'working' });
     const current = readProgressShare(storageKey);
+    if (current?.stopPending) return;
+    setLink({ kind: 'working' });
     const next = current ? { ...current, enabled: true } : newProgressShareRecord();
     if (!writeProgressShare(storageKey, next)) {
       setLink({ kind: 'error', message: 'This browser could not save the sharing settings. Check available storage and try again.' });
@@ -226,8 +227,9 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
    * says so rather than claiming it is done.
    */
   const setPublicLog = useCallback(async (on: boolean) => {
-    setLogBusy(true);
     const current = readProgressShare(storageKey);
+    if (current?.stopPending) return;
+    setLogBusy(true);
     const base = current ? { ...current, enabled: on ? true : current.enabled } : newProgressShareRecord();
     const next: ProgressShareRecord = on ? { ...base, publicLog: true } : { id: base.id, token: base.token, enabled: base.enabled };
     if (!writeProgressShare(storageKey, next)) {
@@ -263,17 +265,15 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
     }
   }, [record]);
 
-  const stop = useCallback(async () => {
+  const stop = useCallback(() => {
     const current = readProgressShare(storageKey);
     if (!current) return;
-    const stopped = { id: current.id, token: current.token, enabled: false };
+    const stopped = { id: current.id, token: current.token, enabled: false, stopPending: true };
     if (!writeProgressShare(storageKey, stopped)) {
       showToast('This browser could not turn off sharing. Check available storage and try again.');
       return;
     }
     setLink({ kind: 'idle' });
-    const deleted = await deleteProgress(relaySync.base(), current);
-    showToast(deleted ? 'Stopped sharing progress with Discord' : 'Sharing is off; the relay copy expires on its own');
   }, [storageKey]);
 
   const sharing = record?.enabled === true;
@@ -285,7 +285,19 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
       <h3 className="text-[11px] font-black uppercase tracking-wider text-gray-200 flex items-center gap-2 mb-1.5">
         <Link2 size={13} className="text-indigo-400" /> Fate Locked Discord
       </h3>
-      {!expanded && !sharing ? (
+      {record?.stopPending && (
+        <p role="status" className="text-xs text-amber-300 mb-2">
+          Uploads are off. Waiting for the relay to remove your summary. Keep or reopen this profile online to finish.
+        </p>
+      )}
+      {record && !record.enabled && !record.stopPending && record.reservedUntil !== undefined && (
+        <p role="status" className="text-xs text-gray-300 mb-2">
+          {record.reservedUntil === null
+            ? 'Sharing is off. This browser has no confirmed reservation for this link.'
+            : <>The relay removed your summary. Your run link was reserved until {new Date(record.reservedUntil).toLocaleString()}. Other locations may briefly show an older copy.</>}
+        </p>
+      )}
+      {!expanded && !sharing && !record?.stopPending ? (
         <button onClick={onExpand} className="text-[11px] text-indigo-300 hover:text-indigo-200 underline">
           Show your progress in the Fate Locked Discord
         </button>
@@ -315,17 +327,17 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
           <div className="flex items-center justify-between gap-2">
             <button
               onClick={getCode}
-              disabled={link.kind === 'working'}
+              disabled={link.kind === 'working' || record?.stopPending}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white transition-colors"
             >
               <Link2 size={12} /> {link.kind === 'working' ? 'Getting code…' : sharing ? 'Get a link code' : 'Share and get a link code'}
             </button>
-            {sharing && (
+            {(sharing || (record && !record.stopPending && record.reservedUntil === undefined)) && (
               <button
                 onClick={stop}
                 className="px-3 py-1.5 rounded-lg text-[11px] font-bold border bg-[#252525] border-white/15 text-gray-400 hover:text-white transition-colors"
               >
-                Stop sharing
+                {sharing ? 'Stop sharing' : 'Confirm removal'}
               </button>
             )}
           </div>
@@ -363,7 +375,7 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
         )}
         <button
           onClick={() => setPublicLog(!publicLog)}
-          disabled={logBusy}
+          disabled={logBusy || record?.stopPending}
           aria-pressed={publicLog}
           className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider border transition-colors disabled:opacity-40 ${publicLog ? 'bg-amber-900/30 border-amber-500/50 text-amber-200' : 'bg-[#252525] border-white/15 text-gray-400 hover:text-white'}`}
         >

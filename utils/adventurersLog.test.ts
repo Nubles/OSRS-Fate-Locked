@@ -43,7 +43,7 @@ describe('the Adventurer\'s Log', () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 404 }));
     vi.stubGlobal('fetch', fetchMock);
     expect(await fetchAdventurersLog('https://relay.test', RUN)).toEqual({ kind: 'missing' });
-    expect(fetchMock).toHaveBeenCalledWith(`https://relay.test/p/${RUN}`);
+    expect(fetchMock).toHaveBeenCalledWith(`https://relay.test/p/${RUN}`, { cache: 'no-store' });
     expect(await fetchAdventurersLog('https://relay.test', '../r/x')).toEqual({ kind: 'missing' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     fetchMock.mockImplementation(async () => new Response('down', { status: 503 }));
