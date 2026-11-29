@@ -109,14 +109,22 @@ export async function deleteProgress(
   isCurrent: () => boolean = () => true,
 ): Promise<StopResult> {
   try {
-    const response = await writeProgress(`${base}/p/${record.id}`, { method: 'DELETE', headers: auth(record) }, fetchFn, isCurrent);
-    if (response.status === 403) return { status: 'refused' };
-    if (response.ok) {
-      const body = await response.json();
-      if (body?.deleted === true && (body.reservedUntil === null || Number.isFinite(body.reservedUntil))) {
-        return { status: 'confirmed', reservedUntil: body.reservedUntil };
+    let result: StopResult = { status: 'retry' };
+    // Read the acknowledgement under the same timeout as the request: headers
+    // can arrive even when the connection stalls before the body is complete.
+    const readReply: typeof fetch = async (url, init) => {
+      const response = await fetchFn(url, init);
+      if (response.status === 403) result = { status: 'refused' };
+      if (response.ok) {
+        const body = await response.json();
+        if (body?.deleted === true && (body.reservedUntil === null || Number.isFinite(body.reservedUntil))) {
+          result = { status: 'confirmed', reservedUntil: body.reservedUntil };
+        }
       }
-    }
+      return response;
+    };
+    await writeProgress(`${base}/p/${record.id}`, { method: 'DELETE', headers: auth(record) }, readReply, isCurrent);
+    return result;
   } catch {
     // Offline, timed out, or an unreadable acknowledgement. The driver retries.
   } finally {

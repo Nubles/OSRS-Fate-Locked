@@ -126,12 +126,18 @@ describe('progress share requests', () => {
     expect(posting).not.toHaveBeenCalled();
   });
 
-  it('releases a stalled stop request for retry', async () => {
+  it.each(['headers', 'body'])('releases stalled stop response %s for retry', async stage => {
     vi.useFakeTimers();
     try {
-      const stalled: typeof fetch = (_url, init) => new Promise((_resolve, reject) => {
-        init!.signal!.addEventListener('abort', () => reject(new Error('timeout')));
-      });
+      const stalled: typeof fetch = async (_url, init) => {
+        const wait = () => new Promise<never>((_resolve, reject) => {
+          init!.signal!.addEventListener('abort', () => reject(new Error('timeout')));
+        });
+        if (stage === 'headers') return wait();
+        const response = new Response();
+        response.json = wait;
+        return response;
+      };
       const stop = deleteProgress(BASE, record, stalled);
       await vi.advanceTimersByTimeAsync(15_000);
       expect(await stop).toEqual({ status: 'retry' });
