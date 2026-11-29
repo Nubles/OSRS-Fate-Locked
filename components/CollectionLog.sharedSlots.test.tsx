@@ -7,7 +7,6 @@ const game = vi.hoisted(() => ({
   unlocks: { collectionLog: {} as Record<number, number> },
   collectionLogIdentity: { version: 1, quarantinedIds: [] as number[] },
   logCollectionItem: vi.fn(),
-  rollForKey: vi.fn(),
 }));
 const confirmThen = vi.hoisted(() => vi.fn((_question: string, act: () => void) => act()));
 vi.mock('../context/GameContext', () => ({ useGame: () => game }));
@@ -27,29 +26,19 @@ afterEach(() => {
 });
 
 describe('Collection Log clicks on an item that several pages list', () => {
-  it('shows a page logged elsewhere as obtained and logs a second page without a roll', () => {
-    game.unlocks = { collectionLog: { [CHAOS_ELEMENTAL]: 1 } };
+  it.each([0, 1])('offers one roll for a new drop with %i already logged on another page', count => {
+    game.unlocks = { collectionLog: { [CHAOS_ELEMENTAL]: count } };
     const { result } = renderHook(() => useCollectionLogModel(''));
-    expect(result.current.unlocks.collectionLog[KING_BLACK_DRAGON]).toBe(1);
-    result.current.handleItemClick(click, KING_BLACK_DRAGON, 'Dragon pickaxe');
-    expect(confirmThen).not.toHaveBeenCalled();
-    expect(result.current.unlocks.collectionLog[KING_BLACK_DRAGON]).toBe(1);
-    expect(game.rollForKey).not.toHaveBeenCalled();
-    expect(game.logCollectionItem).toHaveBeenCalledWith(KING_BLACK_DRAGON);
-  });
-
-  it('still asks and rolls for the first log of the item', () => {
-    game.unlocks = { collectionLog: {} };
-    const { result } = renderHook(() => useCollectionLogModel(''));
+    expect(result.current.unlocks.collectionLog[KING_BLACK_DRAGON] ?? 0).toBe(count);
     result.current.handleItemClick(click, KING_BLACK_DRAGON, 'Dragon pickaxe');
     expect(confirmThen).toHaveBeenCalledWith('Log Dragon pickaxe and roll for a Key?', expect.any(Function));
-    expect(game.rollForKey).toHaveBeenCalledTimes(1);
-    expect(game.rollForKey.mock.calls[0][0]).toBe('Col. Log: Dragon pickaxe');
+    expect(game.logCollectionItem).toHaveBeenCalledTimes(1);
+    expect(game.logCollectionItem).toHaveBeenCalledWith(KING_BLACK_DRAGON, 'Dragon pickaxe', click.clientX, click.clientY);
   });
 
   it('counts an item once in the log total, as the game does', () => {
     // Dragon pickaxe is on six pages and is one of the log's items.
-    game.unlocks = { collectionLog: { [CHAOS_ELEMENTAL]: 1 } };
+    game.unlocks = { collectionLog: { [CHAOS_ELEMENTAL]: 2 } };
     const { result } = renderHook(() => useCollectionLogModel(''));
     const entries = Object.values(COLLECTION_LOG_DATA).flatMap(tab => Object.values(tab.pages).flatMap(page => page.items));
     const items = new Set(entries.map(item => sharedSlotIds(item.id)[0]));

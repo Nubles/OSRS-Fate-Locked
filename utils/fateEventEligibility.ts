@@ -9,7 +9,7 @@ import { ALL_CA_TASKS, type CATask } from '../data/caTasks';
 import { BOSS_TIERS, TIER_SOURCE, type BossTier } from '../data/bossKeyTiers';
 import { COLLECTION_LOG_DATA, type CollectionLogItem } from '../data/collectionLogData';
 import { collectionLogBlockedIds } from '../services/CollectionLogSyncService';
-import { sharedSlotCount, sharedSlotIds } from '../data/collectionLogSlots';
+import { sharedSlotIds } from '../data/collectionLogSlots';
 import { ALL_DIARY_TASKS } from '../data/diaryTasks';
 import { petById, unclaimedPets } from '../data/pets';
 import { QUEST_DATA, type QuestData } from '../data/questData';
@@ -316,10 +316,7 @@ function collectionItemBlock(state: GameState, itemId: number): EventClassificat
   if (held.has(itemId)) {
     return { state: 'BLOCKED', reason: 'Saved Collection Log entries need identity review before this item can be logged or rewarded.' };
   }
-  // Like a manual log, only a newly logged item rolls: logged on any page that lists it counts.
-  return sharedSlotCount(state.unlocks.collectionLog, itemId, held) >= 1
-    ? blocked('This item is already in the Collection Log.')
-    : null;
+  return null;
 }
 
 function classifyCollectionLog(event: FateEventEnvelope, state: GameState): EventClassification {
@@ -431,7 +428,8 @@ export function classifyFateEvent(
     || !policy.eventTypes.includes(event.eventType)
   ) {
     return needsConfirmation('Detector version is not approved for exact handling.');
-  }  if (state.history.some((entry) => entry.meta?.fateEventId === event.eventId)) {
+  }
+  if (state.history.some((entry) => entry.meta?.fateEventId === event.eventId)) {
     return { state: 'DUPLICATE', reason: 'This event has already been rolled.' };
   }
   if (event.eventType === 'PET_DROP' && unclaimedPets(state.petsClaimed).length === 0) {

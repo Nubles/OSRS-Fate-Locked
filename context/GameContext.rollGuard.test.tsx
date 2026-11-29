@@ -17,7 +17,7 @@ import { checksumSave } from '../utils/saveIntegrity';
 import { resolveSaveRecovery, type SaveRecoveryDecision } from '../utils/saveRecovery';
 import { profileMirrorMetadataKey } from '../utils/storageRecovery';
 import { GameProvider, initialState, useGame } from './GameContext';
-import { TableType } from '../types';
+import { DropSource, TableType } from '../types';
 
 /**
  * A roll is saved before it is revealed, and a roll whose save fails takes the
@@ -153,6 +153,24 @@ const runShown = (): string =>
 const wait = (ms: number) => act(async () => { await new Promise(resolve => setTimeout(resolve, ms)); });
 
 describe('a roll whose save cannot be written', () => {
+  it('records two separate manual drops on different pages with one roll per drop', async () => {
+    const profileId = 'collection-drop-rolls';
+    const loaded = await recordFor(profileId, 'start', 1);
+    await writeJournal(loaded);
+    writeBrowserCopy(loaded);
+    const { game } = await openTab(profileId);
+    await waitFor(() => expect(game().saveOwnershipStatus).toBe('owner'));
+    act(() => {
+      game().logCollectionItem(109002, 'Dragon pickaxe');
+      game().logCollectionItem(128003, 'Dragon pickaxe');
+    });
+    expect(game().unlocks.collectionLog).toEqual({ 109002: 2 });
+    const rolls = game().history.filter(entry => entry.source === 'Col. Log: Dragon pickaxe');
+    expect(rolls).toHaveLength(2);
+    expect(rolls.map(entry => entry.meta?.baseThreshold)).toEqual([8, 8]);
+    expect(rolls[0].id).not.toBe(rolls[1].id);
+  });
+
   it('is refused while another tab saved newer progress, and the choice stays on screen', async () => {
     const profileId = 'roll-guard-newer-save';
     const loaded = await recordFor(profileId, 'loaded by both tabs', 1);
@@ -165,6 +183,17 @@ describe('a roll whose save cannot be written', () => {
     await writeJournal(await recordFor(profileId, 'other tab progress', 5));
     endLeaseElsewhere(profileId);
     await waitFor(() => expect(game().saveOwnershipBlockReason).toBe('newer_save'));
+    const history = game().history;
+    act(() => {
+      game().logCollectionItem(109002, 'Dragon pickaxe');
+      const accepted = game().acceptDetectedEvent({ kind: 'COLLECTION_ITEM', itemId: 109002 },
+        { source: DropSource.COLLECTION_LOG, threshold: 8, failureFate: 1, target: 'Dragon pickaxe' },
+        { fateEventId: 'blocked-drop' },
+        { runId: game().runId, runRevision: game().runRevision, account: game().linkedAccount });
+      expect(accepted).toBe(false);
+    });
+    expect(game().unlocks.collectionLog).toEqual({});
+    expect(game().history).toBe(history);
     // The lease is this tab's again; only the newer save holds the write.
     act(() => game().rollUnlock(TableType.SKILLS));
     await wait(50);
@@ -187,6 +216,10 @@ describe('a roll whose save cannot be written', () => {
     act(() => game().saveNote('goal', 'progress after storage filled'));
     await wait(900);
     expect(game().saveDurability.primary).toBe('failed');
+    const history = game().history;
+    act(() => game().logCollectionItem(109002, 'Dragon pickaxe'));
+    expect(game().unlocks.collectionLog).toEqual({});
+    expect(game().history).toBe(history);
     act(() => game().rollUnlock(TableType.SKILLS));
     await wait(50);
     expect(game().keys).toBe(5);

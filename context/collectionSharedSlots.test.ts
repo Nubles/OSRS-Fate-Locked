@@ -4,6 +4,7 @@ import { classifyFateEvent, classifyFateEventCandidate } from '../utils/fateEven
 import { sharedSlotCount, sharedSlotIds, withSharedSlots } from '../data/collectionLogSlots';
 import type { FateEventEnvelope } from '../services/fateEventProtocol';
 import { DROP_RATES } from '../config/rules';
+import { failureFateForSource } from '../config/economy';
 import { DropSource, type DetectedProgress } from '../types';
 import { parseAndMigrateSave } from '../utils/saveSchema';
 import { serializeCurrent } from '../utils/gamePersistence';
@@ -22,17 +23,18 @@ const fresh = (log: Record<number, number> = {}): State => {
   state.unlocks.collectionLog = log;
   return state;
 };
-const event = (state: State, canonicalLabel: string | null): FateEventEnvelope => ({
-  protocolVersion: 1, eventId: 'shared-slot-event', runId: state.runId,
+const event = (state: State, canonicalLabel: string | null, eventId = 'first-drop'): FateEventEnvelope => ({
+  protocolVersion: 1, eventId, runId: state.runId,
   account: state.linkedAccount ?? '', runRevision: state.runRevision,
   eventType: 'COLLECTION_LOG', canonicalLabel, occurredAt: 1,
   sessionSequence: 1, bundleVersion: 1, rulesVersion: '1', contentVersion: 1,
   detectorId: 'collection-log-chat-v1', detectorVersion: 1, confidence: 'EXACT', evidence: {},
 });
-const accept = (state: State, itemId: number) => prepareDetectedEventAcceptanceAction(
+const accept = (state: State, itemId: number, eventId: string, die = 500) => prepareDetectedEventAcceptanceAction(
   state, { kind: 'COLLECTION_ITEM', itemId } satisfies DetectedProgress,
-  { source: DropSource.COLLECTION_LOG, threshold: 100, failureFate: 1, target: 'Dragon pickaxe' },
-  () => 1, { fateEventId: 'shared-slot-event', detectorId: 'collection-log-chat-v1', detectorVersion: 1 },
+  { source: DropSource.COLLECTION_LOG, threshold: DROP_RATES[DropSource.COLLECTION_LOG],
+    failureFate: failureFateForSource(DropSource.COLLECTION_LOG), target: 'Dragon pickaxe' },
+  () => die, { fateEventId: eventId, detectorId: 'collection-log-chat-v1', detectorVersion: 1 },
   { runId: state.runId, runRevision: state.runRevision, account: state.linkedAccount });
 
 beforeEach(() => {
@@ -57,7 +59,7 @@ describe('one item fills every collection log page that lists it', () => {
     expect(sharedSlotCount(twice.unlocks.collectionLog, KING_BLACK_DRAGON)).toBe(2);
   });
 
-  it('a RuneLite event for an item on several pages logs the item once and rolls once', () => {
+  it('rolls once for each distinct RuneLite drop across shared pages, even if a delivery is retried', () => {
     const state = fresh();
     const first = classifyFateEvent(event(state, 'Dragon pickaxe'), state);
     expect(first).toMatchObject({
@@ -67,24 +69,26 @@ describe('one item fills every collection log page that lists it', () => {
     });
     if (first.state !== 'READY' || first.progress.kind !== 'COLLECTION_ITEM') throw new Error('not ready');
     expect(PICKAXE).toContain(first.progress.itemId);
-    const logged = gameReducer(state, { type: 'SYNC_DETECTED_PROGRESS', payload: first.progress });
+    const logged = gameReducer(state, accept(state, first.progress.itemId, 'first-drop'));
     for (const id of PICKAXE) expect(sharedSlotCount(logged.unlocks.collectionLog, id)).toBe(1);
-    // The next drop of it, from any page, is already logged.
-    expect(classifyFateEvent(event(logged, 'Dragon pickaxe'), logged))
-      .toEqual({ state: 'BLOCKED', reason: 'This item is already in the Collection Log.' });
-  });
+    expect(logged.history).toHaveLength(1);
+    expect(logged.keys).toBe(state.keys);
+    expect(logged.fatePoints).toBe(state.fatePoints + failureFateForSource(DropSource.COLLECTION_LOG));
 
-  it('an event or sync for a second page does not roll', () => {
-    const state = gameReducer(fresh(), { type: 'LOG_ITEM', payload: CHAOS_ELEMENTAL });
-    expect(classifyFateEventCandidate(event(state, null), state, String(KING_BLACK_DRAGON)))
-      .toEqual({ state: 'BLOCKED', reason: 'This item is already in the Collection Log.' });
-    expect(gameReducer(state, { type: 'SYNC_DETECTED_PROGRESS', payload: { kind: 'COLLECTION_ITEM', itemId: KING_BLACK_DRAGON } })).toBe(state);
-    expect(gameReducer(state, accept(state, KING_BLACK_DRAGON))).toBe(state);
-    // The first page of a new item still rolls through the same acceptance.
-    const clean = fresh();
-    const rolled = gameReducer(clean, accept(clean, KING_BLACK_DRAGON));
-    expect(rolled).not.toBe(clean);
-    expect(rolled.history.length).toBe(clean.history.length + 1);
+    const nextDrop = event(logged, null, 'next-drop');
+    expect(classifyFateEventCandidate(nextDrop, logged, String(KING_BLACK_DRAGON))).toMatchObject({
+      state: 'READY', progress: { kind: 'COLLECTION_ITEM', itemId: KING_BLACK_DRAGON },
+    });
+    const twice = gameReducer(logged, accept(logged, KING_BLACK_DRAGON, nextDrop.eventId, 1));
+    for (const id of PICKAXE) expect(sharedSlotCount(twice.unlocks.collectionLog, id)).toBe(2);
+    expect(Object.keys(twice.unlocks.collectionLog)).toHaveLength(1);
+    expect(twice.history.map(entry => entry.meta?.fateEventId)).toEqual(['first-drop', 'next-drop']);
+    expect(twice.history.map(entry => entry.meta?.baseThreshold)).toEqual([8, 8]);
+    expect(twice.keys).toBe(logged.keys + 1);
+
+    expect(classifyFateEvent(event(twice, 'Dragon pickaxe'), twice).state).toBe('DUPLICATE');
+    expect(classifyFateEventCandidate(nextDrop, twice, String(KING_BLACK_DRAGON)).state).toBe('DUPLICATE');
+    expect(gameReducer(twice, accept(twice, CHAOS_ELEMENTAL, 'next-drop'))).toBe(twice);
   });
 
   it('never marks or writes a page held for identity review', () => {
@@ -93,6 +97,7 @@ describe('one item fills every collection log page that lists it', () => {
     expect(withSharedSlots(state.unlocks.collectionLog, blocked)[KING_BLACK_DRAGON]).toBeUndefined();
     expect(gameReducer(state, { type: 'LOG_ITEM', payload: KING_BLACK_DRAGON })).toBe(state);
     expect(classifyFateEventCandidate(event(state, null), state, String(KING_BLACK_DRAGON)).state).toBe('BLOCKED');
+    expect(gameReducer(state, accept(state, KING_BLACK_DRAGON, 'held'))).toBe(state);
     // A count held for review is not evidence for its sibling pages.
     const held = { ...fresh({ [KING_BLACK_DRAGON]: 1 }), collectionLogIdentity: { version: 1 as const, quarantinedIds: [KING_BLACK_DRAGON] } };
     expect(sharedSlotCount(held.unlocks.collectionLog, CHAOS_ELEMENTAL, blocked)).toBe(0);
@@ -114,8 +119,9 @@ describe('saves made before shared slots', () => {
     const state = load({ [CHAOS_ELEMENTAL]: 1 });
     expect(state.unlocks.collectionLog).toEqual({ [CHAOS_ELEMENTAL]: 1 });
     for (const id of PICKAXE) expect(withSharedSlots(state.unlocks.collectionLog)[id]).toBe(1);
-    expect(classifyFateEvent(event(state, 'Dragon pickaxe'), state).state).toBe('BLOCKED');
-    expect(gameReducer(state, { type: 'SYNC_DETECTED_PROGRESS', payload: { kind: 'COLLECTION_ITEM', itemId: KING_BLACK_DRAGON } })).toBe(state);
+    expect(state.history).toHaveLength(0);
+    expect(classifyFateEvent(event(state, 'Dragon pickaxe'), state).state).toBe('READY');
+    expect(gameReducer(state, accept(state, KING_BLACK_DRAGON, 'later')).unlocks.collectionLog).toEqual({ [CHAOS_ELEMENTAL]: 2 });
   });
 
   it('a save holding two pages of one item keeps both counts and its achievement count', () => {
