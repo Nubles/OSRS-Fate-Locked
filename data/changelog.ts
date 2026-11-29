@@ -47,6 +47,7 @@ export const CHANGELOG_RELEASES = [
         'Back up now works from a second tab. The tab saving the run uploads its current progress, and both tabs show when the backup finishes.',
         'The map shows the Fractured Archive’s raid rooms. Its lobby bank and the Prison of Ræun chests still check their access requirements.',
         'The Leagues Reward Shop is at the Grand Exchange. The eastern Gryphon Caves check for a gryphon Slayer task.',
+        'The World map retries interrupted image loads. Discord remembers which release notes it has already announced.',
       ],
     },
   },
