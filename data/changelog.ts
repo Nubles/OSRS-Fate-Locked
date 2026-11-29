@@ -42,7 +42,7 @@ export const CHANGELOG_RELEASES = [
     date: '2026-11-29',
     sections: {
       balance: [
-        'Every Collection Log drop rolls for a Key at the usual 1% base chance, including repeats. Log repeat drops by hand on the Collection tab.',
+        'Every Collection Log drop rolls for a Key at the usual 8% base chance, including repeats. Log repeat drops by hand on the Collection tab.',
       ],
       fixed: [
         'Stop sharing pauses uploads. If you’re offline, keep this profile open or reopen it later to finish removing your shared progress.',

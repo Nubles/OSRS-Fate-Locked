@@ -6,6 +6,8 @@ import {
   type ChangelogSection,
 } from './changelog';
 import { LATEST_CHANGELOG_ID } from './changelogLatest';
+import { DROP_RATES } from '../config/rules';
+import { DropSource } from '../types';
 
 const allowedSections = new Set<ChangelogSection>([
   'added',
@@ -15,6 +17,13 @@ const allowedSections = new Set<ChangelogSection>([
 ]);
 
 describe('authored changelog releases', () => {
+  it('explains the repeat-drop roll at the actual base chance', () => {
+    const release = CHANGELOG_RELEASES.find(entry => entry.id === '2026-11-29-sharing-and-backups');
+    expect(release?.sections.balance).toContainEqual(expect.stringContaining(
+      `${DROP_RATES[DropSource.COLLECTION_LOG]}% base chance, including repeats`,
+    ));
+  });
+
   it('keeps unique release ids in newest-first ISO date order', () => {
     const ids = CHANGELOG_RELEASES.map((release) => release.id);
     const dates = CHANGELOG_RELEASES.map((release) => release.date);
