@@ -60,7 +60,7 @@ import { useUnlockReveal } from '../hooks/useUnlockReveal';
 import { UnlockReveal } from './UnlockReveal';
 import { useAchievementCatalog, useAchievementReveal } from '../hooks/useAchievementReveal';
 import { AchievementReveal } from './AchievementReveal';
-import { getGameMode } from '../config/gameModes';
+import { getGameMode, resolveModeRules } from '../config/gameModes';
 import { getActivityRegion } from '../data/activityRegions';
 import { isAreaReachable, bankLocksActive } from '../utils/reachability';
 import { BANKS, BANK_IDS, BANK_BY_ID } from '../data/banks';
@@ -282,7 +282,7 @@ const UnlockCard: React.FC<UnlockCardProps> = ({
                 ? 'bg-[#252525] border-white/10 hover:border-white/20' 
                 : canUnlock 
                     ? 'bg-purple-900/10 border-purple-500/30 cursor-pointer hover:bg-purple-900/20 hover:scale-[1.01]' 
-                    : 'bg-[#151515] border-transparent opacity-60'}
+                    : 'bg-[#151515] border-transparent'}
         `}
     >
         {!isUnlocked && canUnlock && <button type="button" aria-label={`Unlock ${item} with an Omni-Key`} onClick={onClick} className="absolute inset-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300" />}
@@ -301,11 +301,11 @@ const UnlockCard: React.FC<UnlockCardProps> = ({
         </div>
         <div className={`flex-1 min-w-0 flex flex-col justify-center ${!isUnlocked && onToggleHope ? 'pr-10' : 'pr-6'}`}>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className={`text-xs font-bold leading-tight break-words ${isUnlocked ? 'text-gray-200' : canUnlock ? 'text-purple-300' : 'text-gray-500'}`}>
+                <span className={`text-xs font-bold leading-tight break-words ${isUnlocked ? 'text-gray-200' : canUnlock ? 'text-purple-300' : 'text-gray-400'}`}>
                     {item}
                 </span>
                 {(
-                    <a href={getWikiUrl(item)} target="_blank" rel="noopener noreferrer" className="relative z-10 text-gray-500 hover:text-white transition-colors p-0.5 shrink-0" onClick={e => e.stopPropagation()} title="Open Wiki">
+                    <a href={getWikiUrl(item)} target="_blank" rel="noopener noreferrer" className="relative z-10 text-gray-400 hover:text-white transition-colors p-0.5 shrink-0" onClick={e => e.stopPropagation()} title="Open Wiki">
                         <ExternalLink size={12} />
                     </a>
                 )}
@@ -315,7 +315,7 @@ const UnlockCard: React.FC<UnlockCardProps> = ({
                     </span>
                 )}
             </div>
-            {subText && <div className="text-[10px] text-gray-500 leading-tight mt-0.5">{subText}</div>}
+            {subText && <div className="text-[10px] text-gray-400 leading-tight mt-0.5">{subText}</div>}
             {region && (
                 <div className="flex items-center gap-1 text-[10px] text-emerald-400/80 leading-tight mt-0.5">
                     <MapPin size={9} className="shrink-0" />
@@ -348,10 +348,10 @@ const UnlockCard: React.FC<UnlockCardProps> = ({
             )}
             {readiness && <ActivityReadinessBadge readiness={readiness} />}
             {req?.note && (
-                <div className="text-[9px] text-gray-500 italic leading-tight mt-0.5">{req.note}</div>
+                <div className="text-[9px] text-gray-400 italic leading-tight mt-0.5">{req.note}</div>
             )}
             {(!req || req.unverified) && (
-                <div className="text-[9px] text-gray-600 italic leading-tight mt-0.5">Access requirements not fully verified</div>
+                <div className="text-[9px] text-gray-400 italic leading-tight mt-0.5">Access requirements not fully verified</div>
             )}
         </div>
         
@@ -479,6 +479,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
   const [showRival, setShowRival] = useState(false);
   const [showBossPlanner, setShowBossPlanner] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const sq = searchQuery.trim();
   const [showOnlyActionable, setShowOnlyActionable] = useState(false);
   const [levelingSkill, setLevelingSkill] = useState<string | null>(null);
   const [pendingSpecial, setPendingSpecial] = useState<{table: TableType, item: string, image?: string} | null>(null);
@@ -639,7 +640,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
         <div className="space-y-4">
             <div className="flex justify-between items-center bg-[#151515] p-2 rounded border border-white/5">
                 <h3 className="text-blue-400 font-bold text-sm flex items-center gap-1.5">Skills <SectionGuide id="SKILLS" suspendModals={suspendModals} /></h3>
-                <span className="text-xs text-blue-400/60 font-mono">{totalSkillTiers}/{SKILLS_LIST.length * 10} Tiers</span>
+                <span className="text-xs text-blue-400 font-mono">{totalSkillTiers}/{SKILLS_LIST.length * 10} Tiers</span>
             </div>
 
             {/* Skill Advisor — ranks which skill to train next (and to what
@@ -670,28 +671,19 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                     };
                     
                     const isMainActionable = canUnlockStart || canLevel;
+                    const skillLabel = `${skill}, ${isUnlocked ? `level ${level}, tier ${tier}, methods ${methodRange}` : 'locked'}`;
                     const oddsDescriptionId = `skill-roll-odds-${skill.toLowerCase().replace(/\s+/g, '-')}`;
-                    const tierColorText = isUnlocked ? 'text-gray-200' : 'text-gray-500';
+                    const tierColorText = isUnlocked ? 'text-gray-200' : 'text-gray-400';
                     const pastCap = levelPastTierCap(gameModeId, unlocks, skill, level + 1) ? tierCap(tier) : undefined;
                     const levelChance = levelUpKeyChance(game, skill);
                     const showInfo = canLevel && !skillOddsHover;
 
-                    if (searchQuery && !skill.toLowerCase().includes(searchQuery.toLowerCase())) return null;
+                    if (sq && !skill.toLowerCase().includes(sq.toLowerCase())) return null;
 
                     return (
                         <div
                            key={skill}
                            data-skill-card={skill}
-                           onClick={isMainActionable ? handleMainClick : undefined}
-                           onKeyDown={isMainActionable ? (event) => {
-                               // role="button" needs the native keys; nested
-                               // controls (notes, Omni upgrade) handle their own.
-                               if (event.target !== event.currentTarget) return;
-                               if (event.key === 'Enter' || event.key === ' ') {
-                                   event.preventDefault();
-                                   handleMainClick();
-                               }
-                           } : undefined}
                            className={`
                                 flex flex-col p-2 rounded bg-[#1f1f1f] border border-white/5 text-left transition-all duration-150 relative overflow-hidden group min-h-[68px]
                                 ${canLevel ? 'hover:bg-[#2a2a2a] cursor-pointer ring-1 ring-green-500/20 hover:ring-green-500/40' : ''}
@@ -699,11 +691,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                                 ${levelingSkill === skill ? 'animate-pulse bg-green-900/40' : ''}
                                 ${!isMainActionable ? 'opacity-90' : ''}
                            `}
-                           role={isMainActionable ? 'button' : 'group'}
-                           tabIndex={isMainActionable ? 0 : undefined}
-                           aria-label={`${skill}, ${isUnlocked ? `level ${level}, tier ${tier}, methods ${methodRange}` : 'locked'}${canUnlockStart ? ', unlock with an Omni-Key' : canLevel ? ', level up' : ''}`}
-                           aria-describedby={canLevel ? oddsDescriptionId : undefined}
+                           role="group"
+                           aria-label={skillLabel}
                         >
+                            {isMainActionable && (
+                                <button type="button" className="absolute inset-0 z-10 rounded focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
+                                    onClick={handleMainClick}
+                                    aria-label={`${skillLabel}, ${canUnlockStart ? 'unlock with an Omni-Key' : 'level up'}`}
+                                    aria-describedby={canLevel ? oddsDescriptionId : undefined}
+                                />
+                            )}
                             {/* Note Trigger */}
                             <div className="absolute top-1 right-1 z-30">
                                 <NoteTrigger id={skill} title={skill} suspendModals={suspendModals} />
@@ -748,7 +745,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                                     </div>
                                     <SkillRollOdds currentLevel={level} isUnlocked={isUnlocked} descriptionId={oddsDescriptionId} chance={levelChance}
                                         pastCap={pastCap} hoverBox={skillOddsHover} />
-                                    <div className="text-[8px] text-gray-500 mt-0.5 leading-none">
+                                    <div className="text-[8px] text-gray-400 mt-0.5 leading-none">
                                         Methods: <span className="text-gray-400">{methodRange}</span>
                                     </div>
                                 </div>
@@ -831,7 +828,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {items.map(item => {
             const label = nameMap?.[item] ?? item;
-            if (searchQuery && !`${item} ${label}`.toLowerCase().includes(searchQuery.toLowerCase())) return null;
+            if (sq && !`${item} ${label}`.toLowerCase().includes(sq.toLowerCase())) return null;
             const isUnlocked = unlocked.includes(item);
             const canUnlock = !isUnlocked && specialKeys > 0 && isOmniDirectUnlockAvailable(type, item, unlocks, gameModeId);
             const sub = detailsMap ? detailsMap[item] : undefined;
@@ -922,7 +919,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                           <>
                             <div className="flex items-center gap-2 mb-2 relative z-10">
                                 <Compass className="w-5 h-5 text-emerald-400" />
-                                <span className="font-bold text-sm text-emerald-200">{misthalinListName(gameModeId)}</span>
+                                <span className="font-bold text-sm text-emerald-200">{misthalinListName(resolveModeRules(gameModeId, customMode).startArea)}</span>
                                 <span className={`ml-auto text-xs font-mono flex items-center gap-1 ${allFree ? 'text-emerald-400' : 'text-amber-400'}`}>
                                     <Unlock size={10} /> {allFree ? 'Unlocked' : `${freeCount}/${MISTHALIN_AREAS.length}`}
                                 </span>
@@ -959,9 +956,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                           const unlockedCount = areas.filter(a => isAreaReachable(a, unlocks, gameModeId)).length;
 
                           // Search filter support for grouped regions
-                          const matchesGroup = group.toLowerCase().includes(searchQuery.toLowerCase());
-                          const matchesArea = areas.some(a => a.toLowerCase().includes(searchQuery.toLowerCase()));
-                          if (searchQuery && !matchesGroup && !matchesArea) return null;
+                          const matchesGroup = group.toLowerCase().includes(sq.toLowerCase());
+                          const matchesArea = areas.some(a => a.toLowerCase().includes(sq.toLowerCase()));
+                          if (sq && !matchesGroup && !matchesArea) return null;
 
                           // Actionable filter: Hide group if all regions locked and no keys
                           // But regions are grouped. Individual sub-regions are unlockable.
@@ -978,7 +975,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                                   <div className="flex items-center gap-2 mb-2 pr-6">
                                       <img src={`https://oldschool.runescape.wiki/images/${REGION_ICONS[group] || 'Globe_icon.png'}`} className="w-5 h-5 object-contain" />
                                       <span className="font-bold text-sm text-gray-200">{group}</span>
-                                      <span className="ml-auto text-xs text-gray-500 font-mono">{unlockedCount}/{areas.length}</span>
+                                      <span className="ml-auto text-xs text-gray-400 font-mono">{unlockedCount}/{areas.length}</span>
                                   </div>
                                   <div className="flex flex-wrap gap-1.5">
                                       {areas.map(area => {
@@ -986,7 +983,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                                           const canUnlock = !isUnlocked && gameModeId !== 'chunked' && specialKeys > 0;
                                           
                                           // If searching, highlight matching specific areas, or show all if group matches
-                                          if (searchQuery && !matchesGroup && !area.toLowerCase().includes(searchQuery.toLowerCase())) return null;
+                                          if (sq && !matchesGroup && !area.toLowerCase().includes(sq.toLowerCase())) return null;
 
                                           // Filter logic inside group
                                           if (showOnlyActionable && !isUnlocked && !canUnlock) return null;
@@ -1071,13 +1068,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
       }
 
       // Search mode: span every category so a search isn't trapped in one tab.
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
+      if (sq) {
+        const q = sq.toLowerCase();
         const matching = categories.filter(c => c.list.some(i => `${i} ${c.nameMap?.[i] ?? i}`.toLowerCase().includes(q)));
         return (
           <div className="space-y-6 lg:h-full lg:overflow-y-auto lg:pr-2 custom-scrollbar pb-4 lg:pb-10">
             {matching.length === 0 && (
-              <div className="text-center text-gray-600 text-sm py-10">No activities match "{searchQuery}".</div>
+              <div className="text-center text-gray-400 text-sm py-10">No activities match "{sq}".</div>
             )}
             {matching.map(c => (
               <div key={c.id}>
@@ -1112,7 +1109,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                     <div className="flex-1 h-1 bg-black/50 rounded-full overflow-hidden">
                       <div className={`h-full ${c.bar} transition-all`} style={{ width: `${pct}%` }} />
                     </div>
-                    <span className="text-[9px] font-mono text-gray-500 shrink-0">{got}/{total}</span>
+                    <span className="text-[9px] font-mono text-gray-400 shrink-0">{got}/{total}</span>
                   </div>
                 </button>
               );
@@ -1123,7 +1120,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
           <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:pr-2 custom-scrollbar pb-4 lg:pb-10">
             <h3 className={`${selected.color} font-bold text-sm uppercase tracking-wide border-b border-white/10 pb-2 mb-3 flex items-center justify-between`}>
               {selected.label}
-              <span className="text-[10px] font-mono text-gray-500">
+              <span className="text-[10px] font-mono text-gray-400">
                 {selected.unlocked.length} / {selected.list.length} unlocked
               </span>
             </h3>
@@ -1146,25 +1143,25 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
           <div className="flex bg-[#1a1a1a] border-b border-white/10 shrink-0">
               <button 
                   onClick={() => setJournalSubTab('QUESTS')}
-                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${journalSubTab === 'QUESTS' ? 'bg-[#222] text-blue-400 border-b-2 border-blue-400' : 'text-gray-500 hover:text-gray-300'}`}
+                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${journalSubTab === 'QUESTS' ? 'bg-[#222] text-blue-400 border-b-2 border-blue-400' : 'text-gray-400 hover:text-gray-300'}`}
               >
                   Quests
               </button>
               <button 
                   onClick={() => setJournalSubTab('DIARIES')}
-                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${journalSubTab === 'DIARIES' ? 'bg-[#222] text-green-400 border-b-2 border-green-400' : 'text-gray-500 hover:text-gray-300'}`}
+                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${journalSubTab === 'DIARIES' ? 'bg-[#222] text-green-400 border-b-2 border-green-400' : 'text-gray-400 hover:text-gray-300'}`}
               >
                   Diaries
               </button>
               <button
                   onClick={() => setJournalSubTab('CA')}
-                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${journalSubTab === 'CA' ? 'bg-[#222] text-red-400 border-b-2 border-red-400' : 'text-gray-500 hover:text-gray-300'}`}
+                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${journalSubTab === 'CA' ? 'bg-[#222] text-red-400 border-b-2 border-red-400' : 'text-gray-400 hover:text-gray-300'}`}
               >
                   Combat Achievements
               </button>
               <button
                   onClick={() => setJournalSubTab('DOABLE')}
-                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${journalSubTab === 'DOABLE' ? 'bg-[#222] text-emerald-400 border-b-2 border-emerald-400' : 'text-gray-500 hover:text-gray-300'}`}
+                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${journalSubTab === 'DOABLE' ? 'bg-[#222] text-emerald-400 border-b-2 border-emerald-400' : 'text-gray-400 hover:text-gray-300'}`}
               >
                   Doable
               </button>
@@ -1173,7 +1170,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
           <div className="lg:flex-1 lg:overflow-hidden p-2 relative">
               <Suspense fallback={<PaneFallback />}>
                   {journalSubTab === 'QUESTS' && <QuestLog searchTerm={searchQuery} suspendModals={suspendModals} />}
-                  {journalSubTab === 'DIARIES' && <DiaryLog searchTerm={searchQuery} suspendModals={suspendModals} />}
+                  {journalSubTab === 'DIARIES' && <DiaryLog searchTerm={sq} suspendModals={suspendModals} />}
                   {journalSubTab === 'CA' && <CALog searchTerm={searchQuery} />}
                   {journalSubTab === 'DOABLE' && <QuestDoabilityPanel searchTerm={searchQuery} />}
               </Suspense>
@@ -1375,7 +1372,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                    </svg>
                    <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-gray-100">{completionPercent}%</span>
                  </div>
-                 <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 hidden lg:block">Complete</span>
+                 <span className="text-[10px] font-mono uppercase tracking-wider text-gray-400 hidden lg:block">Complete</span>
                </div>
              </div>
          </div>
@@ -1398,7 +1395,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
                         onClick={() => setActiveTab(tab.id)}
                         className={`
                             flex items-center gap-2 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap
-                            ${isActive ? `${tab.color} ${tab.border} bg-white/5` : 'text-gray-500 border-transparent hover:text-gray-300 hover:text-gray-300 hover:bg-white/5'}
+                            ${isActive ? `${tab.color} ${tab.border} bg-white/5` : 'text-gray-400 border-transparent hover:text-gray-300 hover:bg-white/5'}
                         `}
                       >
                           <WikiIcon file={tab.img} alt="" Fallback={tab.icon} size={15} className={isActive ? '' : 'opacity-70 grayscale'} /> {tab.label}
@@ -1520,6 +1517,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
         onDismiss={dismissAchievementReveal}
         onView={() => setShowAchievements(true)}
         gameModeId={gameModeId}
+        runId={game.runId}
       />
     )}
 

@@ -41,7 +41,7 @@ const renderWith = async (unlocks: ReturnType<typeof createFreshState>['unlocks'
   render(<GachaSection />);
 };
 
-const card = (label: string) => screen.getByRole('button', { name: `Unlock from ${label}` }) as HTMLButtonElement;
+const card = (label: string) => screen.getByRole('button', { name: new RegExp(`Unlock from ${label}\\b`, 'i') }) as HTMLButtonElement;
 
 describe('Spend Keys cards', () => {
   it('block a table whose remaining entries are all ineligible instead of offering Unlock', async () => {

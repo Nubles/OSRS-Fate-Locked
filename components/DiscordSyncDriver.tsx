@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useReducer, useRef } from 'react';
 import { useGame } from '../context/GameContext';
 import { useProfiles } from '../context/ProfileContext';
 import {
@@ -16,12 +16,15 @@ import {
  * entry, so neither enabling nor importing floods the channel.
  */
 export const DiscordSyncDriver: React.FC = () => {
-  const { history, stateReplacements } = useGame();
+  const { history, stateReplacements, saveOwnershipStatus } = useGame();
   const { storageKeyForActiveProfile: storageKey } = useProfiles();
   const busy = useRef(false);
+  const waiting = useRef(false);
+  const [completed, checkWaiting] = useReducer((value: number) => value + 1, 0);
   const seenReplacements = useRef(stateReplacements);
 
   useEffect(() => {
+    if (saveOwnershipStatus !== 'owner') return;
     const replaced = seenReplacements.current !== stateReplacements;
     seenReplacements.current = stateReplacements;
 
@@ -33,15 +36,21 @@ export const DiscordSyncDriver: React.FC = () => {
       if (plan.cursor) writeCursor(storageKey, plan.cursor);
       return;
     }
-    // Mid-post: leave the cursor so the next history change picks these up.
-    if (busy.current) return;
+    if (busy.current) {
+      waiting.current = true;
+      return;
+    }
 
     busy.current = true;
     if (plan.cursor) writeCursor(storageKey, plan.cursor);
     postEmbeds(cfg.url, plan.post.map(unlockEmbed)).finally(() => {
       busy.current = false;
+      if (waiting.current) {
+        waiting.current = false;
+        checkWaiting();
+      }
     });
-  }, [history, stateReplacements, storageKey]);
+  }, [history, stateReplacements, storageKey, saveOwnershipStatus, completed]);
 
   return null;
 };

@@ -18,6 +18,7 @@ export const BANK_REVIEWED_FACILITIES: readonly { id: string; name: string; kind
 
 /** The registry's reviewed locations (their names are their BANKS labels), with a service's own ways in. */
 export const BANK_REVIEWED_LOCATIONS: readonly { id: string; accessOptions?: BankAccessOption[] }[] = [
+  {"id":"12593"},
   {"id":"11066"},
   {"id":"5678"},
   {"id":"6454"},
@@ -45,8 +46,12 @@ export const BANK_REVIEWED_LOCATIONS: readonly { id: string; accessOptions?: Ban
   {"id":"14132"},
 ];
 
+/** Physical interiors with a distinct bank unlock even when two nearby banks share an approach. */
+export const BANK_INTERIOR_OWNERS: Readonly<Record<string, string>> = {"16470":"12593"};
+
 /** The ways into a whole bank that every facility in it needs: its guild, or its town's quest. */
 export const BANK_ACCESS_GATES: readonly { id: string; accessOptions: BankAccessOption[] }[] = [
+  {"id":"12593","accessOptions":[{"quests":["While Guthix Sleeps"]}]},
   {"id":"10293","accessOptions":[{"guilds":["Fishing Guild"]}]},
   {"id":"4922","accessOptions":[{"guilds":["Farming Guild"]}]},
   {"id":"11571","accessOptions":[{"guilds":["Crafting Guild"],"diaries":["Falador Hard"]},{"guilds":["Crafting Guild"],"skills":["Crafting 99"]}]},

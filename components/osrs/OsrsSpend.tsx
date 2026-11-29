@@ -172,12 +172,12 @@ const RecentChat: React.FC<{ history: readonly LogEntry[]; name: string }> = ({ 
           const d = lineDetails(e);
           return (
             <div key={e.id} className="ln">
-              [{clock(e.timestamp)}] {who && <span style={{ color: '#0000ff' }}>{who}:</span>} <span style={{ color: ON_PARCHMENT[l.tone] }}>{e.message}</span>{d ? ` ${d}` : ''}
+              [{clock(e.timestamp)}] {who && <span style={{ color: '#0000a8' }}>{who}:</span>} <span style={{ color: ON_PARCHMENT[l.tone] }}>{e.message}</span>{d ? ` ${d}` : ''}
             </div>
           );
         })}
       </div>
-      <div className="ospend-chat-name">{name}: <span style={{ color: '#0000ff' }}>*</span></div>
+      <div className="ospend-chat-name">{name}: <span style={{ color: '#0000a8' }}>*</span></div>
     </div>
   );
 };

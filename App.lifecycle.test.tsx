@@ -24,12 +24,20 @@ import {
   resetPendingSavesForTest,
 } from './utils/pendingSaves';
 import { runDrawFloat } from './utils/seededRng';
+import { exportRuneliteBundle } from './utils/runeliteExport';
 
 // Every run draws from its seed or hidden salt (runDrawFloat), never
 // Math.random, so a test that needs a given draw sets it here.
 vi.mock('./utils/seededRng', async importOriginal => {
   const actual = await importOriginal<typeof import('./utils/seededRng')>();
   return { ...actual, runDrawFloat: vi.fn(actual.runDrawFloat) };
+});
+
+// The RuneLite export keeps its real behaviour; a test can make it reject once
+// to stand in for its code failing to load after a deploy.
+vi.mock('./utils/runeliteExport', async importOriginal => {
+  const actual = await importOriginal<typeof import('./utils/runeliteExport')>();
+  return { ...actual, exportRuneliteBundle: vi.fn(actual.exportRuneliteBundle) };
 });
 
 const PROFILE_ID = 'changelog-lifecycle-profile';
@@ -325,12 +333,7 @@ describe('App changelog lifecycle', () => {
       .mockReturnValue(0.99);
     render(<App />);
 
-    const attackCard = await waitFor(() => {
-      const card = document.querySelector<HTMLElement>('[data-skill-card="Attack"]');
-      expect(card).toBeTruthy();
-      return card!;
-    });
-    fireEvent.click(attackCard);
+    fireEvent.click(await screen.findByRole('button', { name: /^Attack, level .*level up$/ }));
 
     // The level's Key roll result follows the reward (utils/rollOutcomeText.ts).
     const escaped = expectedMessage.replace(/[+!]/g, '\\$&');
@@ -612,12 +615,12 @@ describe('App changelog lifecycle', () => {
     expect(screen.queryByRole('dialog', { name: "What's New" })).toBeNull();
   }, 25_000);
 
-  it('scrubs a valid RuneLite pairing fragment and owns the startup modal', async () => {
+  it('scrubs a valid RuneLite pairing fragment and owns the startup modal in StrictMode', async () => {
     const code = '0123456789abcdef0123456789abcdef';
     window.history.replaceState(
       null, '', `/#runelite-pair=${code}`,
     );
-    render(<App />);
+    render(<React.StrictMode><App /></React.StrictMode>);
 
     // The pairing dialog loads lazily, which takes a while under a full test run.
     const dialog = await screen.findByRole('dialog', {
@@ -737,6 +740,25 @@ describe('App changelog lifecycle', () => {
     await user.click(within(rules).getByRole('button', { name: 'Close the Rules' }));
     expect(await screen.findByRole('button', { name: 'Next' }, { timeout: 10_000 })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Rules' })).toBeNull();
+  }, 25_000);
+
+  it('tells the player when the RuneLite export fails instead of doing nothing', async () => {
+    const readyState = JSON.parse(seedOnboardingRun());
+    readyState.hasSeenOnboarding = true;
+    storage.setItem(profileBaseKey(PROFILE_ID), JSON.stringify(readyState));
+    storage.setItem(changelogStorageKey, latestChangelogId);
+    vi.mocked(exportRuneliteBundle).mockRejectedValueOnce(new TypeError(
+      'Failed to fetch dynamically imported module: https://x/assets/runeliteExport-abc.js',
+    ));
+    const user = userEvent.setup();
+    render(<App />);
+
+    // The classic header's RuneLite button exports on its own click.
+    await user.click(await screen.findByTitle(/^Export your run for the RuneLite plugin/, {}, { timeout: 10_000 }));
+
+    expect(await screen.findByText(
+      'Couldn\'t export for RuneLite. Reload the page and try again.', {}, { timeout: 10_000 },
+    )).toBeTruthy();
   }, 25_000);
 
   it('opens the RuneLite guide from the persistent settings menu', async () => {

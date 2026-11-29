@@ -1412,7 +1412,7 @@ const normalizeState = (
   }
   if (own(input, 'rngVersion')) {
     const version = readOwn(input, 'rngVersion');
-    if (version !== 1 && version !== 2 && version !== 3) return invalid('invalid_field', 'rngVersion');
+    if (version !== 1 && version !== 2 && version !== 3 && version !== 4) return invalid('invalid_field', 'rngVersion');
     state.rngVersion = version;
   }
   // Every run has a hidden salt (GameState.rngSalt). A save from before

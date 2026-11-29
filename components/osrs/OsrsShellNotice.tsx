@@ -175,7 +175,7 @@ export const OsrsShellNotice: React.FC<OsrsShellNoticeProps> = ({ durability, sh
     title = durability.savedAt !== null ? `${label}. Last saved ${relativeTime(durability.savedAt, now)}.` : label;
     line = (
       <>
-        <span className="osrs-parch-text"><span style={{ color: '#ff0000' }}>{label}.</span>
+        <span className="osrs-parch-text"><span style={{ color: '#7f0000' }}>{label}.</span>
           {durability.savedAt !== null && <> Last saved {relativeTime(durability.savedAt, now)}.</>}</span>
         {degraded && retrySave && <Link onClick={handleRetry} disabled={retrying}>{retrying ? 'Retrying...' : 'Retry protection'}</Link>}
         {degraded && <Link onClick={handleDurabilityExport}>Export backup</Link>}
@@ -188,7 +188,7 @@ export const OsrsShellNotice: React.FC<OsrsShellNoticeProps> = ({ durability, sh
     title = `RuneLite isn't getting your latest rules. ${relayFailureReason(relaySync.lastFailure)} RuneLite is still using the rules it last received${lastSyncAt ? ` (sent at ${clock(lastSyncAt)})` : ''}, so recent unlocks won't show there yet.${retryingRelay ? ' Sending again now...' : retryAt ? ` The tracker will try again by itself at ${clock(retryAt)}.` : ''}`;
     line = (
       <>
-        <span className="osrs-parch-text"><span style={{ color: '#ff0000' }}>RuneLite isn't getting your latest rules.</span> {relayFailureReason(relaySync.lastFailure)}
+        <span className="osrs-parch-text"><span style={{ color: '#7f0000' }}>RuneLite isn't getting your latest rules.</span> {relayFailureReason(relaySync.lastFailure)}
           {retryingRelay ? ' Sending again now...' : retryAt ? ` Trying again at ${clock(retryAt)}.` : ''}</span>
         <Link onClick={() => { relaySync.requestPush(); }} disabled={retryingRelay}>{retryingRelay ? 'Sending...' : 'Retry now'}</Link>
         <button type="button" className="osrs-parch-x" onClick={() => setRelayHidden(true)} aria-label="Hide until sending works again" title="Hide until sending works again">x</button>
@@ -217,7 +217,7 @@ export const OsrsShellNotice: React.FC<OsrsShellNoticeProps> = ({ durability, sh
     line = (
       <>
         <span className="osrs-parch-text">Your run only lives in this browser. {OFF_DEVICE_COPY_LABEL}:</span>
-        <span style={{ color: last === 'never' ? '#ff0000' : '#000000', whiteSpace: 'nowrap' }}>{last}.</span>
+        <span style={{ color: last === 'never' ? '#7f0000' : '#000000', whiteSpace: 'nowrap' }}>{last}.</span>
         <Link onClick={handleNagExport}>Export backup</Link>
         {persistence === 'unknown' && (
           <Link onClick={handlePersistence} disabled={requesting} title={PERSISTENCE_COPY.unknown}>{requesting ? 'Requesting...' : 'Keep site storage'}</Link>

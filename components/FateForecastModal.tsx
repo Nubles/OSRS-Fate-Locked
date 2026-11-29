@@ -42,7 +42,7 @@ const fmtDays = (d: number): string => {
 };
 
 export const FateForecastModal: React.FC<Props> = ({ onClose }) => {
-  const { unlocks, keys, history, gameModeId, customMode } = useGame();
+  const { unlocks, keys, history, gameModeId, customMode, rngSeed, rngVersion } = useGame();
   useEscapeKey(onClose, true);
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef);
@@ -53,10 +53,10 @@ export const FateForecastModal: React.FC<Props> = ({ onClose }) => {
   const categories = useMemo(() => {
     return randomUnlockTables(gameModeId, customMode).filter(table => table !== TableType.SKILLS && table !== TableType.EQUIPMENT).map(table => {
       const singular = FORECAST_TABLES.find(t => t.table === table)?.singular ?? 'unlock';
-      const remaining = randomUnlockPool(unlocks, gameModeId, 'key', table, customMode).length;
+      const remaining = randomUnlockPool(unlocks, gameModeId, 'key', table, customMode, { rngSeed, rngVersion }).length;
       return { table, label: tableDisplayName(table), singular, remaining, headline: keysToTarget(remaining).p50 };
     }).filter((c) => c.remaining > 0);
-  }, [unlocks, gameModeId, customMode]);
+  }, [unlocks, gameModeId, customMode, rngSeed, rngVersion]);
 
   const [selected, setSelected] = useState<TableType | null>(null);
   const active = useMemo(

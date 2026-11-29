@@ -3,6 +3,7 @@ import { useGame } from '../../context/GameContext';
 import { useProfiles } from '../../context/ProfileContext';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { lazyWithRetry } from '../../utils/lazyRetry';
+import { historyFilterMatches } from '../../utils/historyFilter';
 import { isRollEntry } from '../../utils/logEntry';
 import { TableType, type LogEntry } from '../../types';
 import { ModalFallback } from '../LoadingFallback';
@@ -17,23 +18,23 @@ import './osrs-shell.css';
 const TimelapseModal = lazyWithRetry(() => import('../TimelapseModal').then(m => ({ default: m.TimelapseModal })));
 
 /**
- * The History panel's filters, as OSRS chat tabs ("Game" is its level-up
- * filter), and Clan: other players' unlocks from the Fate Locked Discord
+ * The History panel's filters (the same historyFilterMatches), as OSRS chat
+ * tabs ("Game" is its Level filter), and Clan: other players' unlocks from the Fate Locked Discord
  * (utils/clanFeed.ts), shown while Settings > Clan broadcasts is on.
  */
 type ChatTab = 'All' | 'Game' | 'Rolls' | 'Unlocks' | 'Rituals' | 'Clan';
 const TABS: ChatTab[] = ['All', 'Game', 'Rolls', 'Unlocks', 'Rituals'];
 const MATCH: Record<ChatTab, (entry: LogEntry) => boolean> = {
   All: () => true,
-  Game: entry => entry.type === 'LEVEL_UP' || entry.type === 'XTREME_MILESTONE' || entry.type === 'FATE',
-  Rolls: isRollEntry,
-  Unlocks: entry => entry.type === 'UNLOCK',
-  Rituals: entry => entry.type === 'ALTAR',
+  Game: entry => historyFilterMatches(entry, 'PROGRESS'),
+  Rolls: entry => historyFilterMatches(entry, 'ROLLS'),
+  Unlocks: entry => historyFilterMatches(entry, 'UNLOCKS'),
+  Rituals: entry => historyFilterMatches(entry, 'RITUALS'),
   Clan: () => false,
 };
 
 /** Clan chat colours: the channel's name in blue, its messages in dark red. */
-const CLAN_TAG_COLOR = '#0000ff';
+const CLAN_TAG_COLOR = '#0000a8';
 const CLAN_TEXT_COLOR = '#7f0000';
 
 /**
@@ -98,15 +99,15 @@ const writeCollapsed = (collapsed: boolean) => {
 /** Parchment text colours, as the game's chatbox uses them. */
 const toneOf = (entry: LogEntry): string => {
   switch (entry.type) {
-    case 'ROLL_SUCCESS': case 'PITY': case 'XTREME_MILESTONE': return '#005f00';
+    case 'ROLL_SUCCESS': case 'PITY': case 'XTREME_MILESTONE': return '#004e00';
     case 'ROLL_FAIL': return '#7f0000';
     case 'ROLL_OMNI': case 'PET': return '#6a0090';
-    case 'UNLOCK': return '#ff0000';
+    case 'UNLOCK': return '#7f0000';
     case 'ALTAR': return entry.meta?.won === false ? '#7f0000' : '#6a0090';
-    case 'LEVEL_UP': return Number(entry.meta?.chaosKeysAwarded ?? 0) > 0 ? '#ef1020' : '#000000';
+    case 'LEVEL_UP': return Number(entry.meta?.chaosKeysAwarded ?? 0) > 0 ? '#870c21' : '#000000';
     case 'COMPENSATION': return '#000080';
-    case 'FATE': return entry.meta?.omen === 'bane' ? '#7f0000' : entry.meta?.omen === 'boon' ? '#005f00'
-      : entry.meta?.fate === 'site' || entry.meta?.fate === 'seal' ? '#0000ff' : '#6a0090';
+    case 'FATE': return entry.meta?.omen === 'bane' ? '#7f0000' : entry.meta?.omen === 'boon' ? '#004e00'
+      : entry.meta?.fate === 'site' || entry.meta?.fate === 'seal' ? '#0000a8' : '#6a0090';
     default: return '#000000';
   }
 };
@@ -241,7 +242,7 @@ export const OsrsChatbox: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                <div className="osrs-chat-input" aria-hidden="true">{name ? `${name}: ` : ''}<span style={{ color: '#0000ff' }}>*</span></div>
+                <div className="osrs-chat-input" aria-hidden="true">{name ? `${name}: ` : ''}<span style={{ color: '#0000a8' }}>*</span></div>
               </>
             )}
           </div>

@@ -53,7 +53,7 @@ html[data-ui="osrs"] .osrs-parch {
 html[data-ui="osrs"] .osrs-parch-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 html[data-ui="osrs"] .osrs-parch-link,
 html[data-ui="osrs"] .osrs-chat-link {
-  all: unset; cursor: pointer; flex-shrink: 0; color: #0000ff; text-decoration: underline; font: var(--osrs-fs) 'RS', sans-serif; white-space: nowrap;
+  all: unset; cursor: pointer; flex-shrink: 0; color: #0000bd; text-decoration: underline; font: var(--osrs-fs) 'RS', sans-serif; white-space: nowrap;
 }
 html[data-ui="osrs"] .osrs-parch-link:hover, html[data-ui="osrs"] .osrs-chat-link:hover { color: #000080; }
 html[data-ui="osrs"] .osrs-parch-link:focus-visible, html[data-ui="osrs"] .osrs-chat-link:focus-visible { outline: 1px solid #000; }
@@ -208,7 +208,7 @@ html[data-ui="osrs"] .osrs-chat-note::before { content: ''; height: 100%; }
 html[data-ui="osrs"] .osrs-lvl { height: 100%; display: grid; grid-template-columns: 140px minmax(0, 1fr) 140px; align-items: center; }
 html[data-ui="osrs"] .osrs-lvl-side { display: flex; align-items: center; justify-content: center; }
 html[data-ui="osrs"] .osrs-lvl-text { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; line-height: 20px; font: var(--osrs-fs) 'RS', sans-serif; text-shadow: none; }
-html[data-ui="osrs"] .osrs-lvl-cont { all: unset; cursor: pointer; font: var(--osrs-fs) 'RS', sans-serif; color: #0000ff; margin-top: 6px; }
+html[data-ui="osrs"] .osrs-lvl-cont { all: unset; cursor: pointer; font: var(--osrs-fs) 'RS', sans-serif; color: #0000a8; margin-top: 6px; }
 html[data-ui="osrs"] .osrs-lvl-cont:hover { color: #ffffff; }
 html[data-ui="osrs"] .osrs-lvl-cont:focus-visible { outline: 1px solid #000; }
 

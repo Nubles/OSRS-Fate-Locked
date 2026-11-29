@@ -57,6 +57,16 @@ describe('bankDecisions', () => {
     expect(bankDecisions(service, context(run({})))['12337']).toMatchObject({ status: 'LOCKED', reason: 'Temple of the Eye' });
   });
 
+  it('keeps the Archive lobby on its own quest-gated bank when the castle bank is open', () => {
+    const banks = bankDecisions(service, context(run({})));
+    expect(banks['12593']).toMatchObject({ status: 'LOCKED', physical: ['64,86'] });
+    expect(banks['12593'].reason).toContain('While Guthix Sleeps');
+    expect(banks['12850'].physical).not.toContain('64,86');
+    const unlocked = run({ quests: ['While Guthix Sleeps'], banks: ['12593'], chunks: ['50,50'] });
+    const chunked = { ...context(unlocked), gameModeId: 'chunked', reachableChunks: new Set(['12850']) };
+    expect(bankDecisions(service, chunked)['12593'].status).toBe('ALLOWED');
+  });
+
   it('names no quest twice in any bank reason', () => {
     const named = (reason: string, quest: string) => reason.split('; ')
       .filter(part => part === quest || part === `Complete ${quest}`).length;
@@ -83,7 +93,7 @@ describe('bankDecisions', () => {
     });
     const decisions = bankDecisions(service, context(unlocks));
     expect(Object.keys(decisions)).toHaveLength(numericBanks.length);
-    expect(numericBanks).toHaveLength(124);
+    expect(numericBanks).toHaveLength(125);
     for (const bank of numericBanks) {
       const decision = decisions[bank.id];
       const row = manifest.chunks[decision.at]?.categories.BANKS?.find((one) => one.key === `bank:${bank.id}`);
@@ -93,5 +103,25 @@ describe('bankDecisions', () => {
     }
     const statuses = new Set(Object.values(decisions).map((decision) => decision.status));
     expect(statuses.has('ALLOWED') && statuses.has('LOCKED')).toBe(true);
+  });
+  it('marks the places where the bank can only be deposited into, and no other', () => {
+    // Settled against the Wiki in November 2026: 'Bank Deposit Box' (revision 15378951) lists these
+    // deposit boxes, the Zul-Andra chest (Chest (Zul-Andra), 14703191: options Deposit), Peer the Seer
+    // (15403084: Deposit-items) and Rionasta (15310502: Send-parcel). Port Sarim has no bank.
+    const decisions = bankDecisions(service, context(run({})));
+    const depositOnly = Object.entries(decisions).filter(([, decision]) => decision.depositOnly).map(([id]) => id);
+    expect(depositOnly.sort()).toEqual([
+      '10553', '11056', '12082', '12838', '5678', '6711', '6961', '7225', '8499', '8508', '8751', '8757', '9274',
+    ]);
+    for (const decision of Object.values(decisions)) expect([undefined, true]).toContain(decision.depositOnly);
+    // Full banks whose names or chunks also hold a deposit facility: the Ent cavern's bank chest is
+    // entered from the Woodcutting Guild's east deposit box, the Bank boat has a banker.
+    for (const id of ['6454', '8999', '12338']) expect(decisions[id].depositOnly, id).toBeUndefined();
+    for (const name of ['Arceuus bank and deposit box', 'Guardians of the Rift bank and deposit pool',
+      'Prifddinas north bank and Gauntlet deposit box']) {
+      const found = Object.values(decisions).filter((decision) => decision.name === name);
+      expect(found.length, name).toBe(1);
+      expect(found[0].depositOnly, name).toBeUndefined();
+    }
   });
 });

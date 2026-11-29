@@ -328,9 +328,9 @@ export interface GameState {
   rngSeed?: string;
   /**
    * Missing/1 preserves legacy history-hash draws; 2 ignores incidental event IDs/time;
-   * 3 also makes a Chaos Key pick a table before an entry (utils/seededRng.ts).
+   * 3 picks a Chaos table before an entry. Version 4 includes the Archive bank in random draws.
    */
-  rngVersion?: 1 | 2 | 3;
+  rngVersion?: 1 | 2 | 3 | 4;
   /**
    * Hidden per-run salt for a run without a seed: its draws come from
    * hash(salt, semantic history, purpose) like a seeded run's, so restoring a

@@ -27,6 +27,11 @@ import { EQUIPMENT_TIER_MAX } from '../config/rules';
  * ordered most-specific first (e.g. "(i)" / "elite" variants before the base).
  */
 const NAMED_TIERS: [RegExp, number][] = [
+  // The combat tutorial supplies these replicas only inside its challenges.
+  [/\(pete kayer's challenges\)$/, 1],
+  // The skill-free painted gear has the bonuses of the bronze gear and shortbow.
+  [/^painted (?:shortsword|shortbow|kiteshield)$/, 1],
+  [/^(?:black|white) shortsword$/, 2],
   // Reviewed quest equipment: The Restless Ghost requires wearing it.
   [/^ghostspeak amulet$/, 1],
   // Quest props, unenchanted jewellery and cosmetic rewards have no combat

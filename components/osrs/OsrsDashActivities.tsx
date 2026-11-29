@@ -180,7 +180,7 @@ const Detail: React.FC<{ card: CardData; cat: OsrsActivityCategory; specialKeys:
   }
   const badge = !r || r.status === 'LOCKED' ? ['Not owned', '#4a3f30']
     : r.status === 'NOT_READY' ? ['Not ready', '#7f0000']
-    : r.status === 'NEEDS_CONFIRMATION' ? ['Check required', '#00007f'] : ['Ready', '#005f00'];
+    : r.status === 'NEEDS_CONFIRMATION' ? ['Check required', '#00007f'] : ['Ready', '#004e00'];
   const summary = !r || r.status === 'LOCKED' ? `Roll the ${cat.label} table to unlock.`
     : r.status === 'NOT_READY' ? r.blockers.map((b) => b.label).join(', ')
     : r.status === 'NEEDS_CONFIRMATION' ? 'Confirm: ' + r.checks.join(', ') : 'You can do this now.';

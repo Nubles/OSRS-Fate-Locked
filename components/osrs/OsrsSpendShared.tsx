@@ -38,7 +38,7 @@ export const tableSprite = (table?: string): string =>
   (table && TABLE_SPRITE[table as TableType]) || CASKET_ICON;
 
 /** Message colours: on the parchment chatbox, and on the dark stone panels. */
-export const ON_PARCHMENT = { success: '#005f00', fail: '#7f0000', unlock: '#000080', void: '#6a00a8', level: '#8a4b00', plain: '#000000' };
+export const ON_PARCHMENT = { success: '#004e00', fail: '#7f0000', unlock: '#000080', void: '#6a00a8', level: '#6c3900', plain: '#000000' };
 export const ON_STONE = { success: '#00ff00', fail: '#ff3030', unlock: '#ffff00', void: '#c77dff', level: '#ff981f', plain: '#ffffff' };
 
 /** "#rrggbb" plus alpha as rgba(), for flat beam columns (no gradients). */

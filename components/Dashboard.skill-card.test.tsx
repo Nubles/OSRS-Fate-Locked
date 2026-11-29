@@ -1,5 +1,6 @@
 /* @vitest-environment jsdom */
 import React from 'react';
+import userEvent from '@testing-library/user-event';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -46,13 +47,15 @@ afterEach(() => {
 });
 
 describe('Dashboard skill cards', () => {
-  it('levels a skill from the keyboard like a button', () => {
+  it('levels a skill from the keyboard like a button', async () => {
     render(<Dashboard suspendModals />);
     const card = document.querySelector<HTMLElement>('[data-skill-card="Attack"]')!;
-    expect(card.getAttribute('role')).toBe('button');
-
-    fireEvent.keyDown(card, { key: 'Enter' });
-    fireEvent.keyDown(card, { key: ' ' });
+    const levelUp = screen.getByRole('button', { name: 'Attack, level 5, tier 1, methods 1-10, level up' });
+    expect(card.contains(levelUp)).toBe(true);
+    expect(levelUp.querySelector('button')).toBeNull();
+    const user = userEvent.setup();
+    levelUp.focus();
+    await user.keyboard('{Enter} ');
 
     expect(levelUpSkill).toHaveBeenCalledTimes(2);
     expect(levelUpSkill).toHaveBeenCalledWith('Attack');
@@ -84,8 +87,9 @@ describe('Dashboard skill cards', () => {
   it('names the card for screen readers and leaves locked cards out of the Tab order', () => {
     render(<Dashboard suspendModals />);
     const card = document.querySelector<HTMLElement>('[data-skill-card="Attack"]')!;
-    expect(card.tabIndex).toBe(0);
-    expect(card.getAttribute('aria-label')).toBe('Attack, level 5, tier 1, methods 1-10, level up');
+    expect(card.getAttribute('role')).toBe('group');
+    expect(screen.getByRole('button', { name: /Attack, level 5.*level up/ }).tabIndex).toBe(0);
+    expect(card.getAttribute('aria-label')).toBe('Attack, level 5, tier 1, methods 1-10');
 
     // Strength is locked and there is no Omni-Key: nothing to press, so it is
     // a labelled group rather than a button that does nothing.

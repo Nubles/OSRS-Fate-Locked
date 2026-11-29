@@ -7,6 +7,7 @@ import { configDefaults } from 'vitest/config';
 // @types/node (which would leak Node globals into the browser app code).
 declare const process: {
   cwd(): string;
+  allowedNodeEnvironmentFlags: ReadonlySet<string>;
   env: Record<string, string | undefined>;
 };
 
@@ -56,6 +57,10 @@ export default defineConfig(({ mode }) => {
     ...{
       test: {
         exclude: [...configDefaults.exclude, '**/.worktrees/**', '**/output/**'],
+        // Use jsdom's per-window storage. Node 25 exposes an empty localStorage
+        // without a backing file, which otherwise masks jsdom's implementation.
+        execArgv: process.allowedNodeEnvironmentFlags.has('--no-experimental-webstorage')
+          ? ['--no-experimental-webstorage'] : [],
         // Component tests draw the classic layout unless they pick the OSRS one
         // (UI_STYLE_KEY). The new-visitor default (OSRS) is pinned in
         // utils/uiStyle.test.ts, which unstubs this.

@@ -90,7 +90,7 @@ const ClassicEquipmentLab: React.FC<Props> = ({ onUpgrade, suspendModals = false
                 key={m}
                 onClick={() => setMode(m)}
                 className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide transition-colors ${
-                  mode === m ? 'bg-[#322a1e] text-amber-300' : 'text-gray-500 hover:text-gray-300'
+                  mode === m ? 'bg-[#322a1e] text-amber-300' : 'text-gray-400 hover:text-gray-300'
                 }`}
               >
                 {m === 'tiers' ? 'Tiers' : m === 'gear' ? 'Gear' : 'DPS'}
@@ -101,7 +101,7 @@ const ClassicEquipmentLab: React.FC<Props> = ({ onUpgrade, suspendModals = false
         <div className="flex items-center gap-2 ml-auto shrink-0">
           {mode === 'tiers' && (
             <>
-              <span className="text-xs text-gray-500 font-mono whitespace-nowrap">{totalEquipTiers}/{maxPossible} Tiers</span>
+              <span className="text-xs text-gray-400 font-mono whitespace-nowrap">{totalEquipTiers}/{maxPossible} Tiers</span>
               <button
                 onClick={() => (planMode ? setPlanMode(false) : enterPlan())}
                 className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[10px] font-bold uppercase tracking-wide transition-colors ${
@@ -154,7 +154,7 @@ const ClassicEquipmentLab: React.FC<Props> = ({ onUpgrade, suspendModals = false
                     alt={slot}
                     className={`w-10 h-10 object-contain drop-shadow-md transition-all duration-300 ${isUnlocked ? 'opacity-100 brightness-110 scale-110' : 'opacity-20 grayscale scale-90 group-hover:opacity-40'}`}
                   />
-                  <div className={`absolute -bottom-3 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border shadow-md transition-colors ${isUnlocked ? 'bg-[#3d3322] text-[#fbbf24] border-[#fbbf24]/30' : 'bg-[#151515] text-gray-600 border-gray-700'}`}>
+                  <div className={`absolute -bottom-3 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border shadow-md transition-colors ${isUnlocked ? 'bg-[#3d3322] text-[#fbbf24] border-[#fbbf24]/30' : 'bg-[#151515] text-gray-400 border-gray-700'}`}>
                     T{tier}
                   </div>
                   {canUnlock && (
@@ -218,7 +218,7 @@ const ClassicEquipmentLab: React.FC<Props> = ({ onUpgrade, suspendModals = false
             <span className="flex items-center gap-1.5 text-[12px] font-bold">
               <Sparkles size={12} className="text-purple-400" />
               <span className={planCost === 0 ? 'text-gray-400' : planCost <= specialKeys ? 'text-emerald-300' : 'text-amber-300'}>{planCost}</span>
-              <span className="text-gray-600 font-mono text-[10px]">Omni · have {specialKeys}</span>
+              <span className="text-gray-400 font-mono text-[10px]">Omni · have {specialKeys}</span>
             </span>
           </div>
         </div>
@@ -233,35 +233,35 @@ const ClassicEquipmentLab: React.FC<Props> = ({ onUpgrade, suspendModals = false
               { label: 'Weakest', value: stats.weakest.slot, sub: `T${stats.weakest.tier}`, color: 'text-red-300' },
             ].map((t) => (
               <div key={t.label} className="bg-[#1a1a1a] border border-white/5 rounded-lg px-3 py-2 hover-lift">
-                <div className="text-[9px] uppercase tracking-widest text-gray-500 mb-0.5">{t.label}</div>
+                <div className="text-[9px] uppercase tracking-widest text-gray-400 mb-0.5">{t.label}</div>
                 <div className={`text-sm font-bold truncate ${t.color}`} title={t.value}>{t.value}</div>
-                <div className="text-[9px] text-gray-600 font-mono">{t.sub}</div>
+                <div className="text-[9px] text-gray-400 font-mono">{t.sub}</div>
               </div>
             ))}
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[9px] uppercase tracking-widest text-gray-500 mr-1">Low</span>
+            <span className="text-[9px] uppercase tracking-widest text-gray-400 mr-1">Low</span>
             {EQUIP_TIER_COLORS.map((c, i) => (
               <div key={i} className="flex flex-col items-center gap-0.5" title={`Tier ${i + 1} · ${TIER_LABELS[i]}`}>
                 <div className={`w-4 h-2.5 rounded-sm ${c}`} />
-                <span className="text-[8px] text-gray-600 font-mono leading-none">{i + 1}</span>
+                <span className="text-[8px] text-gray-400 font-mono leading-none">{i + 1}</span>
               </div>
             ))}
-            <span className="text-[9px] uppercase tracking-widest text-gray-500 ml-1">Max</span>
+            <span className="text-[9px] uppercase tracking-widest text-gray-400 ml-1">Max</span>
           </div>
 
           <div className="space-y-1.5">
             {stats.entries.map(({ slot, tier }) => (
               <div key={slot} className="flex items-center gap-2.5">
                 <img src={slotImg(slot)} alt="" className={`w-4 h-4 object-contain shrink-0 ${tier > 0 ? '' : 'grayscale opacity-40'}`} />
-                <span className={`text-[10px] font-semibold w-14 shrink-0 ${tier > 0 ? 'text-gray-300' : 'text-gray-600'}`}>{slot}</span>
+                <span className={`text-[10px] font-semibold w-14 shrink-0 ${tier > 0 ? 'text-gray-300' : 'text-gray-400'}`}>{slot}</span>
                 <div className="flex gap-px flex-1 h-1.5 bg-black/50 rounded-sm overflow-hidden border border-white/5">
                   {Array.from({ length: EQUIPMENT_TIER_MAX }).map((_, i) => (
                     <div key={i} className={`flex-1 transition-all duration-500 ${tier > i ? equipTierColor(tier) : 'bg-[#1a1a1a]'}`} />
                   ))}
                 </div>
-                <span className={`text-[9px] font-mono font-bold w-7 text-right shrink-0 ${tier >= EQUIPMENT_TIER_MAX ? 'text-yellow-400' : tier > 0 ? 'text-amber-300/80' : 'text-gray-600'}`}>T{tier}</span>
+                <span className={`text-[9px] font-mono font-bold w-7 text-right shrink-0 ${tier >= EQUIPMENT_TIER_MAX ? 'text-yellow-400' : tier > 0 ? 'text-amber-300/80' : 'text-gray-400'}`}>T{tier}</span>
               </div>
             ))}
           </div>
@@ -345,7 +345,7 @@ const SlotDetail: React.FC<SlotDetailProps> = ({ slot, tier, specialKeys, onClos
                   <div
                     className={`w-full h-8 rounded-sm transition-all ${reached ? c : 'bg-[#221d15]'} ${isNext ? 'ring-2 ring-purple-400/70' : ''} ${reached ? '' : 'opacity-40'}`}
                   />
-                  <span className={`text-[8px] font-mono leading-none ${reached ? 'text-gray-300' : 'text-gray-600'}`}>{t}</span>
+                  <span className={`text-[8px] font-mono leading-none ${reached ? 'text-gray-300' : 'text-gray-400'}`}>{t}</span>
                 </div>
               );
             })}
@@ -380,7 +380,7 @@ const SlotDetail: React.FC<SlotDetailProps> = ({ slot, tier, specialKeys, onClos
                 {canUpgrade ? <><ChevronsUp size={14} /> Upgrade to Tier {nextTier}</> : <><Lock size={13} /> Need an Omni-Key</>}
               </button>
               {tier === 0 && (
-                <p className="text-[10px] text-gray-500 flex items-center gap-1.5">
+                <p className="text-[10px] text-gray-400 flex items-center gap-1.5">
                   <AlertCircle size={11} /> This slot is locked — unlocking grants Tier 1.
                 </p>
               )}

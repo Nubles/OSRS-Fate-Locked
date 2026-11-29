@@ -120,7 +120,7 @@ export const CoachStrip: React.FC = () => {
         <p className="text-[12px] text-amber-100/90 leading-snug flex-1 min-w-0">{hint.text}</p>
         <button
           onClick={hint.act}
-          className="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-md bg-amber-600/80 hover:bg-amber-500 text-white flex items-center gap-1 transition-colors"
+          className="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white flex items-center gap-1 transition-colors"
         >
           {hint.cta} <ArrowRight size={11} />
         </button>

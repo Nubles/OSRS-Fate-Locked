@@ -37,8 +37,7 @@ describe('RuneProof requirement artwork', () => {
     const neck = screen.getByRole('img', { name: 'Neck equipment slot' });
     expect(neck.getAttribute('src')).toMatch(/^https:\/\/oldschool\.runescape\.wiki\/images\//);
     fireEvent.error(neck);
-    expect(screen.queryByRole('img')).toBeNull();
-    expect(view.container.querySelector('svg')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Neck equipment slot' }).tagName.toLowerCase()).toBe('svg');
 
     view.rerender(<RuneProofNeedImage need={need({ type: 'SKILL', skill: 'Crafting' })} />);
     expect(screen.getByRole('img', { name: 'Crafting skill' }).getAttribute('src')).toContain('Crafting_icon.png');

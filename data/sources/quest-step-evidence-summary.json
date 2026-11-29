@@ -15,7 +15,7 @@
     },
     "chunkRuntime": {
       "version": 9,
-      "sha256": "a823c4599a01d7a3c33f7800dff2fa0548883485499ebf60f334b1d001002624"
+      "sha256": "d3dbc3c5df889e84008f9407521ed154dc8cb128114e991a46c77878f611490b"
     }
   },
   "counts": {
@@ -39,7 +39,7 @@
     "tasksWithCandidates": 2104,
     "unresolvedTasks": 54,
     "tasksWithoutLocation": 60,
-    "candidateLocations": 4052,
+    "candidateLocations": 4061,
     "unresolvedReferences": 65
   },
   "unmatchedQuestGroups": [
@@ -4855,6 +4855,6 @@
       "coverage": "STATIC_PARTIAL"
     }
   ],
-  "catalogueSha256": "8fe2eb8b5f10fd81a1e8691c32bac8b53d20b23d9d522d14763de0cd6109b5f9",
-  "catalogueBytes": 49130784
+  "catalogueSha256": "4cc104de8f8552fc29905086ce91eaeb105db0dc44b4042d3f6b95cb0ebf01a5",
+  "catalogueBytes": 49209315
 }

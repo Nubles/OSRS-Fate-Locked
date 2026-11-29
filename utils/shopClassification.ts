@@ -36,6 +36,7 @@ const SHOP_CATEGORY_OVERRIDES: Record<string, string> = {
   "fairy fixit's fairy enchantment": 'Magic Shops',
   "filamina's wares": 'Staff Shops',
   "gaius' two handed shop": 'Sword Shops',
+  'lumbridge blacksmith': 'Sword Shops',
   'gulluck and sons': 'Weapon Shops',
   "happy heroes' h'emporium": 'Weapon Shops',
   "imia's supplies": 'Hunter Shops',
@@ -113,7 +114,7 @@ const SHOP_CATEGORY_OVERRIDES: Record<string, string> = {
   "prospector percy's nugget shop": 'Reward Shops',
   // The Guardians of the Rift reward shop, and the only shop with the ring of the elements.
   'temple supplies': 'Reward Shops',
-  "worm tounge's wares": 'Reward Shops',
+  "worm tongue's wares": 'Reward Shops',
   // Shops that take an activity's own currency are Reward Shops whatever they sell, and
   // also need the activity's unlock where the app has one (owner call U1;
   // data/sources/shop-overrides.json): mermaid's tears, unidentified minerals, Volcanic
@@ -144,6 +145,8 @@ const SHOP_CATEGORY_OVERRIDES: Record<string, string> = {
   "simon's wilderness cape shop": 'Clothes Shops',
   "trader sven's black-market goods": 'Clothes Shops',
   "where wyrmscraig's wear wares were": 'Clothes Shops',
+  // Elven clothing and a crystal crown in Prifddinas; Clothes shop icon (wiki rev 15294630).
+  "lliann's wares": 'Clothes Shops',
   "william's wilderness cape shop": 'Clothes Shops',
   "yrsa's accoutrements": 'Clothes Shops',
 
@@ -238,7 +241,7 @@ export const classifyShop = (shopName: string): string | null => {
  * the shop directory says so (owner call U2). Keyed by lowercase shop name.
  */
 export const ONLY_SHOP_SOURCE: Readonly<Record<string, readonly string[]>> = {
-  "scavvo's rune store": ['Rune sword'],
+  "scavvo's rune store": ['Rune shortsword'],
   "seddu's adventurer's store": ['Black med helm'],
 };
 

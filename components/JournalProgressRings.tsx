@@ -40,8 +40,8 @@ const Ring: React.FC<{ done: number; total: number; color: string; label: string
       </svg>
       <div className="min-w-0 w-full sm:w-auto">
         <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 truncate">{label}</div>
-        <div className="text-sm font-bold text-white leading-tight">{done}<span className="text-[11px] text-gray-500 font-normal"> / {total}</span></div>
-        <div className="text-[9px] text-gray-500 truncate">{sub}</div>
+        <div className="text-sm font-bold text-white leading-tight">{done}<span className="text-[11px] text-gray-400 font-normal"> / {total}</span></div>
+        <div className="text-[9px] text-gray-400 truncate">{sub}</div>
       </div>
     </div>
   );

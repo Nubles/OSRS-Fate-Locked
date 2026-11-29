@@ -140,6 +140,11 @@ html[data-ui="osrs"] .osrs-dash-skill {
 }
 html[data-ui="osrs"] .osrs-dash-skill.can-level,
 html[data-ui="osrs"] .osrs-dash-skill.can-start { cursor: pointer; }
+html[data-ui="osrs"] .osrs-dash-skill-action { position: absolute; inset: 0; z-index: 1; cursor: pointer; background: transparent; }
+html[data-ui="osrs"] .osrs-dash-skill-action:focus-visible { outline: 2px solid var(--osrs-yellow, #ff0); outline-offset: -2px; }
+html[data-ui="osrs"] .osrs-dash-skill-icon,
+html[data-ui="osrs"] .osrs-dash-skill-tools { position: relative; z-index: 2; }
+html[data-ui="osrs"] .osrs-skill-info-slot { z-index: 2; }
 html[data-ui="osrs"] .osrs-dash-skill.can-level:hover,
 html[data-ui="osrs"] .osrs-dash-skill.can-level:focus-visible { background: var(--osrs-selected, #5a4c3a); }
 html[data-ui="osrs"] .osrs-dash-skill.can-start { box-shadow: inset 0 0 0 1px var(--osrs-purple, #c77dff); }

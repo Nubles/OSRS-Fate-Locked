@@ -308,6 +308,24 @@ describe('backing up a run', () => {
     expect(await backupRun('P', exportJson, base, { fetchImpl: slow })).toEqual({ kind: 'off' });
     expect(readOnlineBackupRecord('P')).toEqual({ promptAnsweredAt: 5 });
   });
+
+  it.each([{}, { writer: 'Wr'.repeat(11) }])('cancels the upload if backup is disabled while preparing it (%j)', async previous => {
+    writeOnlineBackupRecord('P', { code: CODE, ...previous });
+    const pending = backupRun('P', exportJson, base, { fetchImpl });
+    writeOnlineBackupRecord('P', { promptAnsweredAt: 5 });
+    expect(await pending).toEqual({ kind: 'off' });
+    expect(uploads).toHaveLength(0);
+    expect(readOnlineBackupRecord('P')).toEqual({ promptAnsweredAt: 5 });
+  });
+
+  it('drops a prepared backup if the profile changed or the tab lost its save lease', async () => {
+    writeOnlineBackupRecord('P', { code: CODE });
+    const session = new AbortController();
+    const pending = backupRun('P', exportJson, base, { fetchImpl, signal: session.signal });
+    session.abort();
+    expect(await pending).toEqual({ kind: 'off' });
+    expect(uploads).toHaveLength(0);
+  });
   // SAVE-2: a Reset, a new run in the profile, or a damaged save must not
   // overwrite the only copy kept outside this browser without asking.
   describe('holding back a backup of another or a longer run', () => {

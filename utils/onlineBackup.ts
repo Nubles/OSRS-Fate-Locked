@@ -24,6 +24,7 @@ import {
 } from './onlineBackupRecord';
 import { encodeSyncCode } from './syncCode';
 import { simpleHash } from './integrity';
+import { orderedRelayWrite } from './orderedRelayWrite';
 
 export {
   BACKUP_CODE_LENGTH,
@@ -139,11 +140,11 @@ export const uploadBackup = async (
 ): Promise<BackupUploadResult> => {
   let response: Response;
   try {
-    response = await fetchImpl(`${base}/b/${keys.id}`, {
+    response = await orderedRelayWrite(`${base}/b/${keys.id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain', Authorization: `Bearer ${keys.writeToken}`, 'X-Backup-Writer': writer },
       body: envelope,
-    });
+    }, fetchImpl);
   } catch {
     return { ok: false, reason: 'network' };
   }
@@ -187,10 +188,10 @@ export const fetchBackup = async (
 /** Removes the relay's copies. True when they're gone, or were never there. */
 export const deleteBackup = async (base: string, keys: BackupKeys, fetchImpl: Fetch = fetch): Promise<boolean> => {
   try {
-    const response = await fetchImpl(`${base}/b/${keys.id}`, {
+    const response = await orderedRelayWrite(`${base}/b/${keys.id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${keys.writeToken}` },
-    });
+    }, fetchImpl);
     return response.ok;
   } catch {
     return false;
@@ -250,10 +251,10 @@ export const backupRun = async (
   storageKey: string,
   exportJson: string,
   relayBase: string,
-  options: { force?: boolean; replace?: boolean; fetchImpl?: Fetch } = {},
+  options: { force?: boolean; replace?: boolean; fetchImpl?: Fetch; signal?: AbortSignal } = {},
 ): Promise<BackupRunOutcome> => {
   let record = readOnlineBackupRecord(storageKey);
-  if (!record.code) return { kind: 'off' };
+  if (!record.code || options.signal?.aborted) return { kind: 'off' };
   const shape = exportRunShape(exportJson);
   const hold = options.replace ? null : backupHoldFor(record, shape);
   if (hold !== null) {
@@ -283,10 +284,13 @@ export const backupRun = async (
   } catch {
     return fail('too-large-to-share');
   }
-  const writer = record.writer ?? generateBackupWriter();
-  if (!record.writer) writeOnlineBackupRecord(storageKey, { ...record, writer });
   const keys = await deriveBackupKeys(record.code);
-  const result = await uploadBackup(relayBase, keys, await encryptBackup(syncCode, keys.key), writer, options.fetchImpl);
+  const envelope = await encryptBackup(syncCode, keys.key);
+  const current = readOnlineBackupRecord(storageKey);
+  if (current.code !== record.code || options.signal?.aborted) return { kind: 'off' };
+  const writer = current.writer ?? generateBackupWriter();
+  if (!current.writer) writeOnlineBackupRecord(storageKey, { ...current, writer });
+  const result = await uploadBackup(relayBase, keys, envelope, writer, options.fetchImpl);
   if (result.ok === false) {
     if (result.reason === 'throttled') return { kind: 'retry', afterMs: result.retryAfterMs ?? BACKUP_THROTTLE_FALLBACK_MS };
     return fail(result.reason);

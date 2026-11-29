@@ -35,6 +35,15 @@ describe('Wiki artwork', () => {
     expect(eager.getAttribute('loading')).toBe('eager');
   });
 
+  it('keeps the accessible name when both the original artwork and its fallback fail', () => {
+    render(<WikiIcon file="Crystal_key.png" alt="Fate Locked" Fallback={Key} />);
+    fireEvent.error(screen.getByRole('img', { name: 'Fate Locked' }));
+    const fallback = screen.getByRole('img', { name: 'Fate Locked' });
+    expect(fallback.getAttribute('src')).toContain('Brass_key.png');
+    fireEvent.error(fallback);
+    expect(screen.getByRole('img', { name: 'Fate Locked' }).tagName).toBe('SPAN');
+  });
+
   it('preserves accessible descriptions on unavailable named artwork', () => {
     render(<WikiIcon file="Missing.png" alt="Required equipment" />);
     fireEvent.error(screen.getByRole('img', { name: 'Required equipment' }));

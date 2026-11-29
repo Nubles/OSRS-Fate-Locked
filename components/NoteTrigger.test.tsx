@@ -3,12 +3,14 @@
 // id, a replaced run or a cancelled draft never carries over), and it cannot
 // produce a note longer than the save validator's MAX_NOTE_CHARS.
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const game = vi.hoisted(() => ({
   userNotes: {} as Record<string, string>,
   saveNote: vi.fn(),
+  retrySave: vi.fn((): boolean | Promise<boolean> => true),
 }));
 
 vi.mock('../context/GameContext', async () => {
@@ -23,6 +25,7 @@ vi.mock('../context/GameContext', async () => {
       toggleHope: vi.fn(),
       userNotes: game.userNotes,
       saveNote: game.saveNote,
+      retrySave: game.retrySave,
     }),
   };
 });
@@ -35,11 +38,58 @@ afterEach(() => {
   cleanup();
   game.userNotes = {};
   game.saveNote.mockReset();
+  game.retrySave.mockReset();
 });
 
 const editor = () => document.querySelector('textarea') as HTMLTextAreaElement;
 
 describe('NoteTrigger', () => {
+  it('keeps a pending save open through dismissal attempts so its failed draft can be copied and retried', async () => {
+    const user = userEvent.setup();
+    let finish!: (saved: boolean) => void;
+    game.retrySave.mockImplementationOnce(() => new Promise<boolean>(resolve => { finish = resolve; }));
+    render(<NoteTrigger id="Attack" />);
+    await user.click(screen.getByRole('button', { name: 'Add note: Attack' }));
+    const draft = screen.getByRole('textbox') as HTMLTextAreaElement;
+    await user.type(draft, 'bring a spade');
+    await user.click(screen.getByRole('button', { name: 'Save Note' }));
+
+    const dialog = screen.getByRole('dialog');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Close note' }));
+    await user.click(dialog.parentElement!);
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(game.retrySave).toHaveBeenCalledTimes(1);
+
+    await act(async () => { finish(false); });
+    expect(screen.getByRole('alert').textContent).toContain('could not be saved');
+    draft.focus();
+    draft.select();
+    await user.copy();
+    expect(await navigator.clipboard.readText()).toBe('bring a spade');
+    await user.click(screen.getByRole('button', { name: 'Save Note' }));
+    expect(game.saveNote).toHaveBeenLastCalledWith('Attack', 'bring a spade');
+    expect(game.retrySave).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('keeps the text available through an unconfirmed save and lets the player retry', async () => {
+    let settle!: (saved: boolean) => void;
+    game.retrySave.mockImplementationOnce(() => new Promise<boolean>(resolve => { settle = resolve; }));
+    render(<NoteTrigger id="Attack" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add note: Attack' }));
+    fireEvent.change(editor(), { target: { value: 'train Attack' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Note' }));
+    expect(game.retrySave).toHaveBeenCalledWith({ mirrorImmediately: true });
+    expect(screen.getByRole('button', { name: 'Saving…' }).hasAttribute('disabled')).toBe(true);
+    await act(async () => { settle(false); });
+    expect(screen.getByRole('alert').textContent).toContain('could not be saved');
+    expect(editor().value).toBe('train Attack');
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Save Note' })); });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('shows the note of the id it is given now, not the one it was mounted with', () => {
     game.userNotes = { Misthalin: 'MISTHALIN NOTE', Asgarnia: 'ASGARNIA NOTE' };
     const view = render(<NoteTrigger id="Misthalin" title="Misthalin" />);

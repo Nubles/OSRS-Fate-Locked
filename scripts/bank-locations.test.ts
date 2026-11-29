@@ -9,6 +9,7 @@ import {
 } from './bank-locations.mjs';
 
 const ADDITION_IDS = [
+  '12593',
   '5678', '6454', '6458', '6711', '6712', '6961', '7225', '8499',
   '8508', '8751', '8756', '8757', '8999', '9274', '10553', '11047',
   '11056', '11062', '11066', '11572', '11578', '12082', '12337', '12838',
@@ -28,7 +29,7 @@ const EXCLUSIONS = [
 // validBankIds holds every label override's target, so each rejection test
 // below fails on the check it names rather than on an unknown override id.
 const TEST_VALIDATION_OPTIONS = {
-  validChunkIds: new Set(ADDITION_IDS),
+  validChunkIds: new Set([...ADDITION_IDS, '12850']),
   validBankIds: new Set(['10275', '11830', '10292', '10547', '13361', '14638', '13618', '11313', '14644']),
 };
 
@@ -69,7 +70,7 @@ describe('reviewed bank-location registry', () => {
     expect(() => validateBankLocationRegistry(registry, { validChunkIds, validBankIds })).not.toThrow();
     expect(registry.locations.map(({ id }: { id: string }) => id).sort((a: string, b: string) => +a - +b))
       .toEqual([...ADDITION_IDS].sort((a, b) => +a - +b));
-    expect(new Set(registry.locations.map(({ id }: { id: string }) => id)).size).toBe(26);
+    expect(new Set(registry.locations.map(({ id }: { id: string }) => id)).size).toBe(27);
   });
 
   it('keeps canonical coordinates, unique names, reviewed labels, and exclusions explicit', () => {
@@ -79,7 +80,7 @@ describe('reviewed bank-location registry', () => {
     for (const location of registry.locations) {
       expect(location.id).toBe(String(location.cx * 256 + location.cy));
     }
-    expect(new Set(registry.locations.map(({ name }: { name: string }) => name))).toHaveLength(26);
+    expect(new Set(registry.locations.map(({ name }: { name: string }) => name))).toHaveLength(27);
     expect(labels.get('10275')).toBe('Wyrmscraig bank chest');
     expect(labels.get('11830')).toBe('Ruins of Camdozaal (via Ice Mountain)');
     expect(labels.get('10292')).toBe('Ardougne north bank');
@@ -247,7 +248,7 @@ describe('bank access gates (accuracy audit B1, B2)', () => {
   const options = () => {
     const registry = readBankLocationRegistry();
     return {
-      validChunkIds: new Set<string>(registry.locations.map(({ id }: { id: string }) => id)),
+      validChunkIds: new Set<string>([...registry.locations.map(({ id }: { id: string }) => id), '12850']),
       validBankIds: new Set<string>([...BANKS.map(({ id }) => id), ...registry.merges.map(({ id }: { id: string }) => id)]),
     };
   };
@@ -260,6 +261,7 @@ describe('bank access gates (accuracy audit B1, B2)', () => {
     const registry = readBankLocationRegistry();
     expect(() => validateBankLocationRegistry(registry, options())).not.toThrow();
     expect(gatesOf(registry)).toEqual({
+      12593: [{ quests: ['While Guthix Sleeps'] }],
       10293: [{ guilds: ['Fishing Guild'] }], 4922: [{ guilds: ['Farming Guild'] }],
       11571: [{ guilds: ['Crafting Guild'], diaries: ['Falador Hard'] }, { guilds: ['Crafting Guild'], skills: ['Crafting 99'] }],
       11319: [{ guilds: ["Warriors' Guild"] }],

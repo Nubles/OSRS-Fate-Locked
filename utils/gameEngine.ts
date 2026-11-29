@@ -5,6 +5,7 @@ import { SKILLS_LIST, EQUIPMENT_SLOTS, MOBILITY_LIST, ARCANA_LIST, POH_LIST, MER
 import { EQUIPMENT_TIER_MAX } from '../config/rules';
 import { ALL_CHUNK_KEYS, CHUNKED_START_KEY, isFrontierChunk } from './chunkAdjacency';
 import { BANK_IDS } from '../data/banks';
+import type { SeededRun } from './seededRng';
 import { VANILLA_RANDOM_ACCESS_POLICY, type VanillaRandomAccessPolicy } from '../data/activityAccess';
 import { chunkedBankOwned, getActivityAccess, randomKeyActivityAccess } from './activityAccess';
 import { canonicalAreaName } from '../data/areaMapPolicy';
@@ -24,9 +25,15 @@ export const randomUnlockTables = (mode?: string, custom?: GameModeRules): Table
     ...(bankLocksActive(mode, custom) ? [TableType.BANKS] : []),
 ];
 
-export const randomUnlockPool = (unlocks: UnlockState, mode = 'vanilla', costType: 'key' | 'chaosKey' = 'key', table?: TableType, custom?: GameModeRules): RandomUnlockCandidate[] =>
-    randomUnlockTables(mode, custom).filter(t => table === undefined || t === table).flatMap(t =>
+export const randomUnlockPool = (unlocks: UnlockState, mode = 'vanilla', costType: 'key' | 'chaosKey' = 'key', table?: TableType, custom?: GameModeRules, run?: SeededRun): RandomUnlockCandidate[] => {
+    const eligible = randomUnlockTables(mode, custom).filter(t => table === undefined || t === table).flatMap(t =>
         getPoolAndStateKey(t, mode, custom).pool.filter(item => isRandomUnlockEligible(t, item, unlocks, mode, costType)).map(item => ({ table: t, item })));
+    if (!run?.rngSeed || (run.rngVersion ?? 1) >= 4) return eligible;
+    // The Archive bank was appended in v4. Including it early changes every index-scaled
+    // draw in older seeds. It can still be drawn when this pool's original entries run out.
+    const original = eligible.filter(entry => entry.table !== TableType.BANKS || entry.item !== '12593');
+    return original.length ? original : eligible;
+};
 
 export const rollDice = (max: number = 100) => Math.floor(Math.random() * max) + 1;
 

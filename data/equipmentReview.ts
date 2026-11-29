@@ -311,6 +311,11 @@ const WIELD_LEVELS: Record<string, WieldLevels> = {
 };
 
 const PLACED: Record<string, number> = {
+  // Fractured Archive uniques follow the Codex raid tier. Ascension bolts
+  // are specific to its crossbows, including the tipped and enchanted forms.
+  ...at(9, ['Ascension crossbows', 'Obligator', 'Rondache', "Zorya's tome",
+    'Ascension bolts', 'Diamond ascension bolts', 'Diamond ascension bolts (e)',
+    'Onyx ascension bolts', 'Onyx ascension bolts (e)']),
   // Handed out inside an activity and lost on leaving it, so it never restricts: Castle Wars, the Warriors' Guild catapult, Theatre of Blood, Emir's Arena and quest-only weapons.
   ...at(1, [
     'Castle wars arrow', 'Castle wars bolts', 'Defensive shield', 'Dawnbringer', 'Corrupted sceptre',
@@ -484,7 +489,7 @@ const PLACED: Record<string, number> = {
   // Cosmetics, quest props and tools with no wield level and near-zero bonuses.
   ...at(1, [
     '\'24-carat\' sword', '10th birthday balloons', 'Amulet of accuracy',
-    'Amulet of magic', 'Amulet of magic (t)', 'Amy\'s saw',
+    'Amulet of magic', 'Amulet of magic (t)', 'Amulet of sight', 'Amy\'s saw',
     'Ancient ceremonial boots', 'Ancient ceremonial mask', 'Anger battleaxe', 'Anger mace', 'Anger spear',
     'Anger sword', 'Aranea boots', 'Archibald', 'Ardougne knight helm', 'Assorted flowers',
     'Banana cape', 'Beach boxing gloves', 'Beacon ring', 'Beads of the Dead', 'Birthday balloons',

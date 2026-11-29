@@ -72,6 +72,7 @@ export function OnlineSyncDriver() {
     let again = false;
     let explicit = false;
     const isCurrent = () => !cancelled && relaySync.code === sessionCode;
+    const canPublish = () => isCurrent() && ownership.current === 'owner';
 
     const clearRetry = () => {
       if (retryTimer != null) window.clearTimeout(retryTimer);
@@ -141,8 +142,8 @@ export function OnlineSyncDriver() {
           requireRulesData: true, retryFailedLoads,
         });
         // An unchanged profile: nothing RuneLite uses differs from what the relay holds.
-        if (isCurrent() && !(!retryFailedLoads && relaySync.alreadyPublished(fingerprint, run.runRevision))) {
-          await relaySync.push(compressed, isCurrent, { fingerprint, runRevision: run.runRevision });
+        if (canPublish() && (retryFailedLoads || !relaySync.alreadyPublished(fingerprint, run.runRevision))) {
+          await relaySync.push(compressed, canPublish, { fingerprint, runRevision: run.runRevision });
         }
       } catch (error) {
         if (isCurrent()) relaySync.reportPushFailure(error);

@@ -66,17 +66,18 @@ const semanticContexts = new WeakMap<LogEntry, { previous: string; context: stri
  * The draw version a newly seeded run gets. 1 (or missing): history-hash
  * context. 2: semantic history context and centred dice. 3: as 2, and a
  * Chaos Key picks a table before an entry (gameEngine.pickChaosEntry).
- * Older seeded saves keep their version, so their seed replays unchanged.
+ * Version 4 includes the Archive bank in random pools. Older seeds retain their original pools.
  */
-export const CURRENT_RNG_VERSION = 3 as const;
+export const CURRENT_RNG_VERSION = 4 as const;
+export type SeededRun = Pick<GameState, 'rngSeed' | 'rngVersion'>;
 
 /** Version 2 and later draw against the semantic history chain. */
 export const usesSemanticContext = (state: Pick<GameState, 'rngVersion'>): boolean =>
-  state.rngVersion === 2 || state.rngVersion === 3;
+  (state.rngVersion ?? 1) >= 2;
 
 /** Whether a Chaos Key picks a table first: always unseeded, and on seeded runs from version 3. */
 export const chaosPicksTableFirst = (state: Pick<GameState, 'rngSeed' | 'rngVersion'>): boolean =>
-  !state.rngSeed || state.rngVersion === 3;
+  !state.rngSeed || (state.rngVersion ?? 1) >= 3;
 
 /** A separate semantic chain leaves the tamper-evident history untouched. */
 export const seededContext = (state: Pick<GameState, 'history' | 'rngVersion'>): string => {

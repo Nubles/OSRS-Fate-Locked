@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 import React from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const levelUpSkill = vi.hoisted(() => vi.fn());
@@ -90,7 +91,9 @@ describe('Dashboard in the OSRS layout', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Journal' }));
     expect(getOsrsNav().screen).toBe('journal');
     // The tab row shows on every screen (#23), so it marks the Journal there.
-    expect(screen.getByRole('tab', { name: 'Journal' }).getAttribute('aria-selected')).toBe('true');
+    // Awaited: a click can land before the row's first effects have subscribed
+    // it to the screen store, and the row catches up as soon as they run.
+    expect(await screen.findByRole('tab', { name: 'Journal', selected: true })).toBeTruthy();
     expect(character.getAttribute('aria-selected')).toBe('false');
     act(() => openOsrsScreen('home'));
     expect(character.getAttribute('aria-selected')).toBe('true');
@@ -111,7 +114,7 @@ describe('Dashboard in the OSRS layout', () => {
 
   it('levels a skill from its cell, which shows level, tier and trainable range', { timeout: 20000 }, async () => {
     render(<Dashboard suspendModals />);
-    const card = await screen.findByRole('button', { name: 'Attack, level 25, tier 3, methods 1-30, level up' }, { timeout: 10000 });
+    const card = await screen.findByRole('group', { name: 'Attack, level 25, tier 3, methods 1-30' }, { timeout: 10000 });
     expect(card.getAttribute('data-skill-card')).toBe('Attack');
     expect(card.textContent).toContain('25');
     // Tier III: the numeral, three filled notches and the tier line.
@@ -120,10 +123,13 @@ describe('Dashboard in the OSRS layout', () => {
     expect(card.querySelector('.osrs-char-gem')).toBeNull();
     expect(card.querySelectorAll('.osrs-char-notches > .is-on')).toHaveLength(3);
     expect(card.getAttribute('data-examine-name')).toBe('Attack');
-    expect(card.getAttribute('data-examine')).toMatch(/^Level 25\. Tier 3: you can train levels 1-30\. Next Lv 26: .+ Key chance\./);
+    expect(card.getAttribute('data-examine')).toMatch(/^Level 25\. Tier 3: training methods for levels 1-30\. Next Lv 26: .+ Key chance\./);
 
-    fireEvent.click(card);
-    fireEvent.keyDown(card, { key: 'Enter' });
+    const levelUp = screen.getByRole('button', { name: 'Attack, level 25, tier 3, methods 1-30, level up' });
+    expect(levelUp.querySelector('button')).toBeNull();
+    const user = userEvent.setup();
+    await user.click(levelUp);
+    await user.keyboard('{Enter}');
     expect(levelUpSkill).toHaveBeenCalledTimes(2);
     expect(levelUpSkill).toHaveBeenCalledWith('Attack');
 
@@ -141,10 +147,15 @@ describe('Dashboard in the OSRS layout', () => {
 
   it('draws tiers as the older cut gems when Settings > Tier marks is Gems', { timeout: 20000 }, async () => {
     render(<Dashboard suspendModals />);
-    const card = await screen.findByRole('button', { name: 'Attack, level 25, tier 3, methods 1-30, level up' }, { timeout: 10000 });
+    const card = await screen.findByRole('group', { name: 'Attack, level 25, tier 3, methods 1-30' }, { timeout: 10000 });
     const head = screen.getByRole('button', { name: 'Head: Tier 2. Click for its tier ladder.' });
     expect(head.querySelector('.osrs-char-slotgem')).toBeNull();
     act(() => setTierMarks('gems'));
+    // Awaited, like the Journal tab above: the cells read the setting from a store.
+    await waitFor(() => {
+      expect(card.querySelector('.osrs-char-gem')).not.toBeNull();
+      expect(head.querySelector('.osrs-char-slotgem')).not.toBeNull();
+    });
     // Tier III is Red topaz; the Head slot's Tier 2 keeps its numeral and gains a Jade gem.
     expect((card.querySelector('.osrs-char-gem') as HTMLElement).style.backgroundImage).toContain('red_topaz');
     expect(card.querySelector('.osrs-char-tiernum')).toBeNull();
@@ -156,7 +167,7 @@ describe('Dashboard in the OSRS layout', () => {
 
   it('opens a skill\'s roll odds from the i in its corner instead of a tooltip over the cell', { timeout: 20000 }, async () => {
     render(<Dashboard suspendModals />);
-    const card = await screen.findByRole('button', { name: 'Attack, level 25, tier 3, methods 1-30, level up' }, { timeout: 10000 });
+    const card = await screen.findByRole('group', { name: 'Attack, level 25, tier 3, methods 1-30' }, { timeout: 10000 });
     expect(card.getAttribute('title')).toBeNull();
     const info = screen.getByRole('button', { name: 'Attack roll odds' });
     expect(card.contains(info)).toBe(true);

@@ -26,7 +26,8 @@ interface Props {
 
 export const WikiIcon: React.FC<Props> = ({ file, alt, Fallback, size = 14, className, style, loading = 'lazy' }) => {
   const [failedFile, setFailedFile] = useState<string | null>(null);
-  if (failedFile === file) return Fallback ? <Fallback size={size} className={className} />
+  if (failedFile === file) return Fallback ? <Fallback size={size} className={className} style={style}
+    role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true} />
     : <span role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}
         className={className} style={{ width: size, height: size, display: 'inline-block', ...style }} />;
   return (

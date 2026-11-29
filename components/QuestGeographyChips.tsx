@@ -13,7 +13,7 @@ interface QuestGeographyChipsProps {
 const requirementClass = (met: boolean) =>
   'text-[10px] px-1.5 rounded flex items-center gap-1 border ' +
   (met
-    ? 'bg-black/30 text-gray-500 border-white/5'
+    ? 'bg-black/30 text-gray-400 border-white/5'
     : 'bg-red-900/10 text-red-400 border-red-500/20');
 
 export const QuestGeographyChips: React.FC<QuestGeographyChipsProps> = ({
@@ -63,7 +63,7 @@ export const QuestGeographyChips: React.FC<QuestGeographyChipsProps> = ({
           </button>
         ))}
         {display.knownSteps.length > 4 && (
-          <span className="text-[10px] px-1 text-gray-600">
+          <span className="text-[10px] px-1 text-gray-400">
             +{display.knownSteps.length - 4}
           </span>
         )}

@@ -42,7 +42,7 @@ const Line = ({ index, style, data }: ListChildComponentProps<RowData>) => {
         <span>[{clock(e.timestamp)}]</span>
         <img className="osrs-px" src={l.icon} alt="" aria-hidden="true" style={{ width: 18, height: 16, objectFit: 'contain', filter: l.dim ? 'grayscale(1) brightness(.7)' : 'none' }} />
         <span style={{ minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-          {who && <span style={{ color: '#0000ff' }}>{who}: </span>}
+          {who && <span style={{ color: '#0000a8' }}>{who}: </span>}
           <span style={{ color: ON_PARCHMENT[l.tone] }}>{e.message}</span>
           {details && <span> {details}</span>}
         </span>
@@ -69,8 +69,8 @@ const FILTERS: { id: HistoryFilter; label: string; icon: string }[] = [
   { id: 'PROGRESS', label: 'Level', icon: CHAOS_KEY_ICON },
 ];
 
-/** Unlocks fate drew for free in Chunked, by their recorded costType. */
-const FREE_DRAWS: Record<string, string> = { mercy: "Fate's Mercy", breakthrough: 'a Breakthrough' };
+/** Unlocks fate drew for free in Chunked, by their recorded costType (a Rift's from utils/fateLand.ts). */
+const FREE_DRAWS: Record<string, string> = { mercy: "Fate's Mercy", breakthrough: 'a Breakthrough', rift: 'a Rift' };
 
 /** The chosen entry in full: what kind it is, where it came from, its Key roll and its place in the chain. */
 export const EntryDetail: React.FC<{ entry: LogEntry; num: number; total: number }> = ({ entry: e, num, total }) => {

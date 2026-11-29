@@ -27,7 +27,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.use
 
 const SEED = 'OLD-CHAOS-SEED';
 /** Spends Chaos Keys in a row through the provider on a seeded run and lists what fate drew. */
-const chaosDraws = async (mode: string, rngVersion: 1 | 2 | 3 | undefined, count = 3) => {
+const chaosDraws = async (mode: string, rngVersion: 1 | 2 | 3 | 4 | undefined, count = 3) => {
   localStorage.setItem('chaos-pick', JSON.stringify({ ...createFreshState(), gameModeId: mode, gameModeLocked: true, chaosKeys: count, rngSeed: SEED, rngVersion }));
   mount(); await settle();
   const drawn: string[] = [];
@@ -58,7 +58,7 @@ it.each([2, 1, undefined] as const)('spends a Chaos Key on an old seeded Vanilla
 it('picks a table first, then an entry, on a run seeded now', async () => {
   const seeded = gameReducer({ ...createFreshState(), lastEvent: null }, { type: 'SET_SEED', payload: SEED });
   expect(seeded.rngVersion).toBe(CURRENT_RNG_VERSION);
-  expect(CURRENT_RNG_VERSION).toBe(3);
+  expect(CURRENT_RNG_VERSION).toBe(4);
   const { lastEvent: _event, ...save } = seeded;
   const state = { ...save, gameModeId: 'vanilla', gameModeLocked: true, chaosKeys: 1 };
   const pool = randomUnlockPool(state.unlocks, 'vanilla', 'chaosKey');

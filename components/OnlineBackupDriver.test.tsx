@@ -66,7 +66,7 @@ describe('OnlineBackupDriver', () => {
     expect(backupRun).not.toHaveBeenCalled();
     await act(async () => { await vi.advanceTimersByTimeAsync(1); });
     expect(backupRun).toHaveBeenCalledTimes(1);
-    expect(backupRun).toHaveBeenLastCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', { force: false });
+    expect(backupRun).toHaveBeenLastCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: false }));
 
     writeOnlineBackupRecord('P', { code: '0123456789ABCDEFGHJK', lastUploadAt: Date.now() });
     change(rerender);
@@ -93,7 +93,7 @@ describe('OnlineBackupDriver', () => {
     game.current = { ...game.current, saveOwnershipStatus: 'owner' };
     rerender(<OnlineBackupDriver />);
     await act(async () => { requestOnlineBackupNow('P'); await Promise.resolve(); });
-    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', { force: true });
+    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: true }));
     await act(async () => { requestOnlineBackupNow('another profile'); await Promise.resolve(); });
     expect(backupRun).toHaveBeenCalledTimes(1);
   });
@@ -102,7 +102,7 @@ describe('OnlineBackupDriver', () => {
     writeOnlineBackupRecord('P', { code: '0123456789ABCDEFGHJK', lastRunId: 'run-0', held: 'other-run' });
     render(<OnlineBackupDriver />);
     await act(async () => { requestOnlineBackupReplace('P'); await Promise.resolve(); });
-    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', { force: true, replace: true });
+    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: true, replace: true }));
     await act(async () => { requestOnlineBackupReplace('another profile'); await Promise.resolve(); });
     expect(backupRun).toHaveBeenCalledTimes(1);
   });
@@ -165,6 +165,34 @@ describe('OnlineBackupDriver', () => {
     expect(nextRetryDelay(60_000, 20)).toBe(ONLINE_BACKUP_INTERVAL_MS);
     expect(nextRetryDelay(60_000, 0)).toBe(60_000);
     expect(nextRetryDelay(0, 0)).toBeGreaterThanOrEqual(5_000);
+  });
+
+  it('keeps backing off while the player switches away from the page and back', async () => {
+    const hide = async () => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')); await Promise.resolve(); });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    };
+    const uploaded = backupRun.getMockImplementation();
+    backupRun.mockImplementation(async () => ({ kind: 'retry', afterMs: 60_000 }) as never);
+    try {
+      // The first upload is refused, so no upload time is on record.
+      writeOnlineBackupRecord('P', { code: '0123456789ABCDEFGHJK' });
+      render(<OnlineBackupDriver />);
+      await act(async () => { await vi.advanceTimersByTimeAsync(ONLINE_BACKUP_SETTLE_MS); });
+      expect(backupRun).toHaveBeenCalledTimes(1);
+      // Away every 20 seconds for ten minutes: retries still wait 1, 2 and 4 minutes.
+      const calls: number[] = [];
+      for (let step = 0; step < 30; step += 1) {
+        await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+        await hide();
+        calls.push(backupRun.mock.calls.length);
+      }
+      expect(calls[0]).toBe(1);
+      expect(backupRun).toHaveBeenCalledTimes(4);
+    } finally {
+      backupRun.mockImplementation(uploaded!);
+    }
   });
 });
 

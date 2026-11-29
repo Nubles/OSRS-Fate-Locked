@@ -142,12 +142,22 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
 
     // Req-met accounting — drives the progress bar shown on LOCKED cards so
     // players can see at a glance how close they are without counting chips.
+    // Includes the quest a gated skill needs, such as Druidic Ritual for Herblore.
+    const prereqReqs: string[] = withSkillGateQuests(quest.prereqs, quest.skills, quest.id);
+    const metPrereqs = prereqReqs.filter((qid: string) => unlocks.quests.includes(qid));
+    // An owned area can share a prerequisite quest's name (Shilo Village), so
+    // area lines read the evidence left once each done prerequisite takes its own.
+    const placeEvidence = [...eligibility.evidence];
+    for (const qid of metPrereqs) {
+      const index = placeEvidence.indexOf(qid);
+      if (index >= 0) placeEvidence.splice(index, 1);
+    }
     const regionReqs = geography.regions;
     const metRegions = regionReqs.filter((region: string) =>
-      eligibility.evidence.includes(region));
+      placeEvidence.includes(region));
     const locationReqs = geography.locations;
     const metLocations = locationReqs.filter((location: { label: string }) =>
-      eligibility.evidence.includes(location.label));
+      placeEvidence.includes(location.label));
     // The canonical evaluator replaces an accepted skill alternative with its
     // own confirmation. Do not also present the replaced skill as mandatory.
     const skillReqs = Object.entries(quest.skills as Record<string, number>).filter(([skill, level]) =>
@@ -174,10 +184,6 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
       blocker => blocker.kind === requirement.kind && blocker.label === requirement.label,
     );
     const metUnlocks = unlockReqs.filter(unlockMet);
-    // Includes the quest a gated skill needs, such as Druidic Ritual for Herblore.
-    const prereqReqs: string[] = withSkillGateQuests(quest.prereqs, quest.skills, quest.id);
-    const metPrereqs = prereqReqs.filter((qid: string) =>
-      eligibility.evidence.includes(qid));
     const hasAlternative = Boolean(quest.oneOf?.length);
     const alternativeLabel = hasAlternative
       ? quest.oneOf.map(questRequirementOptionLabel).join(' or ')
@@ -198,9 +204,9 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
           className={`
               journal-card group relative border rounded-lg p-3 pl-4 overflow-hidden transition-all duration-200
               hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/40
-              ${isCompleted ? 'bg-green-900/10 border-green-500/20 opacity-60 hover:opacity-100' :
+              ${isCompleted ? 'bg-green-900/10 border-green-500/20' :
                 isAvailable ? 'bg-blue-900/10 border-blue-500/40 hover:bg-blue-900/20' :
-                'bg-[#1a1a1a] border-white/5 opacity-80 hover:opacity-100'}
+                'bg-[#1a1a1a] border-white/5'}
               ${highlight ? 'ring-2 ring-amber-400/70 shadow-[0_0_20px_rgba(251,191,36,0.25)]' : ''}
           `}
       >
@@ -219,7 +225,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
                           href={getWikiUrl(quest.name)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-gray-500 hover:text-white transition-colors p-0.5"
+                          className="text-gray-400 hover:text-white transition-colors p-0.5"
                           onClick={(e) => e.stopPropagation()}
                           title="Open Wiki"
                       >
@@ -237,7 +243,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
 
                   {/*
                     Chip strategy: met requirements render in dim gray (bg-black/30
-                    text-gray-500) so the eye ignores them. Failing requirements stay
+                    text-gray-400) so the eye ignores them. Failing requirements stay
                     red so the actual blockers stand out immediately.
                     Missing prereq quest chips are amber + clickable → scroll to that
                     quest in the list (onPrereqClick).
@@ -246,7 +252,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
                       <QuestGeographyChips
                         display={geography}
                         completed={isCompleted}
-                        evidence={eligibility.evidence}
+                        evidence={placeEvidence}
                         onShowChunk={showChunkOnMap}
                       />
                       {combatReqs.map((level: number) => {
@@ -254,7 +260,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
                           return (
                               <span key={'combat:' + level} className={'text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 border ' +
                                 (met
-                                  ? 'bg-black/30 text-gray-500 border-white/5'
+                                  ? 'bg-black/30 text-gray-400 border-white/5'
                                   : 'bg-red-900/10 text-red-400 border-red-500/20')}>
                                   <WikiIcon file="Combat_icon.png" alt="" size={8} /> Combat level {level}
                               </span>
@@ -264,7 +270,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
                           <span key={'equipment:' + requirement.slot + ':' + requirement.tier}
                             className={'text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 border ' +
                               (equipmentMet(requirement)
-                                ? 'bg-black/30 text-gray-500 border-white/5'
+                                ? 'bg-black/30 text-gray-400 border-white/5'
                                 : 'bg-red-900/10 text-red-400 border-red-500/20')}
                             title={`Fate equipment unlock: ${requirement.slot} T${requirement.tier}. ${requirement.reason}`}>
                               <WikiIcon file={SLOT_CONFIG[requirement.slot]?.file ?? "Worn_Equipment.png"} alt="" size={8} /> {requirement.slot} T{requirement.tier} — {requirement.reason}
@@ -274,7 +280,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
                           <span key={requirement.kind + ':' + requirement.label}
                             className={'text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 border ' +
                               (unlockMet(requirement)
-                                ? 'bg-black/30 text-gray-500 border-white/5'
+                                ? 'bg-black/30 text-gray-400 border-white/5'
                                 : 'bg-red-900/10 text-red-400 border-red-500/20')}
                             title={requirement.kind === 'merchant'
                               ? `Merchant unlock: ${requirement.label}. The quest needs an item that, where it goes, only this kind of shop sells.`
@@ -300,7 +306,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
                       {hasAlternative && (
                         <span className={'text-[10px] px-2 py-1 rounded border ' +
                           (alternativeMet
-                            ? 'bg-black/30 border-white/5 text-gray-500'
+                            ? 'bg-black/30 border-white/5 text-gray-400'
                             : 'bg-red-900/20 border-red-500/30 text-red-300')}>
                           One of: {quest.oneOf.map(questRequirementOptionLabel).join(' or ')}
                         </span>
@@ -323,7 +329,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
 
                           if (isCompleted || met) {
                               return (
-                                  <span key={skill} className="text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 border bg-black/30 text-gray-500 border-white/5">
+                                  <span key={skill} className="text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 border bg-black/30 text-gray-400 border-white/5">
                                       <WikiIcon file={skill === 'Quest Points' ? 'Quest_point_icon.png' : `${skill}_icon.png`} alt="" size={8} />
                                       {skill === 'Quest Points' ? 'QP' : skill} {reqLevel}
                                   </span>
@@ -357,7 +363,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
                           const met = isCompleted || unlocks.quests.includes(qid);
                           if (met) {
                               return (
-                                  <span key={qid} className="text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 border bg-black/30 text-gray-500 border-white/5">
+                                  <span key={qid} className="text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 border bg-black/30 text-gray-400 border-white/5">
                                       <Scroll size={8} /> {qid}
                                   </span>
                               );
@@ -412,7 +418,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
                           style={{ width: `${reqPct}%` }}
                       />
                   </div>
-                  <span className="text-[9px] text-gray-500 font-mono whitespace-nowrap shrink-0">
+                  <span className="text-[9px] text-gray-400 font-mono whitespace-nowrap shrink-0">
                       {totalMet}/{totalReqs} reqs
                   </span>
               </div>
@@ -425,7 +431,7 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, unlocks, gameModeId
           )}
 
           {!isCompleted && isAvailable && (
-              <div className="mt-2 pt-2 border-t border-white/5 text-[10px] text-blue-400/60 font-mono flex items-center gap-1">
+              <div className="mt-2 pt-2 border-t border-white/5 text-[10px] text-blue-400 font-mono flex items-center gap-1">
                   <Sparkles size={8} /> Ready to complete! Click to roll.
               </div>
           )}
@@ -730,14 +736,14 @@ export const QuestLog: React.FC<QuestLogProps> = ({ searchTerm: externalSearch =
             </select>
             <button
               onClick={() => setAdvisorMode(!advisorMode)}
-              className={`p-1 rounded border text-[10px] flex items-center gap-1 ${advisorMode ? 'bg-violet-900/40 border-violet-500/40 text-violet-300' : 'bg-black/40 border-white/10 text-gray-500 hover:text-white'}`}
+              className={`p-1 rounded border text-[10px] flex items-center gap-1 ${advisorMode ? 'bg-violet-900/40 border-violet-500/40 text-violet-300' : 'bg-black/40 border-white/10 text-gray-400 hover:text-white'}`}
               title={advisorMode ? 'Switch to Quick Wins (by difficulty)' : 'Switch to High Impact (by unlock count)'}
             >
               <TrendingUp size={12} />
             </button>
             <button
               onClick={() => setGroupBySeries(!groupBySeries)}
-              className={`p-1 rounded border text-[10px] flex items-center gap-1 ${groupBySeries ? 'bg-purple-900/40 border-purple-500/40 text-purple-300' : 'bg-black/40 border-white/10 text-gray-500 hover:text-white'}`}
+              className={`p-1 rounded border text-[10px] flex items-center gap-1 ${groupBySeries ? 'bg-purple-900/40 border-purple-500/40 text-purple-300' : 'bg-black/40 border-white/10 text-gray-400 hover:text-white'}`}
               title={groupBySeries ? 'Group by Type (Main/Mini)' : 'Group by Series'}
             >
               {groupBySeries ? <Layers size={12} /> : <List size={12} />}
@@ -763,7 +769,7 @@ export const QuestLog: React.FC<QuestLogProps> = ({ searchTerm: externalSearch =
             <>
                 {seriesGroups.map(([seriesName, quests]) => (
                     <div key={seriesName} data-journal-section>
-                        <h3 data-journal-sticky className="text-xs font-bold text-gray-500 uppercase tracking-widest px-1 pb-2 flex items-center gap-2 sticky top-0 bg-[#121212] z-10 border-b border-white/5 mb-2">
+                        <h3 data-journal-sticky className="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 pb-2 flex items-center gap-2 sticky top-0 bg-[#121212] z-10 border-b border-white/5 mb-2">
                             <Layers size={12} /> {seriesName} ({quests.length})
                         </h3>
                         <div className="space-y-2">
@@ -786,7 +792,7 @@ export const QuestLog: React.FC<QuestLogProps> = ({ searchTerm: externalSearch =
                     </div>
                 ))}
                 {seriesGroups.length === 0 && (
-                    <div className="text-center py-10 text-gray-500 text-xs italic">
+                    <div className="text-center py-10 text-gray-400 text-xs italic">
                         No quests found matching filter.
                     </div>
                 )}
@@ -796,7 +802,7 @@ export const QuestLog: React.FC<QuestLogProps> = ({ searchTerm: externalSearch =
             <>
                 {mainQuests.length > 0 && (
                     <div data-journal-section>
-                        <h3 data-journal-sticky className="text-xs font-bold text-gray-500 uppercase tracking-widest px-1 pb-2 flex items-center gap-2 sticky top-0 bg-[#121212] z-10 border-b border-white/5 mb-2">
+                        <h3 data-journal-sticky className="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 pb-2 flex items-center gap-2 sticky top-0 bg-[#121212] z-10 border-b border-white/5 mb-2">
                             <Scroll size={12} /> Quests ({mainQuests.length})
                         </h3>
                         <div className="space-y-2">
@@ -821,7 +827,7 @@ export const QuestLog: React.FC<QuestLogProps> = ({ searchTerm: externalSearch =
 
                 {miniquests.length > 0 && (
                     <div data-journal-section>
-                        <h3 data-journal-sticky className="text-xs font-bold text-gray-500 uppercase tracking-widest px-1 pb-2 pt-2 flex items-center gap-2 sticky top-0 bg-[#121212] z-10 border-b border-white/5 mb-2">
+                        <h3 data-journal-sticky className="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 pb-2 pt-2 flex items-center gap-2 sticky top-0 bg-[#121212] z-10 border-b border-white/5 mb-2">
                             <Bookmark size={12} /> Miniquests ({miniquests.length})
                         </h3>
                         <div className="space-y-2">
@@ -845,7 +851,7 @@ export const QuestLog: React.FC<QuestLogProps> = ({ searchTerm: externalSearch =
                 )}
 
                 {mainQuests.length === 0 && miniquests.length === 0 && (
-                    <div className="text-center py-10 text-gray-500 text-xs italic">
+                    <div className="text-center py-10 text-gray-400 text-xs italic">
                         No quests found matching filter.
                     </div>
                 )}

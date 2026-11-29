@@ -7,6 +7,7 @@ import type { LogEntry } from '../types';
 const game = vi.hoisted(() => ({
   history: [] as LogEntry[],
   stateReplacements: 0,
+  saveOwnershipStatus: 'owner' as 'owner' | 'blocked',
 }));
 
 vi.mock('../context/GameContext', () => ({
@@ -55,6 +56,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
   game.history = [];
   game.stateReplacements = 0;
+  game.saveOwnershipStatus = 'owner';
   writeDiscordConfig('profile-key', { url: WEBHOOK, enabled: true });
 });
 
@@ -64,6 +66,31 @@ afterEach(() => {
 });
 
 describe('DiscordSyncDriver', () => {
+  it('sends unlocks earned during a pending announcement even when the player then goes idle', async () => {
+    const played = [unlock('seed', 1)];
+    game.history = played;
+    const { rerender } = render(<DiscordSyncDriver />);
+    let finish!: () => void;
+    fetchMock.mockImplementationOnce(() => new Promise(resolve => {
+      finish = () => resolve({ ok: true, status: 204 });
+    }));
+    await update(rerender, [...played, unlock('first', 2)]);
+    await update(rerender, [...played, unlock('first', 2), unlock('second', 3)]);
+    expect(postedTitles()).toEqual(['🔓 Unlocked first']);
+    await act(async () => { finish(); });
+    expect(postedTitles()).toEqual(['🔓 Unlocked first', '🔓 Unlocked second']);
+  });
+
+  it('keeps a blocked tab from rewinding the shared announcement cursor', async () => {
+    const played = [unlock('first', 1), unlock('second', 2)];
+    game.history = played;
+    const { rerender } = render(<DiscordSyncDriver />);
+    game.saveOwnershipStatus = 'blocked';
+    await update(rerender, played.slice(0, 1));
+    game.saveOwnershipStatus = 'owner';
+    await update(rerender, [...played, unlock('third', 3)]);
+    expect(postedTitles()).toEqual(['🔓 Unlocked third']);
+  });
   it('does not re-announce unlocks that arrive with an imported save', async () => {
     const T = Date.UTC(2026, 8, 1);
     const played = [unlock('here-1', T), unlock('here-2', T + 1_000)];
