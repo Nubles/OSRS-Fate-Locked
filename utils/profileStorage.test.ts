@@ -16,6 +16,7 @@ const expectedKeys = (profileId: string): string[] => {
     `${base}__discordCursor`,
     `${base}__restores`,
     `${base}__onlineBackup`,
+    `${base}__backupRequest`,
     `${base}__progressShare`,
     `fate_features_seen_v1_${profileId}`,
     `${base}__writer`,

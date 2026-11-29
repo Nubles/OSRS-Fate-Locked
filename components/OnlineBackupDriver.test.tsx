@@ -2,7 +2,8 @@
 
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { writeOnlineBackupRecord, requestOnlineBackupNow, requestOnlineBackupReplace } from '../utils/onlineBackupRecord';
+import { readBackupRequest, writeOnlineBackupRecord, requestOnlineBackupNow, requestOnlineBackupReplace } from '../utils/onlineBackupRecord';
+import { profileBackupRequestKey } from '../utils/profileStorage';
 import {
   OnlineBackupDriver,
   ONLINE_BACKUP_HIDDEN_MIN_MS,
@@ -92,10 +93,26 @@ describe('OnlineBackupDriver', () => {
 
     game.current = { ...game.current, saveOwnershipStatus: 'owner' };
     rerender(<OnlineBackupDriver />);
-    await act(async () => { requestOnlineBackupNow('P'); await Promise.resolve(); });
+    await act(async () => { await Promise.resolve(); });
     expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: true }));
+    expect(readBackupRequest('P')).toBeNull();
     await act(async () => { requestOnlineBackupNow('another profile'); await Promise.resolve(); });
     expect(backupRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the saving tab’s snapshot for a request from another tab, and retains it through a retry', async () => {
+    writeOnlineBackupRecord('P', { code: '0123456789ABCDEFGHJK' });
+    render(<OnlineBackupDriver />);
+    const key = profileBackupRequestKey('P');
+    localStorage.setItem(key, 'request-1');
+    backupRun.mockResolvedValueOnce({ kind: 'retry', afterMs: 5000 } as never);
+    await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key, newValue: 'request-1' })); });
+    expect(backupRun).toHaveBeenCalledTimes(1);
+    expect(readBackupRequest('P')).toBe('request-1');
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+    expect(backupRun).toHaveBeenCalledTimes(2);
+    expect(backupRun).toHaveBeenLastCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: true }));
+    expect(readBackupRequest('P')).toBeNull();
   });
 
   it('replaces a held backup only when the player says so', async () => {

@@ -34,8 +34,10 @@ code.
 `components/OnlineBackupDriver.tsx` uploads when the run changes: 30 seconds
 after a burst of changes settles, at most every 30 minutes, and earlier when
 the page is hidden with a change waiting, at most every 15 minutes. **Back up
-now** and turning backup on upload at once. An unchanged run is not sent again. Only the tab that owns the
-save uploads. A failed upload is tried again after 5 minutes, and the Online
+now** and turning backup on ask the tab saving this profile to upload immediately.
+The request survives reloading or switching tabs. The Online backup panel updates
+when the saving tab finishes. Automatic uploads skip unchanged runs.
+A failed upload is tried again after 5 minutes, and the Online
 tab says why it failed until one works. When the relay asks it to wait, it
 waits that long, doubled for each refusal in a row (at most 30 minutes), and
 hiding the page does not cut that wait short.
