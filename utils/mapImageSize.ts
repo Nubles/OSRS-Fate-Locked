@@ -1,5 +1,16 @@
 import { MAP_IMAGE } from './mapCoords';
 
+/** Retry a failed map image once, leaving any loaded preview visible. */
+export function retryMapImage(image: HTMLImageElement): void {
+  const failed = new URL(image.src);
+  if (failed.searchParams.has('map-retry')) return;
+  const original = failed.href;
+  failed.searchParams.set('map-retry', '1');
+  window.setTimeout(() => {
+    if (image.isConnected && image.src === original) image.src = failed.href;
+  }, 750);
+}
+
 /**
  * Which size of the world map image to load (MAP_IMAGE.sizes). The full map is
  * 9216 px wide: a 6 MB download that takes about 240 MB of memory once

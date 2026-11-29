@@ -90,7 +90,7 @@ import { isPetId } from '../data/petIds';
 import { normalizeAccountName } from '../utils/accountName';
 import { pendingBaseline, planDetectedLevel, recordBaseline, skillBaseline } from '../utils/syncBaseline';
 import { recordScores } from '../utils/syncScores';
-import { collectionItemNeedsIdentityReview, collectionLogBlockedIds, emptyCollectionLogIdentity } from '../services/CollectionLogSyncService';
+import { collectionLogBlockedIds, emptyCollectionLogIdentity } from '../services/CollectionLogSyncService';
 import { sharedSlotCount, sharedSlotIds } from '../data/collectionLogSlots';
 import {
   canEarnDiaryTier,
@@ -339,7 +339,7 @@ interface GameContextType extends GameState {
   completeDiaryTier: (id: string) => CompletionResult;
   completeCATask: (id: string, x?: number, y?: number) => CompletionResult;
   completeCATier: (id: string) => CompletionResult;
-  logCollectionItem: (itemId: number) => void;
+  logCollectionItem: (itemId: number, itemName: string, x?: number, y?: number) => void;
   getExportData: () => string;
   /** Equip (or clear, with itemId=null) a real item in a slot; optionally clear other slots (2h handling). */
   setLoadoutSlot: (slot: string, itemId: number | null, clearSlots?: string[]) => void;
@@ -567,7 +567,7 @@ export type Action =
   | { type: 'SET_RIVAL'; payload: RivalState }
   | { type: 'CLEAR_RIVAL' }
   | { type: 'ACK_RIVAL'; payload: number }
-  | { type: 'LOG_ITEM'; payload: number }
+  | { type: 'LOG_ITEM'; payload: number; rollResult?: PreparedRollResult }
   | { type: 'COMMIT_STATE'; payload: GameState & { lastEvent: GameEvent | null } };
 
 export type TransitionAction = Exclude<Action, { type: 'COMMIT_STATE' }>;
@@ -1229,12 +1229,13 @@ const rawReducer = (state: GameState & { lastEvent: GameEvent | null }, action: 
       if (state.runRevision !== action.payload.preparedRevision) return state;
       if (!detectedEventIdentityMatches(state, action.payload.expected)) return state;
       const progress = action.payload.progress;
-      if (progress.kind === 'COLLECTION_ITEM' && collectionItemNeedsIdentityReview(state.unlocks.collectionLog, progress.itemId, state.collectionLogIdentity)) return state;
+      const eventId = action.payload.rollResult.meta?.fateEventId;
+      if (eventId && state.history.some(entry => entry.meta?.fateEventId === eventId)) return state;
       const progressed = rawReducer(state, {
         type: 'SYNC_DETECTED_PROGRESS',
         payload: progress,
       });
-      // As with manual completion, progress that is already recorded earns no roll.
+      // A refused progress update cannot earn a roll (for example, a slot held for identity review).
       if (progress.kind !== 'NONE' && progressed === state) return state;
       const rewarded = action.payload.skillChaos && progressed !== state
         ? { ...progressed, chaosKeys: progressed.chaosKeys + action.payload.skillChaos.chaosKeysAwarded }
@@ -1297,10 +1298,7 @@ const rawReducer = (state: GameState & { lastEvent: GameEvent | null }, action: 
       }
       // A pet is claimed with its Omni-Key (CLAIM_PET), never synced on its own.
       if (progress.kind === 'PET') return state;
-      const blocked = collectionLogBlockedIds(state.unlocks.collectionLog, state.collectionLogIdentity);
-      // Held for review, or the item is already logged on any page that lists it.
-      if (blocked.has(progress.itemId) || sharedSlotCount(state.unlocks.collectionLog, progress.itemId, blocked) >= 1) return state;
-      return { ...state, unlocks: { ...state.unlocks, collectionLog: { ...state.unlocks.collectionLog, [progress.itemId]: 1 } } };
+      return rawReducer(state, { type: 'LOG_ITEM', payload: progress.itemId });
     }
 
     case 'ROLL_RESULT': {
@@ -2120,7 +2118,8 @@ const rawReducer = (state: GameState & { lastEvent: GameEvent | null }, action: 
       // One item is one slot on every page that lists it: add to the page that
       // already holds it, so the log stores (and achievements count) it once.
       const holder = log[itemId] ? itemId : sharedSlotIds(itemId).find(id => !blocked.has(id) && log[id]) ?? itemId;
-      return { ...state, unlocks: { ...state.unlocks, collectionLog: { ...log, [holder]: sharedSlotCount(log, itemId, blocked) + 1 } } };
+      const counted = { ...state, unlocks: { ...state.unlocks, collectionLog: { ...log, [holder]: sharedSlotCount(log, itemId, blocked) + 1 } } };
+      return action.rollResult ? rawReducer(counted, { type: 'ROLL_RESULT', payload: action.rollResult }) : counted;
     }
 
     default:
@@ -3440,6 +3439,7 @@ export const GameProvider: React.FC<GameProviderProps> = ({
   ): boolean => {
     const current = stateRef.current;
     if (!detectedEventIdentityMatches(current, expected)) return false;
+    if (progress.kind === 'COLLECTION_ITEM' && rollRefused('logging this drop')) return false;
     if (progress.kind === 'PET') {
       return commitAction({
         type: 'ACCEPT_DETECTED_PET',
@@ -3459,11 +3459,14 @@ export const GameProvider: React.FC<GameProviderProps> = ({
     } catch {
       return false;
     }
-  }, [commitAction, nextDice]);
+  }, [commitAction, nextDice, rollRefused]);
 
-  const logCollectionItem = useCallback((itemId: number) => {
-    commitAction({ type: 'LOG_ITEM', payload: itemId });
-  }, [commitAction]);
+  const logCollectionItem = useCallback((itemId: number, itemName: string, x?: number, y?: number) => {
+    if (rollRefused('logging this drop')) return;
+    const roll = prepareKeyRollAction(stateRef.current, `Col. Log: ${itemName}`,
+      DROP_RATES[DropSource.COLLECTION_LOG], failureFateForSource(DropSource.COLLECTION_LOG), nextDice, x, y);
+    commitAction({ type: 'LOG_ITEM', payload: itemId, rollResult: roll.payload });
+  }, [commitAction, nextDice, rollRefused]);
 
   const setLoadoutSlot = useCallback((slot: string, itemId: number | null, clearSlots?: string[]) => {
     commitAction({ type: 'SET_LOADOUT_SLOT', payload: { slot, itemId, clearSlots } });

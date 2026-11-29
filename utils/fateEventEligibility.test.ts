@@ -153,7 +153,7 @@ describe('classifyFateEvent', () => {
     });
   });
 
-  it('does not roll progress the run already recorded', () => {
+  it('blocks completed levels and tasks but permits another Collection Log drop', () => {
     const attack = withUnlocks({ skills: { Attack: 8 }, levels: { Attack: 73 } });
     expect(classifyFateEvent(event('SKILL_LEVEL', 'Attack Level 73', {
       evidence: { skill: 'Attack', level: 73 },
@@ -165,7 +165,7 @@ describe('classifyFateEvent', () => {
     expect(logged.state).toBe('READY');
     const itemId = logged.state === 'READY' && logged.progress.kind === 'COLLECTION_ITEM' ? logged.progress.itemId : -1;
     expect(classifyFateEvent(event('COLLECTION_LOG', 'Bludgeon claw'), withUnlocks({ collectionLog: { [itemId]: 1 } })))
-      .toEqual({ state: 'BLOCKED', reason: 'This item is already in the Collection Log.' });
+      .toEqual(logged);
   });
 
   it('rolls skill levels only for an unlocked skill, as the level-up button does', () => {

@@ -138,7 +138,7 @@ describe('generated normalized source unions', () => {
     expect(soil.find(([item]) => item === 'Bones')?.[1]).toContain('1 @ 1/12');
     expect(chunkContentService.sourceMetadata()?.policyVersion).toBe(3);
     expect(chunkContentService.sourceMetadata()?.namedLocationPolicyVersion).toBe(1);
-    expect(chunkContentService.sourceMetadata()?.namedLocationReviewedAt).toBe('2026-08-03');
+    expect(chunkContentService.sourceMetadata()?.namedLocationReviewedAt).toBe('2026-11-29');
   });
   it('returns exact generated entrances in label order without exposing mutable generated rows', () => {
     const expectedDwarvenMineEntrances: ChunkEntrance[] = [

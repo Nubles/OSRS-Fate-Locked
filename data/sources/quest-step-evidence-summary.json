@@ -4,8 +4,8 @@
   "sources": {
     "chunkPicker": {
       "repository": "source-chunk/chunk-picker-v2",
-      "commit": "629e9fee6183773e8df26d7e4bc5db792290ce0b",
-      "sha256": "81E1A4740E9B1B5E6C5F7E1DBF682003FCB17E7D8CF0FE9B9EE20FFF672EC878"
+      "commit": "356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09",
+      "sha256": "E97B651881709C9E441DC306EE6E8A1BDF22399ED33D8ED8B894679077669674"
     },
     "questHelper": {
       "repository": "Zoinkwiz/quest-helper",
@@ -15,12 +15,12 @@
     },
     "chunkRuntime": {
       "version": 9,
-      "sha256": "d3dbc3c5df889e84008f9407521ed154dc8cb128114e991a46c77878f611490b"
+      "sha256": "75d3b9da2a4bbce4c86fe53d0d6c7594a9d666592cf2cbedf41142a62aca4dab"
     }
   },
   "counts": {
-    "chunkPickerQuests": 211,
-    "chunkPickerTasks": 2218,
+    "chunkPickerQuests": 219,
+    "chunkPickerTasks": 2279,
     "questHelperSourceFiles": 362,
     "questHelperCatalogueEntries": 214,
     "stepDefinitions": 9647,
@@ -34,16 +34,18 @@
     "automaticallyApprovedGuides": 0
   },
   "chunkPickerCounts": {
-    "quests": 211,
-    "tasks": 2218,
-    "tasksWithCandidates": 2104,
-    "unresolvedTasks": 54,
-    "tasksWithoutLocation": 60,
-    "candidateLocations": 4061,
-    "unresolvedReferences": 65
+    "quests": 219,
+    "tasks": 2279,
+    "tasksWithCandidates": 2162,
+    "unresolvedTasks": 56,
+    "tasksWithoutLocation": 61,
+    "candidateLocations": 4133,
+    "unresolvedReferences": 67
   },
   "unmatchedQuestGroups": [
+    "A New Leaf",
     "A Ruff Situation",
+    "A Shell of a Friend",
     "Crab Quest",
     "Desert Treasure I",
     "Desert Treasure II - The Fallen Empire",
@@ -51,7 +53,9 @@
     "Into the Tombs",
     "Mage Arena I",
     "Mage Arena II",
+    "Mudfoot's Big Adventure",
     "Perilous Moons",
+    "Rag and Bone Man III",
     "Recipe for Disaster/Another Cook's Quest",
     "Recipe for Disaster/Defeating the Culinaromancer",
     "Recipe for Disaster/Freeing Evil Dave",
@@ -63,8 +67,12 @@
     "Recipe for Disaster/Freeing the Lumbridge Guide",
     "Recipe for Disaster/Freeing the Mountain Dwarf",
     "Shield of Arrav",
+    "The Birds and the Wasps",
     "The Enchanted Key",
+    "The Fractured Archive (miniquest)",
     "The Frozen Door",
+    "The Graveyard",
+    "The Writing's on the Wall",
     "Vale Totems (miniquest)"
   ],
   "helpers": [
@@ -4855,6 +4863,6 @@
       "coverage": "STATIC_PARTIAL"
     }
   ],
-  "catalogueSha256": "4cc104de8f8552fc29905086ce91eaeb105db0dc44b4042d3f6b95cb0ebf01a5",
-  "catalogueBytes": 49209315
+  "catalogueSha256": "f899f12ea58cd98f0b8fe81f89d289fcac5050927aefc4498d8f0a81b0506443",
+  "catalogueBytes": 49341121
 }

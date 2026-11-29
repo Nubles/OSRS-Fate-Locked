@@ -20,6 +20,7 @@ const game = vi.hoisted(() => ({
 }));
 const accepted = vi.hoisted(() => new Map<string, string>());
 const publishProgress = vi.hoisted(() => vi.fn());
+const deleteProgress = vi.hoisted(() => vi.fn());
 
 vi.mock('../context/GameContext', () => ({ useGame: () => game }));
 vi.mock('../context/ProfileContext', () => ({ useProfiles: () => ({ storageKeyForActiveProfile: 'P' }) }));
@@ -29,6 +30,7 @@ vi.mock('../utils/progressSnapshot', () => ({
 }));
 vi.mock('../utils/progressShare', () => ({
   publishProgress,
+  deleteProgress,
   replaceRefusedShare: vi.fn(),
   lastAcceptedSummary: (id: string) => accepted.get(id),
 }));
@@ -53,6 +55,7 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
     game.unlocks = { regions: ['Misthalin'] };
     game.saveOwnershipStatus = 'owner';
     publishProgress.mockReset();
+    deleteProgress.mockReset();
     publishProgress.mockImplementation(async (_base: string, record: { id: string }, snapshot: unknown) => {
       accepted.set(record.id, JSON.stringify(snapshot));
       return { ok: true };
@@ -65,6 +68,24 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
     game.unlocks = { regions: [...game.unlocks.regions, area] };
     view.rerender(<ProgressShareDriver />);
   };
+
+  it('lets the new writer retry a stopped profile and ignores a late acknowledgement after the record changes', async () => {
+    game.saveOwnershipStatus = 'blocked';
+    let finish!: (value: unknown) => void;
+    deleteProgress.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const view = render(<ProgressShareDriver />);
+    otherTabWrites({ id: ID, token: TOKEN, enabled: false, stopPending: true });
+    await advance(3_000);
+    expect(deleteProgress).not.toHaveBeenCalled();
+    game.saveOwnershipStatus = 'owner';
+    view.rerender(<ProgressShareDriver />);
+    await advance(0);
+    expect(deleteProgress).toHaveBeenCalledOnce();
+    const newer = { id: 'BBBBBBBBBBBBBBBBBBBBBB', token: TOKEN, enabled: true };
+    otherTabWrites(newer);
+    await act(async () => finish({ status: 'confirmed', reservedUntil: Date.now() + 180 * 86400_000 }));
+    expect(readProgressShare('P')).toEqual(newer);
+  });
 
   it('publishes nothing more after Stop sharing in another tab', async () => {
     const view = render(<ProgressShareDriver />);

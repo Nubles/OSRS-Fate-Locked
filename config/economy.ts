@@ -321,10 +321,10 @@ const EARN_METHOD_DEFINITIONS: EarnMethod[] = [
   {
     category: 'Collection Log',
     icon: `${WIKI}Collection_log.png`,
-    where: 'Collection Log tab: log a new unique item.',
-    blurb: 'Every unique slot you fill for the first time rolls once.',
+    where: 'Log each drop on the Collection Log tab.',
+    blurb: 'Every time you receive a Collection Log item, you can roll for a Key. If several pages list the item, log that drop once.',
     tiers: [
-      { tier: 'Any new unique', source: DropSource.COLLECTION_LOG, rate: DROP_RATES[DropSource.COLLECTION_LOG] },
+      { tier: 'Every drop, including repeats', source: DropSource.COLLECTION_LOG, rate: DROP_RATES[DropSource.COLLECTION_LOG] },
     ],
   },
   {

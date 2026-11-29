@@ -117,7 +117,7 @@ import {
   pixelToTile,
   tileToChunk,
 } from '../utils/mapCoords';
-import { mapImageIndexForScale } from '../utils/mapImageSize';
+import { mapImageIndexForScale, retryMapImage } from '../utils/mapImageSize';
 import { pointsAtRetiredFeed } from '../utils/starFeedOverride';
 import { foldedIncludes } from '../utils/textFold';
 
@@ -278,6 +278,7 @@ const ProgressiveMapImage: React.FC<{
       <img
         src={MAP_IMAGE.srcLo}
         alt="OSRS World Map"
+        onError={event => retryMapImage(event.currentTarget)}
         className={osrs ? 'w-full h-full object-fill pointer-events-none' : 'w-full h-full object-fill pointer-events-none opacity-60 grayscale-[0.2]'}
         draggable={false}
       />
@@ -296,6 +297,10 @@ const ProgressiveMapImage: React.FC<{
         // the real HTML attribute.
         {...{ fetchpriority: 'high' }}
         onLoad={() => setHiLoaded(true)}
+        onError={event => {
+          setHiLoaded(false);
+          retryMapImage(event.currentTarget);
+        }}
       />}
     </>
   );

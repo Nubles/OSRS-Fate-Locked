@@ -3,7 +3,7 @@
  * Kept apart from utils/onlineBackup.ts (crypto and the relay), so the banners
  * that load with the app can read the record without loading the rest.
  */
-import { profileOnlineBackupKey } from './profileStorage';
+import { profileBackupRequestKey, profileOnlineBackupKey } from './profileStorage';
 
 /** Crockford base32: no I, L, O or U, so a code read aloud or retyped stays unambiguous. */
 export const BACKUP_CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -121,9 +121,34 @@ export const writeOnlineBackupRecord = (storageKey: string, record: OnlineBackup
   return true;
 };
 
-/** Asks the backup driver to upload this run now (after turning backup on, or "Back up now"). */
-export const requestOnlineBackupNow = (storageKey: string): void => {
+/** Keep the request across a reload or a change of saving tab. Only its identifier is shared. */
+export const readBackupRequest = (storageKey: string): string | null => {
+  try { return localStorage.getItem(profileBackupRequestKey(storageKey)); }
+  catch { return null; }
+};
+
+export const finishBackupRequest = (storageKey: string, id: string): void => {
+  if (readBackupRequest(storageKey) !== id) return;
+  try { localStorage.removeItem(profileBackupRequestKey(storageKey)); }
+  catch { return; }
+  announce({ storageKey });
+};
+
+export const requestOnlineBackupNow = (storageKey: string): boolean => {
+  try { localStorage.setItem(profileBackupRequestKey(storageKey), crypto.randomUUID()); }
+  catch { return false; }
   announce({ storageKey, action: 'now' });
+  return true;
+};
+
+/** A storage event reaches the other tabs. Wake the writer or refresh their open backup panels. */
+export const receiveBackupStorageEvent = (storageKey: string, event: StorageEvent): void => {
+  if (event.key === profileBackupRequestKey(storageKey)) {
+    const pending = event.newValue && readBackupRequest(storageKey) === event.newValue;
+    announce(pending ? { storageKey, action: 'now' } : { storageKey });
+  } else if (event.key === profileOnlineBackupKey(storageKey) || event.key === null) {
+    announce({ storageKey });
+  }
 };
 
 /** The player chose to replace a backup that uploads were holding back. */

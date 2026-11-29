@@ -21,6 +21,7 @@ import {
   ONLINE_BACKUP_EVENT,
   formatBackupCode,
   normalizeBackupCode,
+  readBackupRequest,
   readOnlineBackupRecord,
   requestOnlineBackupNow,
   requestOnlineBackupReplace,
@@ -131,10 +132,11 @@ const CodeBox: React.FC<{ code: string; profileName: string }> = ({ code, profil
  * OnlineBackupDriver's.
  */
 export const OnlineBackupPanel: React.FC = () => {
-  const { importSave, history } = useGame();
+  const { importSave, history, saveOwnershipStatus } = useGame();
   const { storageKeyForActiveProfile: storageKey, activeProfileName } = useProfiles();
   const profileName = activeProfileName || 'This run';
   const [record, setRecord] = useState<OnlineBackupRecord>(() => readOnlineBackupRecord(storageKey));
+  const [backupRequested, setBackupRequested] = useState(() => !!readBackupRequest(storageKey));
   const [newCode, setNewCode] = useState<string | null>(null);
   const [kept, setKept] = useState(false);
   const [showCode, setShowCode] = useState(false);
@@ -148,10 +150,14 @@ export const OnlineBackupPanel: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    setRecord(readOnlineBackupRecord(storageKey));
+    const refresh = () => {
+      setRecord(readOnlineBackupRecord(storageKey));
+      setBackupRequested(!!readBackupRequest(storageKey));
+    };
+    refresh();
     const onChange = (event: Event) => {
       if ((event as CustomEvent<OnlineBackupEventDetail>).detail?.storageKey === storageKey) {
-        setRecord(readOnlineBackupRecord(storageKey));
+        refresh();
       }
     };
     window.addEventListener(ONLINE_BACKUP_EVENT, onChange);
@@ -167,10 +173,20 @@ export const OnlineBackupPanel: React.FC = () => {
     setKept(false);
   };
 
+  const requestBackup = () => {
+    if (!requestOnlineBackupNow(storageKey)) showToast('This browser couldn’t save the backup request. Check available storage and try again.');
+  };
+
   const turnOn = () => {
     const code = newCode ? normalizeBackupCode(newCode) : null;
     if (!code || !kept) return;
     const current = readOnlineBackupRecord(storageKey);
+    if (current.code) {
+      setRecord(current);
+      setNewCode(null);
+      showToast('Online backup is already set up for this run. Use Show backup code to see its code.');
+      return;
+    }
     if (!writeOnlineBackupRecord(storageKey, {
       code,
       writer: generateBackupWriter(),
@@ -181,7 +197,7 @@ export const OnlineBackupPanel: React.FC = () => {
       return;
     }
     setNewCode(null);
-    requestOnlineBackupNow(storageKey);
+    requestBackup();
   };
 
   const turnOff = async () => {
@@ -316,7 +332,9 @@ export const OnlineBackupPanel: React.FC = () => {
       {formatted ? (
         <div className="space-y-2" data-testid="online-backup-on">
           <p role="status" className="text-[12px] text-gray-300">
-            {record.lastUploadAt
+            {backupRequested
+              ? 'Backup requested. The tab saving this run will upload it.'
+              : record.lastUploadAt
               ? <>Online backup is on. Last backed up <b>{ago(record.lastUploadAt)}</b>.</>
               : <>Online backup is on. Waiting for the first backup…</>}
           </p>
@@ -337,7 +355,8 @@ export const OnlineBackupPanel: React.FC = () => {
               </p>
               <CodeBox code={formatted} profileName={profileName} />
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={replaceHeldBackup}
+                {saveOwnershipStatus !== 'owner' && <p className="w-full text-xs">Open the tab saving this run to replace the held backup.</p>}
+                <button type="button" onClick={replaceHeldBackup} disabled={saveOwnershipStatus !== 'owner'}
                   className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold">
                   Replace it
                 </button>
@@ -355,7 +374,7 @@ export const OnlineBackupPanel: React.FC = () => {
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => requestOnlineBackupNow(storageKey)}
+            <button type="button" onClick={requestBackup} disabled={backupRequested}
               className="px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-[11px] font-bold">
               Back up now
             </button>

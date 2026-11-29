@@ -52,11 +52,18 @@ beside each `l:<discordId>` link; links made before it existed gain it the
 next time the bot reads them. With `DISCORD_EVENTS_URL` unset, nothing is
 sent.
 
-**Stop sharing** deletes the summary from the relay. The run's id stays the
-player's (see "Ownership" below), and so does the Discord link, until the
-player runs `/unlink`; meanwhile `/progress` says the run isn't shared, and
-turning sharing on again in the same browser picks up where it left off. An
-unrefreshed summary expires after 90 days.
+**Stop sharing** pauses uploads and saves a pending removal on this browser.
+The tab saving this profile sends it to the relay. If it fails, the tracker
+retries while the profile is open, when the browser reconnects, and when the
+player next opens this profile. Settings shows when the relay confirms removal
+and the expiry of the run's reservation. Until then the last summary may
+still be available. Locations that previously read the summary can take a
+minute or more to see the change as Workers KV propagates it.
+
+For a confirmed stop of a shared run, the same browser can resume with the
+same run id and Discord connection for 180 days. Discord's `/progress`
+shows no summary in the meantime. An unrefreshed active summary expires
+after 90 days. A stop for an unclaimed id has nothing to reserve.
 
 ### Ownership
 
@@ -64,8 +71,12 @@ The first publish claims the run's id for its write token. The relay keeps
 only a SHA-256 hash of the token: in the summary's metadata and in a separate
 owner record, `own:p:<id>`, which lasts 180 days after its last refresh. Like
 a RuneLite code's owner record ([online-relay.md](online-relay.md)), it is
-refreshed at most once a week, by a publish that stores a summary, a link
-code or Stop sharing (which always refreshes it). So another token can't take
+refreshed at most once a week by a publish that stores a summary or a link
+code. Stop sharing replaces the summary at `p:<id>` with JSON `null` in
+one KV write, retaining the token hash and claim time in metadata.
+This reservation expires 180 days after removal. A repeated delete confirms
+the same expiry. If the write fails the relay returns 503 and the tracker
+keeps its request pending. So another token can't take
 the id after Stop sharing or after the summary expires, which matters because
 a public Adventurer's Log shows the id to anyone with the link. A summary
 stored before owner records existed gets one on its owner's next publish.
@@ -133,7 +144,8 @@ isn't a snowflake, is answered `400` before the relay looks anything up. The
 browser's publishes, deletes and link codes count toward the relay's per-IP
 write limit, and a new run or link code toward its claim limit; the bot's
 `/l/` requests are not limited (see "Abuse limits" in
-[online-relay.md](online-relay.md)). The two public reads may be cached for a minute
+[online-relay.md](online-relay.md)). Public progress reads use
+`Cache-Control: no-store`. The clan feed may be cached for a minute
 (`Cache-Control: public, max-age=60`, and `caches.default` on a custom domain; on workers.dev the
 edge cache does nothing, so `/clan` also keeps its last answer in the Worker's memory for a minute). Apart from a public Adventurer's Log, summaries are served only to the bot,
 which authenticates with the `PROGRESS_BOT_SECRET` Worker secret (the bot holds

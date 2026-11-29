@@ -1,11 +1,11 @@
-// Sends one What's New summary to the Discord bot after a Pages deployment
-// (.github/workflows/discord-whats-new.yml). Run with
-// `node --experimental-strip-types`, so it can read data/changelog.ts.
-// PREVIOUS_CHANGELOG is a copy of data/changelog.ts from the commit the last
-// successful announcement ran on; entries already in it are not sent again.
+// Sends the What's New entries between two deployed commits. The delivery
+// branch keeps the same pair for a retry if the bot's reply is lost.
 import { createHmac } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CHANGELOG_RELEASES } from '../data/changelog.ts';
+import { deliverDeployment } from './discord-delivery.mjs';
 import { whatsNewEvent } from './whats-new-event.mjs';
 
 const record = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : null;
@@ -25,16 +25,16 @@ const safeResponse = (value) => {
 
 const required = (name) => process.env[name]?.trim() || null;
 
-/** A missing baseline must fail the run instead of replaying the changelog. */
-const announcedIds = async () => {
-  const path = required('PREVIOUS_CHANGELOG');
-  if (!path) throw new Error('PREVIOUS_CHANGELOG is required to send a tracker summary.');
-  const previous = await import(pathToFileURL(path).href);
-  return new Set(previous.CHANGELOG_RELEASES.map((release) => release.id));
+const releasesAt = async (sha) => {
+  const path = join(process.env.RUNNER_TEMP, `changelog-${sha}.ts`);
+  const source = execFileSync('git', ['show', `${sha}:data/changelog.ts`], { maxBuffer: 16 * 1024 * 1024 });
+  await writeFile(path, source);
+  return (await import(pathToFileURL(path).href)).CHANGELOG_RELEASES;
 };
 
-const main = async () => {
-  const event = whatsNewEvent(CHANGELOG_RELEASES, undefined, await announcedIds());
+const send = async (previous, deployed) => {
+  const [announced, releases] = await Promise.all([releasesAt(previous), releasesAt(deployed)]);
+  const event = whatsNewEvent(releases, undefined, new Set(announced.map(release => release.id)));
   if (event.releases.length === 0) {
     log(0, { skipped: 'no entries to announce' });
     return;
@@ -43,37 +43,29 @@ const main = async () => {
   const endpoint = required('DISCORD_AUTOMATION_ENDPOINT');
   const hmac = required('DISCORD_AUTOMATION_HMAC');
   if (!endpoint || !hmac) {
-    log(0);
-    process.exitCode = 1;
-    return;
+    throw new Error('Discord delivery credentials are unavailable.');
   }
 
   const body = JSON.stringify(event);
   const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = `v1=${createHmac('sha256', hmac).update(`${timestamp}.${body}`).digest('hex')}`;
 
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-fate-timestamp': timestamp,
-        'x-fate-signature': signature,
-      },
-      body,
-    });
-    let responseBody = null;
-    try { responseBody = JSON.parse(await response.text()); } catch { /* Do not log response bodies. */ }
-    log(response.status, safeResponse(responseBody));
-    const confirmed = responseBody?.ok === true && responseBody.type === 'whats_new' && (
-      (responseBody.posted === 1 && responseBody.duplicate === false) ||
-      (responseBody.posted === 0 && responseBody.duplicate === true)
-    );
-    if (!response.ok || !confirmed) process.exitCode = 1;
-  } catch {
-    log(0);
-    process.exitCode = 1;
-  }
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-fate-timestamp': timestamp,
+      'x-fate-signature': signature,
+    },
+    body,
+  }).catch(() => { throw new Error('The Discord automation endpoint could not be reached.'); });
+  const responseBody = await response.json().catch(() => null);
+  log(response.status, safeResponse(responseBody));
+  const confirmed = responseBody?.ok === true && responseBody.type === 'whats_new' && (
+    (responseBody.posted === 1 && responseBody.duplicate === false) ||
+    (responseBody.posted === 0 && responseBody.duplicate === true)
+  );
+  if (!response.ok || !confirmed) throw new Error('Discord did not confirm delivery.');
 };
 
-await main();
+await deliverDeployment(required('DEPLOYED_SHA'), send);

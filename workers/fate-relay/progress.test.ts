@@ -27,7 +27,7 @@ class MemoryKv {
 
   async getWithMetadata(key: string, options?: { type?: string }) {
     const value = await this.get(key, options);
-    return { value, metadata: value === null ? null : this.metadata.get(key) ?? null };
+    return { value, metadata: this.records.has(key) ? this.metadata.get(key) ?? null : null };
   }
 
   puts: string[] = [];
@@ -207,13 +207,13 @@ describe('Fate relay shared progress', () => {
     expect((await call(env, `/p/${RUN}/link-code`)).status).toBe(405);
   });
 
-  it('serves a public Adventurer\'s Log to anyone, with its map, and caches it for a minute', async () => {
+  it('serves a public Adventurer\'s Log with its map and prevents extra HTTP caching', async () => {
     const map = 'A'.repeat(271) + 'B';
     await publish(env, snapshot({ public: true, map }));
     const read = await call(env, `/p/${RUN}`, { headers: { Origin: 'https://elsewhere.test' } });
     expect(read.status).toBe(200);
     expect(read.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(read.headers.get('Cache-Control')).toBe('public, max-age=60');
+    expect(read.headers.get('Cache-Control')).toBe('no-store');
     const body = await read.json() as { snapshot: Record<string, unknown>; updatedAt: number };
     expect(body.snapshot).toEqual(snapshot({ public: true, map }));
     expect(body.updatedAt).toBeGreaterThan(0);
@@ -438,14 +438,21 @@ describe('ownership of a shared-progress id outlives its record', () => {
 
     const stopped = await del();
     expect(stopped.status).toBe(200);
-    expect(await stopped.json()).toEqual({ deleted: true });
-    expect(kv.records.has(`p:${RUN}`)).toBe(false);
+    const reservedUntil = now + PROGRESS_OWNER_TTL_SECONDS * 1000;
+    expect(await stopped.json()).toEqual({ deleted: true, reservedUntil });
+    expect(kv.records.get(`p:${RUN}`)).toBe('null');
+    expect(kv.ttls.get(`p:${RUN}`)).toBe(PROGRESS_OWNER_TTL_SECONDS);
+    expect((await askCode()).status).toBe(404);
+    expect((await call(env, `/p/${RUN}`)).status).toBe(404);
 
     later();
     const taken = await publish(env, withUnlock('Unlocked Forged Thing', { account: 'Forged' }), OTHER_TOKEN);
     expect(taken.status).toBe(403);
     expect(await taken.text()).toBe('forbidden');
-    expect(kv.records.has(`p:${RUN}`)).toBe(false);
+    expect(kv.records.get(`p:${RUN}`)).toBe('null');
+    kv.puts = [];
+    expect(await (await del()).json()).toEqual({ deleted: true, reservedUntil });
+    expect(kv.puts).toEqual([]);
     expect((await askCode(OTHER_TOKEN)).status).toBe(403);
     expect((await del(OTHER_TOKEN)).status).toBe(403);
     expect(sent).toHaveLength(0);
@@ -458,6 +465,28 @@ describe('ownership of a shared-progress id outlives its record', () => {
     expect((await publish(env, withUnlock('Unlocked Lava Maze'))).status).toBe(200);
     expect(sent.map(event => event.discordId)).toEqual([DISCORD_ID, DISCORD_ID]);
     expect(sent[1].snapshot.account).toBeUndefined();
+  });
+
+  it('keeps a legacy summary and its owner together on a failed stop, then removes it and reserves its ID on retry', async () => {
+    await seedOldRecord();
+    seedOldLink();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(kv, 'put').mockRejectedValueOnce(new Error('KV write unavailable'));
+    expect((await del()).status).toBe(503);
+    expect(kv.records.get(`p:${RUN}`)).toBe(JSON.stringify(snapshot()));
+    expect(kv.records.has(`own:p:${RUN}`)).toBe(false);
+    expect((await del(OTHER_TOKEN)).status).toBe(403);
+    expect(await (await del()).json()).toEqual({ deleted: true, reservedUntil: now + 180 * 86400_000 });
+    expect(kv.records.get(`p:${RUN}`)).toBe('null');
+    expect(await (await botRead()).json()).toEqual({ linked: true, snapshot: null });
+    expect((await publish(env, snapshot(), OTHER_TOKEN)).status).toBe(403);
+    expect((await publish(env, snapshot())).status).toBe(200);
+    expect((await botRead()).status).toBe(200);
+  });
+
+  it('acknowledges an absent unclaimed ID without starting a reservation', async () => {
+    expect(await (await del()).json()).toEqual({ deleted: true, reservedUntil: null });
+    expect(kv.puts).toEqual([]);
   });
 
   it('keeps an expired run its owner\'s while the owner record lives, which outlasts the summary', async () => {
@@ -531,13 +560,12 @@ describe('ownership of a shared-progress id outlives its record', () => {
     seedOldLink(DISCORD_ID, false);
     expect((await publish(env, snapshot({ account: 'Someone' }), OTHER_TOKEN)).status).toBe(200);
     const claimedAt = now;
-    // The new owner stops sharing: the summary goes, and the claim's time stays in the owner record.
+    // The stopped record still identifies the claim, even when the older Discord link has no reverse index.
     later();
     expect((await del(OTHER_TOKEN)).status).toBe(200);
-    expect(kv.records.get(`own:p:${RUN}`)).toMatch(new RegExp(`:${now}:${claimedAt}$`));
-    // With no summary to compare with, the bot's read still finds the older link and indexes it.
-    expect(await (await botRead()).json()).toEqual({ linked: true, snapshot: null });
-    expect(kv.records.get(`ld:${RUN}`)).toBe(DISCORD_ID);
+    expect(kv.metadata.get(`p:${RUN}`)).toMatchObject({ claimedAt, reservedUntil: now + 180 * 86400_000 });
+    expect(await (await botRead()).json()).toEqual({ linked: false });
+    expect(kv.records.has(`ld:${RUN}`)).toBe(false);
 
     later();
     expect((await publish(env, snapshot({ account: 'Someone' }), OTHER_TOKEN)).status).toBe(200);

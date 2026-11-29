@@ -10,8 +10,8 @@ const load = async () => JSON.parse(gunzipSync(await readFile(EVIDENCE_PATHS.cat
 describe('combined quest evidence and reviewed Restless Ghost pilot', () => {
   it('reproduces all generated evidence offline with the recorded source hashes', async () => {
     const summary = await runQuestEvidenceSync();
-    expect(summary.counts.chunkPickerTasks).toBe(2218);
-    expect(summary.counts.chunkPickerQuests).toBe(211);
+    expect(summary.counts.chunkPickerTasks).toBe(2279);
+    expect(summary.counts.chunkPickerQuests).toBe(219);
     expect(summary.counts.questHelperSourceFiles).toBe(362);
     expect(summary.counts.automaticallyApprovedGuides).toBe(0);
   }, 60000);

@@ -2,7 +2,7 @@
 
 Generated from immutable source snapshots; candidate evidence only.
 
-- Chunk Picker: 2218 tasks in 211 quest-related groups.
+- Chunk Picker: 2279 tasks in 219 quest-related groups.
 - Quest Helper: 362 quest/miniquest Java source files, 214 catalogue entries.
 - Extracted 9647 step definitions, including 7590 literal target coordinates.
 - Retained 7876 ordered branches in 2098 conditional groups.
@@ -12,7 +12,7 @@ Generated from immutable source snapshots; candidate evidence only.
 ## Source pins
 
 - [Quest Helper a52646118f0e5ea63a6b3331cefa98087a7b4d6c](https://github.com/Zoinkwiz/quest-helper/tree/a52646118f0e5ea63a6b3331cefa98087a7b4d6c) — BSD 2-Clause; licence and per-file notices retained under docs/third-party.
-- [Chunk Picker 629e9fee6183773e8df26d7e4bc5db792290ce0b](https://github.com/source-chunk/chunk-picker-v2/tree/629e9fee6183773e8df26d7e4bc5db792290ce0b).
+- [Chunk Picker 356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09](https://github.com/source-chunk/chunk-picker-v2/tree/356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09).
 
 ## Review boundary
 
@@ -243,7 +243,9 @@ Numbers count extracted source definitions, not unique player actions or certifi
 
 ## Unmatched Chunk Picker groups
 
+- A New Leaf
 - A Ruff Situation
+- A Shell of a Friend
 - Crab Quest
 - Desert Treasure I
 - Desert Treasure II - The Fallen Empire
@@ -251,7 +253,9 @@ Numbers count extracted source definitions, not unique player actions or certifi
 - Into the Tombs
 - Mage Arena I
 - Mage Arena II
+- Mudfoot's Big Adventure
 - Perilous Moons
+- Rag and Bone Man III
 - Recipe for Disaster/Another Cook's Quest
 - Recipe for Disaster/Defeating the Culinaromancer
 - Recipe for Disaster/Freeing Evil Dave
@@ -263,6 +267,10 @@ Numbers count extracted source definitions, not unique player actions or certifi
 - Recipe for Disaster/Freeing the Lumbridge Guide
 - Recipe for Disaster/Freeing the Mountain Dwarf
 - Shield of Arrav
+- The Birds and the Wasps
 - The Enchanted Key
+- The Fractured Archive (miniquest)
 - The Frozen Door
+- The Graveyard
+- The Writing's on the Wall
 - Vale Totems (miniquest)

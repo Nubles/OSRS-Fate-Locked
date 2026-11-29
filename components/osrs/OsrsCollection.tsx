@@ -112,7 +112,7 @@ const OsrsCollection: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) 
     activeItems, globalStats, reach, showReach, setShowReach, pendingReviewCount,
   } = useCollectionLogModel(searchTerm, { showReachDefault: true });
   const { history, animationsEnabled } = useGame();
-  // The chance a new item's roll is made against, the run's boosts included.
+  // The chance each drop rolls against, including the run's boosts.
   const logChance = useSourceKeyChance()(DropSource.COLLECTION_LOG) ?? 0;
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -166,7 +166,7 @@ const OsrsCollection: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) 
   const hovered = hover ? activeItems[hover.i] : null;
   const hoveredCount = hovered ? (identityReview.blockedIds.has(hovered.id) ? 0 : unlocks.collectionLog[hovered.id] || 0) : 0;
 
-  // The Key rolls new log entries made, newest first, straight from the history.
+  // The Key rolls for logged drops, newest first, straight from the history.
   const rolls = useMemo(() => collectionLogRolls(history), [history]);
 
   const reachPanel = (
@@ -218,7 +218,7 @@ const OsrsCollection: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) 
       <h2 style={{ margin: '2px 0', textAlign: 'center', ...RS(16, 'RSBold'), color: '#ff981f', ...sh }}>Collection log rolls</h2>
       <div className="osrs-chat" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: 0 }}>
       <div tabIndex={0} role="group" aria-label="Collection log rolls" style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 1, padding: '6px 8px' }}>
-        {rolls.length === 0 && <div style={{ flexShrink: 0, lineHeight: '18px' }}>No collection log rolls yet. Each new item you log rolls for a Key.</div>}
+        {rolls.length === 0 && <div style={{ flexShrink: 0, lineHeight: '18px' }}>No collection log rolls yet. Log a drop to make your first roll.</div>}
         {rolls.map(e => {
           const ok = e.type === 'ROLL_SUCCESS' || e.type === 'PITY' || e.type === 'ROLL_OMNI';
           return (
@@ -230,7 +230,7 @@ const OsrsCollection: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) 
         })}
       </div>
       <div style={{ flexShrink: 0, margin: '0 8px', padding: '4px 0 6px', borderTop: '1px solid #a8987a', lineHeight: '18px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        Each new item rolls for a Key at <span style={{ color: '#004800' }}>{logChance}%</span>. A miss adds <span style={{ color: '#7f0000' }}>+{failureFateForSource(DropSource.COLLECTION_LOG)} Fate</span>.
+        Every drop, including repeats, rolls for a Key at <span style={{ color: '#004800' }}>{logChance}%</span>. A miss adds <span style={{ color: '#7f0000' }}>+{failureFateForSource(DropSource.COLLECTION_LOG)} Fate</span>.
       </div>
       </div>
     </div>
@@ -335,7 +335,7 @@ const OsrsCollection: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) 
                   <span style={{ display: 'block' }}>{hovered.name}</span>
                   <span style={{ display: 'block', color: identityReview.blockedIds.has(hovered.id) ? '#7f0000' : hoveredCount > 0 ? '#004800' : '#7f0000' }}>
                     {identityReview.blockedIds.has(hovered.id) ? 'Saved identity needs review'
-                      : hoveredCount > 0 ? `Obtained${hoveredCount > 1 ? ` x${hoveredCount}` : ''}` : 'Not obtained · click to log'}
+                      : hoveredCount > 0 ? `Obtained x${hoveredCount} · click to log another drop` : 'Not obtained · click to log'}
                   </span>
                   {hovered.sourcePage && <span style={{ display: 'block', color: 'var(--osrs-bevel-hi, #5c5244)' }}>{hovered.sourcePage}</span>}
                 </div>
@@ -356,7 +356,7 @@ const OsrsCollection: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) 
 };
 
 /**
- * The Key rolls new log entries made, newest first, at most 40. A slot logged
+ * The Key rolls for logged drops, newest first, at most 40. A drop logged
  * by hand rolls as "Col. Log: <item>"; one RuneLite logs rolls as "Collection
  * Log". Both count, with the same test the achievement boosts use.
  */

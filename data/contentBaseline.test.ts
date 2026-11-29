@@ -270,24 +270,24 @@ describe('deterministic current content baseline', () => {
       schemaVersion: 1,
       repository: 'source-chunk/chunk-picker-v2',
       branch: 'gh-pages',
-      commit: '629e9fee6183773e8df26d7e4bc5db792290ce0b',
-      blobSha: 'dc55e978a90dd7eb913a187d544694618d0370a6',
-      rawSha256: '81E1A4740E9B1B5E6C5F7E1DBF682003FCB17E7D8CF0FE9B9EE20FFF672EC878',
-      rawBytes: 7612597,
+      commit: '356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09',
+      blobSha: '9b8e9bcbea5f1ae28a3205d989c1962c679d943e',
+      rawSha256: 'E97B651881709C9E441DC306EE6E8A1BDF22399ED33D8ED8B894679077669674',
+      rawBytes: 7631538,
       policyVersion: 3,
-      reviewedAt: '2026-10-10',
+      reviewedAt: '2026-11-29',
     });
     const generatedChunkContent = fullChunkContent as typeof fullChunkContent & {
       entrances?: Record<string, Array<{ location: string; label: string }>>;
     };
     expect(generatedChunkContent.sourceMeta).toEqual({
       repository: 'source-chunk/chunk-picker-v2',
-      commit: '629e9fee6183773e8df26d7e4bc5db792290ce0b',
-      blobSha: 'dc55e978a90dd7eb913a187d544694618d0370a6',
-      rawSha256: '81E1A4740E9B1B5E6C5F7E1DBF682003FCB17E7D8CF0FE9B9EE20FFF672EC878',
+      commit: '356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09',
+      blobSha: '9b8e9bcbea5f1ae28a3205d989c1962c679d943e',
+      rawSha256: 'E97B651881709C9E441DC306EE6E8A1BDF22399ED33D8ED8B894679077669674',
       policyVersion: 3,
       namedLocationPolicyVersion: 1,
-      namedLocationReviewedAt: '2026-08-03',
+      namedLocationReviewedAt: '2026-11-29',
     });
     const events = (chunkAudit as { events: Array<{ category: string; disposition: string }> }).events;
     const taskUnlockTotals = (chunkAudit as {
@@ -317,15 +317,15 @@ describe('deterministic current content baseline', () => {
       ).length,
     }).toEqual({
       contentChunks: 938,
-      connections: 1110,
+      connections: 1114,
       slayerMasters: 10,
       // Up from 219: the reviewed shortcut corrections add the mausoleum bridge's Construction row and
       // four shortcuts the source lacks (data/sources/shortcut-corrections.json, audit reach-map).
       shortcuts: 224,
       // The source pin gains twelve reviewed shops, including the Lumbridge Blacksmith and Bea's Hunting Gear.
       shops: 451,
-      // Up from 800: Emissary Ascended (Varlamore) gained a drop table in the 7 Oct export.
-      dropTables: 801,
+      // Anja and Hengel no longer have an Attack option, as confirmed by their Wiki change histories.
+      dropTables: 799,
       questSections: 134,
       banks: 128,
       tags: 29,
@@ -340,14 +340,14 @@ describe('deterministic current content baseline', () => {
       auditEvents: 28146,
       unresolvedTaskUnlocks: 0,
     });
-    expect(taskUnlockTotals.source).toBe(1958);
+    expect(taskUnlockTotals.source).toBe(1821);
     expect(taskUnlockTotals.unresolved).toBe(0);
     expect(taskUnlockTotals.imported + taskUnlockTotals.normalized + taskUnlockTotals.excluded)
-      .toBe(1958);
+      .toBe(1821);
     expect(taskUnlockTotals).toEqual({
-      source: 1958,
-      imported: 1295,
-      normalized: 659,
+      source: 1821,
+      imported: 1144,
+      normalized: 673,
       excluded: 4,
       unresolved: 0,
     });
@@ -411,7 +411,9 @@ describe('deterministic current content baseline', () => {
     expect(Object.keys(fullChunkContent.chunks)).toHaveLength(938);
     // 219 from the source plus five reviewed shortcut rows (data/sources/shortcut-corrections.json).
     expect(fullChunkContent.shortcuts).toHaveLength(224);
-    expect(Object.keys(fullChunkContent.drops)).toHaveLength(801);
+    expect(Object.keys(fullChunkContent.drops)).toHaveLength(799);
+    expect(fullChunkContent.drops).not.toHaveProperty('Anja');
+    expect(fullChunkContent.drops).not.toHaveProperty('Hengel');
     expect(fullChunkContent.chunks['7482']).toBeDefined();
     expect(fullChunkContent.drops['Vampyre Snail']).toBeDefined();
     expect(fullChunkContent.drops['Mad Angel']).toEqual(expect.arrayContaining([

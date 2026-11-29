@@ -78,9 +78,12 @@ describe('progress share requests', () => {
   });
 
   it('deletes with the write token', async () => {
-    const ok = reply(200, { deleted: true });
-    expect(await deleteProgress(BASE, record, ok)).toBe(true);
+    const ok = reply(200, { deleted: true, reservedUntil: 1000 });
+    expect(await deleteProgress(BASE, record, ok)).toEqual({ status: 'confirmed', reservedUntil: 1000 });
     expect(ok).toHaveBeenCalledWith(`${BASE}/p/${record.id}`, expect.objectContaining({ method: 'DELETE' }));
+    expect(await deleteProgress(BASE, record, reply(200, { deleted: true }))).toEqual({ status: 'retry' });
+    expect(await deleteProgress(BASE, record, reply(503))).toEqual({ status: 'retry' });
+    expect(await deleteProgress(BASE, record, reply(403))).toEqual({ status: 'refused' });
   });
 
   it('remembers the summary the relay last took, so the driver skips only what the relay has', async () => {
@@ -99,15 +102,50 @@ describe('progress share requests', () => {
   it('finishes a pending publish before sending a later request to stop sharing', async () => {
     let finish!: (response: Response) => void;
     const publishing = vi.fn(() => new Promise<Response>(resolve => { finish = resolve; }));
-    const deleting = reply(200);
+    const deleting = reply(200, { deleted: true, reservedUntil: null });
     const publish = publishProgress(BASE, record, { v: 1 }, publishing);
     const stop = deleteProgress(BASE, record, deleting);
     expect(deleting).not.toHaveBeenCalled();
     finish(new Response(null, { status: 200 }));
     await expect(publish).resolves.toEqual({ ok: true });
-    await expect(stop).resolves.toBe(true);
+    await expect(stop).resolves.toEqual({ status: 'confirmed', reservedUntil: null });
     expect(deleting).toHaveBeenCalledOnce();
     expect(lastAcceptedSummary(record.id)).toBeUndefined();
+  });
+
+  it('drops a queued publish whose sharing consent changed before its turn', async () => {
+    let finish!: (response: Response) => void;
+    let enabled = true;
+    const first = publishProgress(BASE, record, { v: 1 }, () => new Promise(resolve => { finish = resolve; }));
+    const posting = reply(200);
+    const queued = publishProgress(BASE, record, { v: 2 }, posting, () => enabled);
+    enabled = false;
+    finish(new Response('{}'));
+    await first;
+    expect(await queued).toEqual({ ok: false, error: 'rejected' });
+    expect(posting).not.toHaveBeenCalled();
+  });
+
+  it.each(['headers', 'body'])('releases stalled stop response %s for retry', async stage => {
+    vi.useFakeTimers();
+    try {
+      const stalled: typeof fetch = async (_url, init) => {
+        const wait = () => new Promise<never>((_resolve, reject) => {
+          init!.signal!.addEventListener('abort', () => reject(new Error('timeout')));
+        });
+        if (stage === 'headers') return wait();
+        const response = new Response();
+        response.json = wait;
+        return response;
+      };
+      const stop = deleteProgress(BASE, record, stalled);
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(await stop).toEqual({ status: 'retry' });
+      expect(await deleteProgress(BASE, record, reply(200, { deleted: true, reservedUntil: 1000 })))
+        .toEqual({ status: 'confirmed', reservedUntil: 1000 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policyVersion": 3,
-  "sourceCommit": "629e9fee6183773e8df26d7e4bc5db792290ce0b",
+  "sourceCommit": "356cbb4d1bb5c0bbd1bcda57f175fbb8e4049f09",
   "categoryTotals": {
     "walkableChunks": {
       "source": 1172,
@@ -18,23 +18,23 @@
       "unresolved": 0
     },
     "chunks": {
-      "source": 2234,
-      "imported": 445,
-      "normalized": 1276,
-      "excluded": 364,
-      "unresolved": 149
+      "source": 2238,
+      "imported": 444,
+      "normalized": 1277,
+      "excluded": 369,
+      "unresolved": 148
     },
     "questSections": {
-      "source": 1345,
+      "source": 1347,
       "imported": 38,
       "normalized": 252,
-      "excluded": 1055,
+      "excluded": 1057,
       "unresolved": 0
     },
     "taskUnlocks": {
-      "source": 1958,
-      "imported": 1295,
-      "normalized": 659,
+      "source": 1821,
+      "imported": 1144,
+      "normalized": 673,
       "excluded": 4,
       "unresolved": 0
     },
@@ -46,22 +46,22 @@
       "unresolved": 0
     },
     "challenges": {
-      "source": 14777,
+      "source": 14909,
       "imported": 265,
       "normalized": 303,
-      "excluded": 14206,
+      "excluded": 14338,
       "unresolved": 3
     },
     "drops": {
-      "source": 874,
-      "imported": 741,
+      "source": 872,
+      "imported": 739,
       "normalized": 133,
       "excluded": 0,
       "unresolved": 0
     },
     "shopItems": {
-      "source": 435,
-      "imported": 332,
+      "source": 436,
+      "imported": 333,
       "normalized": 103,
       "excluded": 0,
       "unresolved": 0
@@ -74,8 +74,8 @@
       "unresolved": 0
     },
     "skillItems": {
-      "source": 573,
-      "imported": 539,
+      "source": 578,
+      "imported": 544,
       "normalized": 34,
       "excluded": 0,
       "unresolved": 0
@@ -1368,6 +1368,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Agility/~|The Graveyard|~ Agility skill requirement",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Agility/~|The Heart of Darkness|~ Agility skill requirement",
       "terminal": true,
       "disposition": "excluded",
@@ -1667,6 +1675,14 @@
     {
       "category": "challenges",
       "sourceKey": "Agility/Access the ~|Pollnivneach Rooftop Course|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Agility/Access the ~|Prison of Raeun Course|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -3866,6 +3882,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Attack/Activate ~|Zeal|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Attack/Buy the ~|Attack cape|~",
       "terminal": true,
       "disposition": "excluded",
@@ -4842,6 +4866,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Attack/Wield an ~|obligator|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Attack/Wield an ~|orange salamander|~",
       "terminal": true,
       "disposition": "excluded",
@@ -4987,6 +5019,14 @@
     {
       "category": "challenges",
       "sourceKey": "Combat/Receive a Slayer assignment from ~|Vannaka|~ in Edgeville Dungeon",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Construction/~|A Shell of a Friend|~ Construction skill requirement",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -16531,6 +16571,14 @@
     {
       "category": "challenges",
       "sourceKey": "Defence/Wield a ~|redwood shield|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Defence/Wield a ~|rondache|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -31474,6 +31522,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Extra/(All Pets) Obtain an ~|orion|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Extra/(Amoxliatl) Obtain a ~|frozen tear|~",
       "terminal": true,
       "disposition": "excluded",
@@ -40746,6 +40802,30 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Extra/(Prison of Raeun) Obtain a ~|fremennik graceful ornament kit|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(Prison of Raeun) Obtain a ~|fremennik sail fabric|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(Prison of Raeun) Obtain a ~|sunken treasure|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Extra/(Random Events) Obtain ~|beekeeper's boots|~",
       "terminal": true,
       "disposition": "excluded",
@@ -41259,6 +41339,14 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/(Sailing Miscellaneous) Obtain a ~|facility bottle (empty)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(Sailing Miscellaneous) Obtain a ~|ghostly sail fabric|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -42410,7 +42498,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Extra/(Slayer) Obtain a ~|dragon sword|~",
+      "sourceKey": "Extra/(Slayer) Obtain a ~|dragon shortsword|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -43003,6 +43091,142 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/(Tempoross) Obtain a ~|tome of water (empty)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain ~|ascension crossbows|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain ~|ascension shards|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|fragment of burning fire|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|fragment of deep water|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|fragment of living earth|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|fragment of whispering wind|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|horn of Bran|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|living record (tier 1)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|living record (tier 2)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|living record (tier 3)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|living record (tier 4)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|living record (tier 5)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|rondache|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain a ~|Zorya's tome (uncharged)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain an ~|archivist's folio (inert)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain an ~|obligator (uncharged)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/(TFA) Obtain an ~|orion|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -48610,6 +48834,46 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Extra/Cape Rack: ~|Living record (tier 1)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Cape Rack: ~|Living record (tier 2)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Cape Rack: ~|Living record (tier 3)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Cape Rack: ~|Living record (tier 4)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Cape Rack: ~|Living record (tier 5)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Extra/Cape Rack: ~|Magic cape(t)|~",
       "terminal": true,
       "disposition": "excluded",
@@ -49027,6 +49291,14 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Loot ~|Movario's Base|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Loot all the chests and barrels on ~|The Graveyard|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -49594,6 +49866,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Extra/Magic Wardrobe: ~|Graceful boots (Fremennik)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Extra/Magic Wardrobe: ~|Graceful boots (Hallowed)|~",
       "terminal": true,
       "disposition": "excluded",
@@ -49667,6 +49947,14 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Magic Wardrobe: ~|Graceful cape (Arceuus)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Magic Wardrobe: ~|Graceful cape (Fremennik)|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -49754,6 +50042,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Extra/Magic Wardrobe: ~|Graceful gloves (Fremennik)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Extra/Magic Wardrobe: ~|Graceful gloves (Hallowed)|~",
       "terminal": true,
       "disposition": "excluded",
@@ -49827,6 +50123,14 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Magic Wardrobe: ~|Graceful hood (Arceuus)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Magic Wardrobe: ~|Graceful hood (Fremennik)|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -49914,6 +50218,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Extra/Magic Wardrobe: ~|Graceful legs (Fremennik)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Extra/Magic Wardrobe: ~|Graceful legs (Hallowed)|~",
       "terminal": true,
       "disposition": "excluded",
@@ -49987,6 +50299,14 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Magic Wardrobe: ~|Graceful top (Arceuus)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Magic Wardrobe: ~|Graceful top (Fremennik)|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -51314,14 +51634,6 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Extra/Obtain ~|alchemical hydra heads|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Extra/Obtain ~|Amy's saw|~",
       "terminal": true,
       "disposition": "excluded",
@@ -51394,14 +51706,6 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Extra/Obtain ~|kbd heads|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Extra/Obtain ~|mining gloves|~",
       "terminal": true,
       "disposition": "excluded",
@@ -51427,46 +51731,6 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|barb-tail harpoon|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|basilisk head|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|big bass|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|big harpoonfish|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|big shark|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|big swordfish|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -51555,14 +51819,6 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|coal bag|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|cockatrice head|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -51659,14 +51915,6 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|contract of worm acquisition|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|crawling hand (item)|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -51842,14 +52090,6 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|giant blue krill|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|giant pouch|~",
       "terminal": true,
       "disposition": "excluded",
@@ -51859,14 +52099,6 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|Golden Gnome|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|golden haddock|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -51914,14 +52146,6 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|huge halibut|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|huntsman's kit|~",
       "terminal": true,
       "disposition": "excluded",
@@ -51931,22 +52155,6 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|jeweller's chisel|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|kq head|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|kurask head|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -52034,7 +52242,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|magic butterfly net|~",
+      "sourceKey": "Extra/Obtain a ~|magic insect net|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -52163,14 +52371,6 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|purifying sigil (top)|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|purplefin|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -52338,14 +52538,6 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|swift marlin|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Extra/Obtain a ~|vampyre snelm|~",
       "terminal": true,
       "disposition": "excluded",
@@ -52354,23 +52546,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Extra/Obtain a ~|vorkath's head|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Extra/Obtain a fully upgraded ~|bow string spool|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain an ~|abyssal head|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -52499,14 +52675,6 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Obtain an ~|oily pearl fishing rod|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Extra/Obtain an ~|orangefin|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -53930,6 +54098,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Extra/Unlock the ability to use ~|Zeal|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Extra/Unlock the alternative praying animation at the ~|broken sun altar|~",
       "terminal": true,
       "disposition": "excluded",
@@ -53995,6 +54171,38 @@
     {
       "category": "challenges",
       "sourceKey": "Extra/Unlock the Defenders Tip ~|preform mould|~ from Giants' Foundry",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Unlock the elemental upgrade from the ~|fragment of burning fire|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Unlock the elemental upgrade from the ~|fragment of deep water|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Unlock the elemental upgrade from the ~|fragment of living earth|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Extra/Unlock the elemental upgrade from the ~|fragment of whispering wind|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -57170,6 +57378,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Fletching/~|The Graveyard|~ Fletching skill requirement",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Fletching/~|The Tourist Trap|~ Fletching skill requirement",
       "terminal": true,
       "disposition": "excluded",
@@ -57434,6 +57650,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Fletching/Fletch ~|diamond ascension bolts|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Fletching/Fletch ~|diamond bolts|~",
       "terminal": true,
       "disposition": "excluded",
@@ -57539,6 +57763,14 @@
     {
       "category": "challenges",
       "sourceKey": "Fletching/Fletch ~|oak logs|~ into shafts",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Fletching/Fletch ~|onyx ascension bolts|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -57779,6 +58011,14 @@
     {
       "category": "challenges",
       "sourceKey": "Fletching/Fletch a ~|heavy ballista|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Fletching/Fletch a ~|killer wasp dart|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -58066,6 +58306,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Fletching/Fletch a ~|wasp dart|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Fletching/Fletch a ~|willow longbow (u)|~",
       "terminal": true,
       "disposition": "excluded",
@@ -58338,6 +58586,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Fletching/Make ~|ascension bolts|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Fletching/Make ~|moonlight antler bolts|~",
       "terminal": true,
       "disposition": "excluded",
@@ -58571,6 +58827,14 @@
     {
       "category": "challenges",
       "sourceKey": "Herblore/~|A Kingdom Divided|~ Herblore skill requirement",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Herblore/~|A Shell of a Friend|~ Herblore skill requirement",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -60082,14 +60346,6 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Herblore/Unlock ~|Herblore|~ after Druidic Ritual",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Herblore/Unlock ~|Herblore|~ with ardrigal",
       "terminal": true,
       "disposition": "excluded",
@@ -60522,6 +60778,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Hunter/Catch a ~|black honey buzzard|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Hunter/Catch a ~|black salamander|~",
       "terminal": true,
       "disposition": "excluded",
@@ -60691,6 +60955,14 @@
     {
       "category": "challenges",
       "sourceKey": "Hunter/Catch a ~|guanic bat|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Hunter/Catch a ~|honey buzzard|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -60979,6 +61251,22 @@
     {
       "category": "challenges",
       "sourceKey": "Hunter/Catch a ~|swamp lizard|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Hunter/Catch a ~|swarm of killer wasps|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Hunter/Catch a ~|swarm of wasps|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -64354,6 +64642,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Magic/Wield a ~|Zorya's tome|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Magic/Wield a ~|zuriel's staff (bh)|~",
       "terminal": true,
       "disposition": "excluded",
@@ -64821,6 +65117,14 @@
     {
       "category": "challenges",
       "sourceKey": "Mining/Mine ~|ancient essence|~ from the crystals in the Ghorrock Dungeon",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Mining/Mine ~|ascension rocks|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -66661,6 +66965,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/11061-1 to 8234-1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/11070-W2 to 11070-1",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -69660,6 +69972,22 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Access Dorgesh-Kaan mine via 12851",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Access Dorgesh-Kaan mine via Lumbridge Castle#Cellar",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Access Earth altar via 13110",
       "terminal": true,
       "disposition": "excluded",
@@ -69669,6 +69997,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Access Edgeville Dungeon via ~|Varrock Sewers|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Access Edgeville Dungeon via 12341",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -69933,6 +70269,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Access the Warriors' Guild",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Access Varrock Museum upstairs",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -71684,6 +72028,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Bea's supplies loot",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Beckon by a collection of crystalline maple trees. Beware of double agents! (Bryophyta's staff, Nature tiara)",
       "terminal": true,
       "disposition": "excluded",
@@ -72484,7 +72836,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Buy a magic butterfly net from Elnock",
+      "sourceKey": "Nonskill/Buy a magic insect net from Elnock",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -73076,30 +73428,6 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Buy training bow",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Nonskill/Buy training shield",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Nonskill/Buy training sword",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Nonskill/Buy trawler's trust from Chartin' Charles McAtless",
       "terminal": true,
       "disposition": "excluded",
@@ -73668,6 +73996,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Charge a Zorya's tome",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Charge an accursed sceptre (u)",
       "terminal": true,
       "disposition": "excluded",
@@ -73685,6 +74021,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Charge an amulet of glory at the fountain of rune",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Charge an obligator",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -74940,7 +75284,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Cry in the Draynor Village jail. Jump for joy before you talk to me. (Adamant sword, Adamant plateskirt, Sapphire amulet)",
+      "sourceKey": "Nonskill/Cry in the Draynor Village jail. Jump for joy before you talk to me. (Adamant shortsword, Adamant plateskirt, Sapphire amulet)",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -76884,6 +77228,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Fill a tankard with beer from a barrel*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Fill bowl with water from item*",
       "terminal": true,
       "disposition": "excluded",
@@ -77388,6 +77740,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Fractured Archive loot*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Frigatebird beak tasks",
       "terminal": true,
       "disposition": "excluded",
@@ -77476,6 +77836,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Get a bronze axe from Wilfred*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Get a bronze pickaxe from Anna Jones",
       "terminal": true,
       "disposition": "excluded",
@@ -77484,7 +77852,15 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Get a bronze pickaxe from the mining tutor*",
+      "sourceKey": "Nonskill/Get a bronze pickaxe from Monlum*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Get a bronze shortsword from Captain Harlan",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77500,7 +77876,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Get a butterfly net from Elnock",
+      "sourceKey": "Nonskill/Get a gnome child icon*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77508,7 +77884,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Get a gnome child icon*",
+      "sourceKey": "Nonskill/Get a hammer from Feoras*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77556,7 +77932,15 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Get a small fishing net from the fishing tutor*",
+      "sourceKey": "Nonskill/Get a shortbow from Captain Harlan",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Get a small fishing net from Finlay*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77565,6 +77949,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Get a spade from Konoo",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Get a staff from Captain Harlan",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77596,7 +77988,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Get air runes (secondary source) from the magic combat tutor*",
+      "sourceKey": "Nonskill/Get a tinderbox from Wilfred*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77604,7 +77996,23 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Get air runes from the magic combat tutor*",
+      "sourceKey": "Nonskill/Get a wooden shield from Captain Harlan",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Get air runes (secondary source) from Captain Harlan*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Get air runes from Captain Harlan*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77621,6 +78029,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Get an arceuus signet*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Get an insect net from Elnock",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77645,6 +78061,22 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Get an unholy symbol blessed by the Spirit of Scorpius*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Get bronze arrows (secondary source) from Captain Harlan*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Get bronze arrows from Captain Harlan*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77692,7 +78124,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Get mind runes (secondary source) from the magic combat tutor*",
+      "sourceKey": "Nonskill/Get mind runes (secondary source) from Captain Harlan*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77700,7 +78132,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Get mind runes from the magic combat tutor*",
+      "sourceKey": "Nonskill/Get mind runes from Captain Harlan*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -77829,22 +78261,6 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Get tools from a tool store 5 in your POH*",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Nonskill/Get training arrows (secondary source) from the ranged combat tutor*",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Nonskill/Get training arrows from the ranged combat tutor*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -78668,23 +79084,23 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Gryphon Caves",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Gryphon Caves#Task-only",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Gryphon task",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Nonskill/Gryphons (dungeon)",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Nonskill/Gryphons (dungeon)#Task-only",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -81100,6 +81516,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Lithkren Vault#Entrance",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Lizardman Caves",
       "terminal": true,
       "disposition": "excluded",
@@ -83412,6 +83836,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Prison of Raeun",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Probably filled with books on magic.",
       "terminal": true,
       "disposition": "excluded",
@@ -83692,6 +84124,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Recolour a graceful cape (Fremennik)",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Recolour a graceful cape (Hallowed)",
       "terminal": true,
       "disposition": "excluded",
@@ -83757,6 +84197,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Recolour a graceful hood (Arceuus)",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Recolour a graceful hood (Fremennik)",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -83836,6 +84284,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Recolour a graceful top (Fremennik)",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Recolour a graceful top (Hallowed)",
       "terminal": true,
       "disposition": "excluded",
@@ -83901,6 +84357,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Recolour graceful boots (Arceuus)",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Recolour graceful boots (Fremennik)",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -83980,6 +84444,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Recolour graceful gloves (Fremennik)",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Recolour graceful gloves (Hallowed)",
       "terminal": true,
       "disposition": "excluded",
@@ -84045,6 +84517,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Recolour graceful legs (Arceuus)",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Recolour graceful legs (Fremennik)",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -84780,7 +85260,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Search the crate in Land's End for a butterfly net*",
+      "sourceKey": "Nonskill/Search the crate in Land's End for an insect net*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -84941,6 +85421,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Search the crate near a cart in Port Khazard.",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Search the crate on The Graveyard for a bronze axe*",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -87468,7 +87956,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Nonskill/Starting items: bronze sword",
+      "sourceKey": "Nonskill/Starting items: bronze shortsword",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -87852,6 +88340,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/Take a bee hunter's hat from the equipment crate on Bea's farm",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/Take a big fishing net from the supply crates in Neypotzli",
       "terminal": true,
       "disposition": "excluded",
@@ -87861,14 +88357,6 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Take a bucket from the Pile of Buckets in the Giants' Foundry",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Nonskill/Take a butterfly net from the supply crates in Neypotzli",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -87933,6 +88421,38 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Take a vial of water from the supply crates in Neypotzli",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Take an insect net from the equipment crate on Bea's farm",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Take an insect net from the supply crates in Neypotzli",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Take an insect repellent from the equipment crate on Bea's farm",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Take bowls from the crate in Dishop Dennis's house",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -88444,6 +88964,22 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Nonskill/The Fractured Archive",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/The Fractured Archive#Lobby",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Nonskill/The Grand Tree kudos",
       "terminal": true,
       "disposition": "excluded",
@@ -88885,6 +89421,14 @@
     {
       "category": "challenges",
       "sourceKey": "Nonskill/Trade dragon claws at the nest (nice)*",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Nonskill/Trade Farmer Bea for Bea's supplies",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -90964,6 +91508,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Prayer/Activate ~|Zeal|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Prayer/Add a ~|spectral sigil|~ to a blessed spirit shield",
       "terminal": true,
       "disposition": "excluded",
@@ -91684,6 +92236,158 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 3a1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 3a2a",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 3a2b",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 3a2c",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 3a3",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 3b1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 3b2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 3b3",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 4",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 5a",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 5b",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 5c",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 5d",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 5e",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 6",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ 7",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A New Leaf|~ Complete the quest",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Quest/~|A Night at the Theatre|~ 1",
       "terminal": true,
       "disposition": "excluded",
@@ -91909,6 +92613,30 @@
     {
       "category": "challenges",
       "sourceKey": "Quest/~|A Ruff Situation|~ Complete the quest",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A Shell of a Friend|~ 1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A Shell of a Friend|~ 2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|A Shell of a Friend|~ Complete the quest",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -100372,6 +101100,54 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Quest/~|Mudfoot's Big Adventure|~ 1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Mudfoot's Big Adventure|~ 2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Mudfoot's Big Adventure|~ 3",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Mudfoot's Big Adventure|~ 4",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Mudfoot's Big Adventure|~ 5",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Mudfoot's Big Adventure|~ Complete the quest",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Quest/~|Murder Mystery|~ 1",
       "terminal": true,
       "disposition": "excluded",
@@ -101805,6 +102581,46 @@
     {
       "category": "challenges",
       "sourceKey": "Quest/~|Rag and Bone Man II|~ Complete the quest",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Rag and Bone Man III|~ 1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Rag and Bone Man III|~ 2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Rag and Bone Man III|~ 3",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Rag and Bone Man III|~ 4",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|Rag and Bone Man III|~ Complete the quest",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -104852,6 +105668,38 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Quest/~|The Birds and the Wasps|~ 1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Birds and the Wasps|~ 2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Birds and the Wasps|~ 3",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Birds and the Wasps|~ Complete the quest",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Quest/~|The Blood Moon Rises|~ 1",
       "terminal": true,
       "disposition": "excluded",
@@ -105780,6 +106628,38 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Quest/~|The Fractured Archive (miniquest)|~ 1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Fractured Archive (miniquest)|~ 2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Fractured Archive (miniquest)|~ 3",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Fractured Archive (miniquest)|~ Complete the quest",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Quest/~|The Fremennik Exiles|~ 1",
       "terminal": true,
       "disposition": "excluded",
@@ -106637,6 +107517,102 @@
     {
       "category": "challenges",
       "sourceKey": "Quest/~|The Grand Tree|~ Complete the quest",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 10",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 11",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 3",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 4",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 5",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 6",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 7",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 8",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ 9",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Graveyard|~ Complete the quest",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -107573,6 +108549,70 @@
     {
       "category": "challenges",
       "sourceKey": "Quest/~|The Tourist Trap|~ Complete the quest",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Writing's on the Wall|~ 1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Writing's on the Wall|~ 2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Writing's on the Wall|~ 3",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Writing's on the Wall|~ 4",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Writing's on the Wall|~ 5",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Writing's on the Wall|~ 6",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Writing's on the Wall|~ 7",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Quest/~|The Writing's on the Wall|~ Complete the quest",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -109706,6 +110746,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Ranged/Wield ~|ascension crossbows|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Ranged/Wield ~|broad arrows|~",
       "terminal": true,
       "disposition": "excluded",
@@ -111474,6 +112522,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Sailing/~|The Graveyard|~ Sailing skill requirement",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Sailing/~|The Red Reef|~ Sailing skill requirement",
       "terminal": true,
       "disposition": "excluded",
@@ -111987,6 +113043,14 @@
     {
       "category": "challenges",
       "sourceKey": "Sailing/Dock at ~|The Crown Jewel|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Sailing/Dock at ~|The Graveyard|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -113290,6 +114354,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Sailing/Use the mooring point at ~|The Graveyard|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Sailing/Use the mooring point at ~|The Little Pearl|~",
       "terminal": true,
       "disposition": "excluded",
@@ -113442,6 +114514,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Slayer/~|Rag and Bone Man III|~ Slayer skill requirement",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Slayer/~|Royal Trouble|~ Slayer skill requirement",
       "terminal": true,
       "disposition": "excluded",
@@ -113523,6 +114603,14 @@
     {
       "category": "challenges",
       "sourceKey": "Slayer/~|Troubled Tortugans|~ Slayer skill requirement",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Slayer/Boost ~|Slayer|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -113642,23 +114730,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Slayer/Slay ~|Araxxor|~ alt",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Slayer/Slay ~|Cerberus|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Slayer/Slay ~|Cerberus|~ alt",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -114370,23 +115442,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Slayer/Slay the ~|Abyssal Sire|~ alt",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Slayer/Slay the ~|Alchemical Hydra|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Slayer/Slay the ~|Alchemical Hydra|~ alt",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -114402,23 +115458,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Slayer/Slay the ~|Grotesque Guardians|~ alt",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Slayer/Slay the ~|Kraken|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Slayer/Slay the ~|Kraken|~ alt",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -114434,23 +115474,7 @@
     },
     {
       "category": "challenges",
-      "sourceKey": "Slayer/Slay the ~|shellbane gryphon|~ alt",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
       "sourceKey": "Slayer/Slay the ~|thermonuclear smoke devil|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Slayer/Slay the ~|thermonuclear smoke devil|~ alt",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -116306,6 +117330,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Smithing/Smith a ~|bronze shortsword|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Smithing/Smith a ~|bronze spear|~",
       "terminal": true,
       "disposition": "excluded",
@@ -116315,14 +117347,6 @@
     {
       "category": "challenges",
       "sourceKey": "Smithing/Smith a ~|bronze sq shield|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Smithing/Smith a ~|bronze sword|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -116610,6 +117634,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Smithing/Smith a ~|mithril shortsword|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Smithing/Smith a ~|mithril spear|~",
       "terminal": true,
       "disposition": "excluded",
@@ -116619,14 +117651,6 @@
     {
       "category": "challenges",
       "sourceKey": "Smithing/Smith a ~|mithril sq shield|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Smithing/Smith a ~|mithril sword|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -116802,6 +117826,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Smithing/Smith a ~|rune shortsword|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Smithing/Smith a ~|rune spear|~",
       "terminal": true,
       "disposition": "excluded",
@@ -116811,14 +117843,6 @@
     {
       "category": "challenges",
       "sourceKey": "Smithing/Smith a ~|rune sq shield|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Smithing/Smith a ~|rune sword|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -117074,6 +118098,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Smithing/Smith a ~|steel shortsword|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Smithing/Smith a ~|steel spear|~",
       "terminal": true,
       "disposition": "excluded",
@@ -117083,14 +118115,6 @@
     {
       "category": "challenges",
       "sourceKey": "Smithing/Smith a ~|steel sq shield|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Smithing/Smith a ~|steel sword|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -117266,6 +118290,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Smithing/Smith an ~|adamant shortsword|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Smithing/Smith an ~|adamant spear|~",
       "terminal": true,
       "disposition": "excluded",
@@ -117275,14 +118307,6 @@
     {
       "category": "challenges",
       "sourceKey": "Smithing/Smith an ~|adamant sq shield|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Smithing/Smith an ~|adamant sword|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -117482,6 +118506,14 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Smithing/Smith an ~|iron shortsword|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Smithing/Smith an ~|iron spear|~",
       "terminal": true,
       "disposition": "excluded",
@@ -117499,14 +118531,6 @@
     {
       "category": "challenges",
       "sourceKey": "Smithing/Smith an ~|iron sq shield|~",
-      "terminal": true,
-      "disposition": "excluded",
-      "reason": "non-walkable-content",
-      "targetKeys": []
-    },
-    {
-      "category": "challenges",
-      "sourceKey": "Smithing/Smith an ~|iron sword|~",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -117819,6 +118843,14 @@
       "targetKeys": [
         "Strength/Access the boulder lift to Wilderness God Wars Dungeon shortcut"
       ]
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Strength/Activate ~|Zeal|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
     },
     {
       "category": "challenges",
@@ -118806,6 +119838,22 @@
     },
     {
       "category": "challenges",
+      "sourceKey": "Thieving/Loot the ~|chest (Ghostly sail fabric)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Thieving/Loot the ~|chest (Prison of Raeun)|~",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
       "sourceKey": "Thieving/Participate in ~|Underwater Agility and Thieving|~ for Thieving xp",
       "terminal": true,
       "disposition": "excluded",
@@ -119591,6 +120639,14 @@
     {
       "category": "challenges",
       "sourceKey": "Woodcutting/~|The Blood Moon Rises|~ Woodcutting skill requirement",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "challenges",
+      "sourceKey": "Woodcutting/~|The Graveyard|~ Woodcutting skill requirement",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -127491,9 +128547,69 @@
     {
       "category": "chunks",
       "sourceKey": "11070",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "section-merged",
+      "targetKeys": [
+        "11070"
+      ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "11070",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "section-merged",
+      "targetKeys": [
+        "11070"
+      ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "11070",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "section-merged",
+      "targetKeys": [
+        "11070"
+      ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "11070",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "section-merged",
+      "targetKeys": [
+        "11070"
+      ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "11070",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "section-merged",
+      "targetKeys": [
+        "11070"
+      ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "11070",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "section-merged",
+      "targetKeys": [
+        "11070"
+      ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "11070",
       "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
+      "disposition": "normalized",
+      "reason": "section-merged",
       "targetKeys": [
         "11070"
       ]
@@ -127763,6 +128879,14 @@
       "targetKeys": [
         "interiors/11168"
       ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "11170",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
     },
     {
       "category": "chunks",
@@ -134506,16 +135630,6 @@
     },
     {
       "category": "chunks",
-      "sourceKey": "12436",
-      "terminal": true,
-      "disposition": "unresolved",
-      "reason": "interior-unmapped",
-      "targetKeys": [
-        "interiors/12436"
-      ]
-    },
-    {
-      "category": "chunks",
       "sourceKey": "12437",
       "terminal": true,
       "disposition": "normalized",
@@ -135963,6 +137077,14 @@
       "targetKeys": [
         "interiors/12690"
       ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "12691",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
     },
     {
       "category": "chunks",
@@ -141107,16 +142229,6 @@
       "reason": "interior-preserved",
       "targetKeys": [
         "interiors/13721"
-      ]
-    },
-    {
-      "category": "chunks",
-      "sourceKey": "13722",
-      "terminal": true,
-      "disposition": "normalized",
-      "reason": "interior-preserved",
-      "targetKeys": [
-        "interiors/13722"
       ]
     },
     {
@@ -165821,7 +166933,7 @@
     },
     {
       "category": "chunks",
-      "sourceKey": "Gryphons (dungeon)",
+      "sourceKey": "Gryphon Caves",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -165829,7 +166941,7 @@
     },
     {
       "category": "chunks",
-      "sourceKey": "Gryphons (dungeon)#Task-only",
+      "sourceKey": "Gryphon Caves#Task-only",
       "terminal": true,
       "disposition": "excluded",
       "reason": "non-walkable-content",
@@ -166190,6 +167302,14 @@
       "targetKeys": [
         "interiors/Lithkren Vault"
       ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "Lithkren Vault#Entrance",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
     },
     {
       "category": "chunks",
@@ -166643,6 +167763,14 @@
     },
     {
       "category": "chunks",
+      "sourceKey": "Prison of Raeun",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
+    },
+    {
+      "category": "chunks",
       "sourceKey": "Puro-Puro",
       "terminal": true,
       "disposition": "normalized",
@@ -167060,6 +168188,24 @@
       "targetKeys": [
         "interiors/Temple Trekking Routes"
       ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "The Fractured Archive",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "interior-preserved",
+      "targetKeys": [
+        "interiors/The Fractured Archive"
+      ]
+    },
+    {
+      "category": "chunks",
+      "sourceKey": "The Fractured Archive#Lobby",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "non-walkable-content",
+      "targetKeys": []
     },
     {
       "category": "chunks",
@@ -167995,16 +169141,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Animated steel armour (Tarn's Lair)"
-      ]
-    },
-    {
-      "category": "drops",
-      "sourceKey": "Anja",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Anja"
       ]
     },
     {
@@ -171534,16 +172670,6 @@
         "Hellhound"
       ],
       "detail": "Merged raw drop table \"Hellhound#Wilderness Slayer Cave\" into canonical \"Hellhound\" using sorted unique item union across: Hellhound, Hellhound#God Wars Dungeon, Hellhound#Wilderness Slayer Cave"
-    },
-    {
-      "category": "drops",
-      "sourceKey": "Hengel",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Hengel"
-      ]
     },
     {
       "category": "drops",
@@ -178673,7 +179799,7 @@
         "Giant rat",
         "Tormented Demon"
       ],
-      "detail": "11 source values capped at 6"
+      "detail": "31 source values capped at 6"
     },
     {
       "category": "lite",
@@ -178785,7 +179911,7 @@
         "Man",
         "Rat"
       ],
-      "detail": "20 source values capped at 6"
+      "detail": "40 source values capped at 6"
     },
     {
       "category": "lite",
@@ -178815,13 +179941,13 @@
         "Bob's Brilliant Axes",
         "Culinaromancer's Chest",
         "Dorgesh-Kaan General Supplies",
-        "Leagues Reward Shop",
         "Lost Property shop",
         "Lumbridge Blacksmith",
         "Lumbridge General Store",
+        "Miltog's Lamps",
         "The Sheared Ram"
       ],
-      "detail": "22 source values capped at 8"
+      "detail": "21 source values capped at 8"
     },
     {
       "category": "lite",
@@ -179867,83 +180993,6 @@
     },
     {
       "category": "overrides",
-      "sourceKey": "npc-rename/Arthur the Clue Hunter",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12598"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Arthur?oldid=15403573"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "npc-rename/Crafting tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12850"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Cadmus?oldid=15392208"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "npc-rename/Fishing tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12849"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Finlay?oldid=15391237"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "npc-rename/Melee combat tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12850"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Captain_Harlan?oldid=15397099"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "npc-rename/Mining tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12849"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Monlum?oldid=15392174"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "npc-rename/Smithing apprentice",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12850"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Feoras?oldid=15392250"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "npc-rename/Woodsman tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12850"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Wilfred?oldid=15396491"
-    },
-    {
-      "category": "overrides",
       "sourceKey": "npc/Chase",
       "terminal": false,
       "disposition": "normalized",
@@ -180192,28 +181241,6 @@
     },
     {
       "category": "overrides",
-      "sourceKey": "removed/NPCs/Banker tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12850"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Banker_tutor?oldid=15397103"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "removed/NPCs/Cooking tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12849"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Cooking_tutor?oldid=15394354"
-    },
-    {
-      "category": "overrides",
       "sourceKey": "removed/NPCs/Dodgy geezer",
       "terminal": false,
       "disposition": "normalized",
@@ -180267,28 +181294,6 @@
         "7226"
       ],
       "detail": "https://oldschool.runescape.wiki/w/Piliar?oldid=15079282"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "removed/NPCs/Prayer tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12850"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Prayer_tutor?oldid=15394355"
-    },
-    {
-      "category": "overrides",
-      "sourceKey": "removed/NPCs/Ranged combat tutor",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-content-override",
-      "targetKeys": [
-        "12850"
-      ],
-      "detail": "https://oldschool.runescape.wiki/w/Ranged_combat_tutor?oldid=15399998"
     },
     {
       "category": "overrides",
@@ -181739,6 +182744,42 @@
       "reason": "subarea-suffix-collapsed",
       "targetKeys": [
         "10544"
+      ]
+    },
+    {
+      "category": "questSections",
+      "sourceKey": "10545-W1",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "broad-quest-gate-suppressed",
+      "targetKeys": []
+    },
+    {
+      "category": "questSections",
+      "sourceKey": "10545-W1",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "10545"
+      ]
+    },
+    {
+      "category": "questSections",
+      "sourceKey": "10545-W2",
+      "terminal": true,
+      "disposition": "excluded",
+      "reason": "broad-quest-gate-suppressed",
+      "targetKeys": []
+    },
+    {
+      "category": "questSections",
+      "sourceKey": "10545-W2",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "10545"
       ]
     },
     {
@@ -200885,6 +201926,16 @@
     },
     {
       "category": "shopItems",
+      "sourceKey": "Bea's Hunter Gear",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Bea's Hunter Gear"
+      ]
+    },
+    {
+      "category": "shopItems",
       "sourceKey": "Beach Cocktails",
       "terminal": true,
       "disposition": "imported",
@@ -202595,16 +203646,6 @@
     },
     {
       "category": "shopItems",
-      "sourceKey": "Leagues Reward Shop",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Leagues Reward Shop"
-      ]
-    },
-    {
-      "category": "shopItems",
       "sourceKey": "Leenz's General Supplies",
       "terminal": true,
       "disposition": "imported",
@@ -202771,6 +203812,16 @@
       "reason": "base-record",
       "targetKeys": [
         "Lowe's Archery Emporium"
+      ]
+    },
+    {
+      "category": "shopItems",
+      "sourceKey": "Lumbridge Blacksmith",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Lumbridge Blacksmith"
       ]
     },
     {
@@ -205535,6 +206586,16 @@
     },
     {
       "category": "skillItems",
+      "sourceKey": "Hunter/Black Honey Buzzard",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Hunter/Black Honey Buzzard"
+      ]
+    },
+    {
+      "category": "skillItems",
       "sourceKey": "Hunter/Black salamander (Hunter)",
       "terminal": true,
       "disposition": "imported",
@@ -205841,6 +206902,16 @@
       "reason": "base-record",
       "targetKeys": [
         "Hunter/Herbiboar"
+      ]
+    },
+    {
+      "category": "skillItems",
+      "sourceKey": "Hunter/Honey Buzzard",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Hunter/Honey Buzzard"
       ]
     },
     {
@@ -206410,6 +207481,16 @@
     },
     {
       "category": "skillItems",
+      "sourceKey": "Nonskill/Bea's supplies loot",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Nonskill/Bea's supplies loot"
+      ]
+    },
+    {
+      "category": "skillItems",
       "sourceKey": "Nonskill/Bird nest (egg) loot",
       "terminal": true,
       "disposition": "normalized",
@@ -206846,6 +207927,16 @@
       "reason": "base-record",
       "targetKeys": [
         "Nonskill/Forgotten lockbox loot"
+      ]
+    },
+    {
+      "category": "skillItems",
+      "sourceKey": "Nonskill/Fractured Archive",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Nonskill/Fractured Archive"
       ]
     },
     {
@@ -209630,6 +210721,16 @@
       "reason": "base-record",
       "targetKeys": [
         "Thieving/Chest (nature runes)"
+      ]
+    },
+    {
+      "category": "skillItems",
+      "sourceKey": "Thieving/Chest (Prison of Raeun)",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Thieving/Chest (Prison of Raeun)"
       ]
     },
     {
@@ -215423,72 +216524,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant cannonball^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant cannonball^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant cannonball^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant cannonball^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Adamant defender^Cyclops/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Adamant defender^Cyclops/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant full helm^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant full helm^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant full helm^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant full helm^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant full helm^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant full helm^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant full helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant full helm^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -215517,126 +216558,6 @@
       "reason": "reviewed-requirement-rewritten",
       "targetKeys": [],
       "detail": "F2P Only"
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant platebody^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant platebody^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant platebody^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant platebody^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant platebody^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant platebody^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant platebody^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant platebody^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant platelegs^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant platelegs^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant platelegs^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant platelegs^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant platelegs^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant platelegs^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant platelegs^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant platelegs^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant scimitar^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant scimitar^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant scimitar^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant scimitar^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamant scimitar^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamant scimitar^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Adamantite ore^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Adamantite ore^Small port reward bag loot*-source/*"
-      ]
     },
     {
       "category": "taskUnlocks",
@@ -216114,16 +217035,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Archer helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Archer helm^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Armadyl halo^/*",
       "terminal": true,
       "disposition": "imported",
@@ -216309,6 +217220,36 @@
     },
     {
       "category": "taskUnlocks",
+      "sourceKey": "Items/Barnacle blaster^Medium port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Barnacle blaster^Medium port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Barnacle blaster^Small port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Barnacle blaster^Small port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Barnacle blaster^Tiny port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Barnacle blaster^Tiny port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
       "sourceKey": "Items/Basilisk bone^/*",
       "terminal": true,
       "disposition": "imported",
@@ -216456,12 +217397,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Berserker helm^Small port reward bag loot*-source/*",
+      "sourceKey": "Items/Big bones^Tiny port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
-        "Berserker helm^Small port reward bag loot*-source/*"
+        "Big bones^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -216996,16 +217937,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Bones^Rat/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bones^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bones^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -218326,23 +219257,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze bolts^Anja/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": []
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze bolts^Anja/*",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-requirement-rewritten",
-      "targetKeys": [],
-      "detail": "F2P Only"
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Bronze bolts^Black Guard#Level 25/*",
       "terminal": false,
       "disposition": "normalized",
@@ -218411,23 +219325,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze bolts^Hengel/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": []
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze bolts^Hengel/*",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-requirement-rewritten",
-      "targetKeys": [],
-      "detail": "F2P Only"
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Bronze bolts^Jeff/*",
       "terminal": true,
       "disposition": "imported",
@@ -218544,46 +219441,6 @@
       "reason": "reviewed-requirement-rewritten",
       "targetKeys": [],
       "detail": "F2P Only"
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze cannonball^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze cannonball^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze cannonball^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze cannonball^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze cannonball^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze cannonball^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze cannonball^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze cannonball^Small port reward bag loot*-source/*"
-      ]
     },
     {
       "category": "taskUnlocks",
@@ -218593,46 +219450,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Bronze defender^Cyclops/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze full helm^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze full helm^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze full helm^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze full helm^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze full helm^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze full helm^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze full helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze full helm^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -218660,106 +219477,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Bronze med helm^Farmer/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze platebody^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze platebody^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze platebody^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze platebody^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze platebody^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze platebody^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze platebody^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze platebody^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze platelegs^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze platelegs^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze platelegs^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze platelegs^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze platelegs^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze platelegs^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze platelegs^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze platelegs^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze scimitar^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze scimitar^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Bronze scimitar^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Bronze scimitar^Medium port reward bag loot*-source/*"
       ]
     },
     {
@@ -219117,52 +219834,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Chocolate cake^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Chocolate cake^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Chocolate cake^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Chocolate cake^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Chocolate cake^Medium port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Chocolate cake^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Chocolate cake^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Chocolate cake^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Chocolate cake^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Chocolate cake^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -219322,16 +219999,6 @@
       "reason": "variant-name-cleaned",
       "targetKeys": [
         "Coins^Hobgoblin/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Compost^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Compost^Large port reward bag loot*-source/*"
       ]
     },
     {
@@ -219502,26 +220169,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Copper ore^Farmer/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Copper ore^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Copper ore^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Copper ore^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Copper ore^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -221041,46 +221688,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Dragon cannonball^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Dragon cannonball^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Dragon cannonball^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Dragon cannonball^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Dragon cannonball^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Dragon cannonball^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Dragon cannonball^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Dragon cannonball^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Dragon dagger(p)/*",
       "terminal": true,
       "disposition": "imported",
@@ -221569,72 +222176,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Elkhorn coral^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Elkhorn coral^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Elkhorn coral^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Elkhorn coral^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Elkhorn coral^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Elkhorn coral^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Elkhorn coral^Small port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Elkhorn coral^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Elkhorn frag^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Elkhorn frag^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Elkhorn frag^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Elkhorn frag^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Elkhorn frag^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Elkhorn frag^Medium port reward bag loot*-source/*"
       ]
     },
     {
@@ -221855,26 +222402,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Farseer helm^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Farseer helm^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Farseer helm^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Farseer helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Farseer helm^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -222250,6 +222777,16 @@
     },
     {
       "category": "taskUnlocks",
+      "sourceKey": "Items/Gin^Tiny port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Gin^Tiny port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
       "sourceKey": "Items/Goblin book^/*",
       "terminal": true,
       "disposition": "imported",
@@ -222313,26 +222850,6 @@
       "reason": "reviewed-requirement-rewritten",
       "targetKeys": [],
       "detail": "F2P Only"
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Gold ore^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Gold ore^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Gold ore^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Gold ore^Small port reward bag loot*-source/*"
-      ]
     },
     {
       "category": "taskUnlocks",
@@ -222782,6 +223299,36 @@
     },
     {
       "category": "taskUnlocks",
+      "sourceKey": "Items/Grog^Medium port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Grog^Medium port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Grog^Small port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Grog^Small port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Grog^Tiny port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Grog^Tiny port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
       "sourceKey": "Items/Grubby key^/*",
       "terminal": true,
       "disposition": "imported",
@@ -223094,46 +223641,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Iron cannonball^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron cannonball^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron cannonball^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron cannonball^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron cannonball^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron cannonball^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron cannonball^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron cannonball^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Iron dagger^Farmer/*",
       "terminal": true,
       "disposition": "imported",
@@ -223150,46 +223657,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Iron defender^Cyclops/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron full helm^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron full helm^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron full helm^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron full helm^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron full helm^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron full helm^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron full helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron full helm^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -223221,102 +223688,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Iron platebody^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron platebody^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron platebody^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron platebody^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron platebody^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron platebody^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Iron platebody^Small port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Iron platebody^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron platelegs^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron platelegs^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron platelegs^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron platelegs^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron platelegs^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron platelegs^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron platelegs^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron platelegs^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron scimitar^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron scimitar^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Iron scimitar^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Iron scimitar^Medium port reward bag loot*-source/*"
       ]
     },
     {
@@ -223553,6 +223930,16 @@
       "reason": "reviewed-requirement-rewritten",
       "targetKeys": [],
       "detail": "F2P Only"
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Kraken colada^Tiny port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Kraken colada^Tiny port reward bag loot*-source/*"
+      ]
     },
     {
       "category": "taskUnlocks",
@@ -225402,36 +225789,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Mahogany logs^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mahogany logs^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mahogany logs^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mahogany logs^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mahogany logs^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mahogany logs^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Manta ray skin^Manta ray (monster)/*",
       "terminal": true,
       "disposition": "imported",
@@ -225526,72 +225883,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril cannonball^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril cannonball^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Mithril defender^Cyclops/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Mithril defender^Cyclops/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril full helm^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril full helm^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril full helm^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril full helm^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril full helm^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril full helm^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril full helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril full helm^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril platebody^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril platebody^Huge port reward bag loot*-source/*"
       ]
     },
     {
@@ -225606,92 +225903,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril platebody^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril platebody^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril platebody^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril platebody^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril platelegs^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril platelegs^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Mithril platelegs^Large port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Mithril platelegs^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril platelegs^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril platelegs^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril platelegs^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril platelegs^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril scimitar^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril scimitar^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril scimitar^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril scimitar^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Mithril scimitar^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Mithril scimitar^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -226029,16 +226246,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Pillar coral^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Pillar coral^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Pillar coral^Large port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
@@ -226059,26 +226266,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Pillar coral^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Pillar coral^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Pillar frag^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Pillar frag^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Pillar frag^Large port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
@@ -226095,16 +226282,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Pillar frag^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Pillar frag^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Pillar frag^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -226408,56 +226585,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Raw bass^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw bass^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw bass^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw bass^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw bass^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw bass^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw cod^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw cod^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw cod^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw cod^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Raw cod^Small port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
@@ -226478,42 +226605,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Raw lobster^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw lobster^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Raw lobster^Medium port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Raw lobster^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw lobster^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw lobster^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw lobster^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw lobster^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -226568,16 +226665,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Raw sea turtle^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw sea turtle^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Raw sea turtle^Small port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
@@ -226598,82 +226685,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Raw shark^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw shark^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw shark^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw shark^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw shark^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw shark^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw shark^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw shark^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw tuna^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw tuna^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw tuna^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw tuna^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Raw tuna^Small port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Raw tuna^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Raw tuna^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Raw tuna^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -226803,6 +226820,16 @@
     },
     {
       "category": "taskUnlocks",
+      "sourceKey": "Items/Rum^Tiny port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Rum^Tiny port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
       "sourceKey": "Items/Rune arrow^/*",
       "terminal": true,
       "disposition": "imported",
@@ -226820,92 +226847,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Rune cannonball^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune cannonball^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune cannonball^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune cannonball^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune cannonball^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune cannonball^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune cannonball^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune cannonball^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Rune defender^Cyclops/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Rune defender^Cyclops/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune full helm^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune full helm^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune full helm^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune full helm^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune full helm^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune full helm^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune full helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune full helm^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -227027,86 +226974,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Rune platebody^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune platebody^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune platebody^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune platebody^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune platebody^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune platebody^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune platebody^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune platebody^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune platelegs^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune platelegs^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune platelegs^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune platelegs^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune platelegs^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune platelegs^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune platelegs^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune platelegs^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Rune pouch note^/*",
       "terminal": true,
       "disposition": "imported",
@@ -227141,36 +227008,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Rune scimitar^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune scimitar^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune scimitar^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune scimitar^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Rune scimitar^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Rune scimitar^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Rune spear^/*",
       "terminal": true,
       "disposition": "imported",
@@ -227188,22 +227025,32 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Runite ore^Medium port reward bag loot*-source/*",
+      "sourceKey": "Items/Sailor's mirage^Medium port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
-        "Runite ore^Medium port reward bag loot*-source/*"
+        "Sailor's mirage^Medium port reward bag loot*-source/*"
       ]
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Runite ore^Small port reward bag loot*-source/*",
+      "sourceKey": "Items/Sailor's mirage^Small port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
-        "Runite ore^Small port reward bag loot*-source/*"
+        "Sailor's mirage^Small port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Sailor's mirage^Tiny port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Sailor's mirage^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -227424,26 +227271,6 @@
       "reason": "reviewed-requirement-rewritten",
       "targetKeys": [],
       "detail": "F2P Only"
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Silver ore^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Silver ore^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Silver ore^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Silver ore^Small port reward bag loot*-source/*"
-      ]
     },
     {
       "category": "taskUnlocks",
@@ -228296,16 +228123,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Steel cannonball^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Steel cannonball^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Steel defender^Cyclops/*",
       "terminal": true,
       "disposition": "imported",
@@ -228316,42 +228133,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Steel full helm^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Steel full helm^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Steel full helm^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Steel full helm^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Steel full helm^Medium port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Steel full helm^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Steel full helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Steel full helm^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -228396,26 +228183,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Steel platelegs^Huge port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Steel platelegs^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Steel platelegs^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Steel platelegs^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Steel platelegs^Medium port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
@@ -228426,12 +228193,32 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Steel platelegs^Small port reward bag loot*-source/*",
+      "sourceKey": "Items/Steel scimitar^Large port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
-        "Steel platelegs^Small port reward bag loot*-source/*"
+        "Steel scimitar^Large port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Steel scimitar^Medium port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Steel scimitar^Medium port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Steel scimitar^Small port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Steel scimitar^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -228496,16 +228283,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Supercompost^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Supercompost^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Supercompost^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -228694,26 +228471,6 @@
       "reason": "base-record",
       "targetKeys": [
         "Tiger shark liver^Tiger shark/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Tin ore^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Tin ore^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Tin ore^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Tin ore^Small port reward bag loot*-source/*"
       ]
     },
     {
@@ -228940,26 +228697,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Ultracompost^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Ultracompost^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Ultracompost^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Ultracompost^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Umbral coral^Huge port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
@@ -228970,192 +228707,12 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Umbral coral^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Umbral coral^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Umbral coral^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Umbral coral^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Umbral coral^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Umbral coral^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Umbral frag^Huge port reward bag loot*-source/*",
       "terminal": true,
       "disposition": "imported",
       "reason": "base-record",
       "targetKeys": [
         "Umbral frag^Huge port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Umbral frag^Large port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Umbral frag^Large port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Umbral frag^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Umbral frag^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Umbral frag^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Umbral frag^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut diamond^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut diamond^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut diamond^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut diamond^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut emerald^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut emerald^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut emerald^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut emerald^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut jade^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut jade^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut jade^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut jade^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut opal^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut opal^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut opal^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut opal^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut red topaz^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut red topaz^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut red topaz^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut red topaz^Tiny port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut ruby^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut ruby^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Uncut ruby^Tiny port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Uncut ruby^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -229390,6 +228947,36 @@
     },
     {
       "category": "taskUnlocks",
+      "sourceKey": "Items/Vodka^Medium port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Vodka^Medium port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Vodka^Small port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Vodka^Small port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Vodka^Tiny port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Vodka^Tiny port reward bag loot*-source/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
       "sourceKey": "Items/Void knight gloves^/*",
       "terminal": true,
       "disposition": "imported",
@@ -229544,26 +229131,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Items/Warrior helm^Medium port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Warrior helm^Medium port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Items/Warrior helm^Small port reward bag loot*-source/*",
-      "terminal": true,
-      "disposition": "imported",
-      "reason": "base-record",
-      "targetKeys": [
-        "Warrior helm^Small port reward bag loot*-source/*"
-      ]
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Items/Watering can(8)^/*",
       "terminal": true,
       "disposition": "imported",
@@ -229631,6 +229198,16 @@
       "reason": "base-record",
       "targetKeys": [
         "Whirlpool surprise^/*"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Items/Whisky^Tiny port reward bag loot*-source/*",
+      "terminal": true,
+      "disposition": "imported",
+      "reason": "base-record",
+      "targetKeys": [
+        "Whisky^Tiny port reward bag loot*-source/*"
       ]
     },
     {
@@ -229973,6 +229550,16 @@
       "disposition": "excluded",
       "reason": "named-location-non-purchasable",
       "targetKeys": []
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Monsters/Acidic Araxyte/Morytania Spider Nest",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "named-location-mapped",
+      "targetKeys": [
+        "Acidic Araxyte/14645"
+      ]
     },
     {
       "category": "taskUnlocks",
@@ -230999,6 +230586,36 @@
       "reason": "reviewed-requirement-rewritten",
       "targetKeys": [],
       "detail": "F2P Only"
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Monsters/Egg (Acidic)/Morytania Spider Nest",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "named-location-mapped",
+      "targetKeys": [
+        "Egg (Acidic)/14645"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Monsters/Egg (Mirrorback)/Morytania Spider Nest",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "named-location-mapped",
+      "targetKeys": [
+        "Egg (Mirrorback)/14645"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Monsters/Egg (Ruptura)/Morytania Spider Nest",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "named-location-mapped",
+      "targetKeys": [
+        "Egg (Ruptura)/14645"
+      ]
     },
     {
       "category": "taskUnlocks",
@@ -232056,6 +231673,16 @@
     },
     {
       "category": "taskUnlocks",
+      "sourceKey": "Monsters/Mirrorback Araxyte/Morytania Spider Nest",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "named-location-mapped",
+      "targetKeys": [
+        "Mirrorback Araxyte/14645"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
       "sourceKey": "Monsters/Mogre (Sailing)/11824-W1",
       "terminal": false,
       "disposition": "normalized",
@@ -232424,6 +232051,16 @@
       "reason": "named-location-mapped",
       "targetKeys": [
         "Rune dragon/14142"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Monsters/Ruptura Araxyte/Morytania Spider Nest",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "named-location-mapped",
+      "targetKeys": [
+        "Ruptura Araxyte/14645"
       ]
     },
     {
@@ -233248,6 +232885,26 @@
     },
     {
       "category": "taskUnlocks",
+      "sourceKey": "NPCs/Black Honey Buzzard/13108-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "Black Honey Buzzard/13108"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "NPCs/Black Honey Buzzard/13109-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "Black Honey Buzzard/13109"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
       "sourceKey": "NPCs/Guildmaster Jane/4922",
       "terminal": true,
       "disposition": "imported",
@@ -233267,6 +232924,16 @@
         "Farming level 45"
       ],
       "detail": "Access the Farming Guild#Beginner tier"
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "NPCs/Honey Buzzard/13108-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "Honey Buzzard/13108"
+      ]
     },
     {
       "category": "taskUnlocks",
@@ -233506,6 +233173,26 @@
       "reason": "subarea-suffix-collapsed",
       "targetKeys": [
         "Shipwright Steve/11058"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "NPCs/Swarm of killer wasps/13108-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "Swarm of killer wasps/13108"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "NPCs/Swarm of wasps/13108-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "Swarm of wasps/13108"
       ]
     },
     {
@@ -234081,6 +233768,26 @@
       "disposition": "normalized",
       "reason": "subarea-suffix-collapsed",
       "targetKeys": []
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Objects/Display case#30/12853-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "variant-name-cleaned",
+      "targetKeys": [
+        "Display case/12853"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Objects/Equipment crate/13108-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "Equipment crate/13108"
+      ]
     },
     {
       "category": "taskUnlocks",
@@ -235910,6 +235617,16 @@
     },
     {
       "category": "taskUnlocks",
+      "sourceKey": "Shops/Bea's Hunter Gear/13108-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": [
+        "Bea's Hunter Gear/13108"
+      ]
+    },
+    {
+      "category": "taskUnlocks",
       "sourceKey": "Shops/Blades by Urbi./13099-1",
       "terminal": true,
       "disposition": "normalized",
@@ -237045,23 +236762,6 @@
     },
     {
       "category": "taskUnlocks",
-      "sourceKey": "Shops/Leagues Reward Shop/12850-1",
-      "terminal": false,
-      "disposition": "normalized",
-      "reason": "reviewed-requirement-rewritten",
-      "targetKeys": [],
-      "detail": "F2P Only"
-    },
-    {
-      "category": "taskUnlocks",
-      "sourceKey": "Shops/Leagues Reward Shop/12850-1",
-      "terminal": true,
-      "disposition": "normalized",
-      "reason": "subarea-suffix-collapsed",
-      "targetKeys": []
-    },
-    {
-      "category": "taskUnlocks",
       "sourceKey": "Shops/Legends Guild General Store./10804-1",
       "terminal": true,
       "disposition": "normalized",
@@ -237648,6 +237348,23 @@
       "targetKeys": [
         "The Lighthouse Store/10040"
       ]
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Shops/The Sheared Ram^Cider/12850-1",
+      "terminal": false,
+      "disposition": "normalized",
+      "reason": "reviewed-requirement-rewritten",
+      "targetKeys": [],
+      "detail": "F2P Only"
+    },
+    {
+      "category": "taskUnlocks",
+      "sourceKey": "Shops/The Sheared Ram^Cider/12850-1",
+      "terminal": true,
+      "disposition": "normalized",
+      "reason": "subarea-suffix-collapsed",
+      "targetKeys": []
     },
     {
       "category": "taskUnlocks",

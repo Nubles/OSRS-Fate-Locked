@@ -4802,7 +4802,7 @@
   },
   "48,138": {
    "kind": "interior",
-   "name": "Gryphons (dungeon)",
+   "name": "Gryphon Caves",
    "entrances": [
     "48,38"
    ]
@@ -4820,10 +4820,6 @@
    "entrances": [
     "48,49"
    ]
-  },
-  "48,148": {
-   "kind": "interior",
-   "entrances": []
   },
   "48,149": {
    "kind": "interior",
@@ -5176,7 +5172,7 @@
   },
   "50,137": {
    "kind": "interior",
-   "name": "Gryphons (dungeon) · Task-only",
+   "name": "Gryphon Caves · Task-only",
    "entrances": [
     "50,37"
    ]
@@ -5818,6 +5814,7 @@
   },
   "53,154": {
    "kind": "interior",
+   "name": "Paterdomus Temple basement",
    "entrances": [
     "53,54"
    ]
@@ -5961,7 +5958,7 @@
   },
   "55,162": {
    "kind": "interior",
-   "name": "Lithkren Vault",
+   "name": "Lithkren Vault · Entrance",
    "entrances": [
     "55,62"
    ]

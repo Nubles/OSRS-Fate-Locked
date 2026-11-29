@@ -8,9 +8,6 @@ import { COLLECTION_LOG_DATA } from '../data/collectionLogData';
 import { Search, CheckCircle2, Lock, ListFilter, TrendingUp } from 'lucide-react';
 import { Coins } from './OsrsIcon';
 import { WikiIcon } from './WikiIcon';
-import { DropSource } from '../types';
-import { DROP_RATES } from '../constants';
-import { failureFateForSource } from '../config/economy';
 import { FixedSizeGrid as Grid } from 'react-window';
 import { wikiService } from '../services/WikiService';
 import { priceService } from '../services/PriceService';
@@ -74,7 +71,7 @@ const Cell = ({ columnIndex, rowIndex, style, data }: any) => {
            group relative flex flex-col items-center justify-center p-1 rounded transition-all duration-200 cursor-pointer h-full border border-transparent
            ${isHighlighted ? 'bg-white/10 ring-1 ring-[#ff981f]' : 'hover:bg-white/5 hover:border-[#ff981f]/30'}
          `}
-         title={`${item.name} ${needsReview ? '(Saved identity needs review)' : isUnlocked ? `(x${count})` : '(Locked)'}`}
+         title={needsReview ? `${item.name} (saved identity needs review)` : `Log a drop of ${item.name} and roll for a Key (${count} logged).`}
        >
          <button type="button" disabled={needsReview} aria-label={`Log ${item.name}${count ? ` (owned ${count})` : ''}`} onClick={(e) => handleItemClick(e, item.id, item.name)} className="absolute inset-0 z-10 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400" />
          <div className="relative w-10 h-10 flex items-center justify-center">
@@ -111,7 +108,7 @@ const Cell = ({ columnIndex, rowIndex, style, data }: any) => {
  * the OSRS layout so both read the same items, counts and click handler.
  */
 export const useCollectionLogModel = (searchTerm: string, opts?: { showReachDefault?: boolean }) => {
-  const { unlocks: savedUnlocks, collectionLogIdentity, logCollectionItem, rollForKey } = useGame();
+  const { unlocks: savedUnlocks, collectionLogIdentity, logCollectionItem } = useGame();
   const identityReview = useMemo(() => collectionIdentityReview(savedUnlocks.collectionLog, collectionLogIdentity ? [] : collectionLogSync.legacyMappings(), COLLECTION_LOG_DATA, collectionLogIdentity), [savedUnlocks.collectionLog, collectionLogIdentity]);
   // One item fills every page that lists it, so both layouts read the log through its shared slots.
   const unlocks = useMemo(() => ({ ...savedUnlocks, collectionLog: withSharedSlots(Object.fromEntries(Object.entries(savedUnlocks.collectionLog).filter(([id]) => !identityReview.blockedIds.has(Number(id)))), identityReview.blockedIds) }), [savedUnlocks, identityReview]);
@@ -193,12 +190,9 @@ export const useCollectionLogModel = (searchTerm: string, opts?: { showReachDefa
 
   const handleItemClick = (e: React.MouseEvent, itemId: number, itemName: string) => {
     if (identityReview.blockedIds.has(itemId)) return;
-    const isNewUnlock = !unlocks.collectionLog[itemId];
-    if (!isNewUnlock) { logCollectionItem(itemId); return; }
     const { clientX, clientY } = e;
     confirmThen(`Log ${itemName} and roll for a Key?`, () => {
-      logCollectionItem(itemId);
-      rollForKey(`Col. Log: ${itemName}`, DROP_RATES[DropSource.COLLECTION_LOG], failureFateForSource(DropSource.COLLECTION_LOG), clientX, clientY);
+      logCollectionItem(itemId, itemName, clientX, clientY);
     });
   };
 

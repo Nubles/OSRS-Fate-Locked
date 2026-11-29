@@ -779,7 +779,7 @@ const ClassicActionSection: React.FC = () => {
             icon={<BookOpen className="w-3.5 h-3.5 text-amber-600" />}
             label="Collection Log"
             accent="text-amber-500"
-            desc={<>Log new unique items in the <span className="text-amber-200">Collection Log Tab</span> to roll.</>}
+            desc={<>Log each drop, including repeats, in the <span className="text-amber-200">Collection Log tab</span> to roll.</>}
             rate={`${collectionRate}% Drop Chance`}
             badge="bg-amber-900/20 border-amber-900/30 text-amber-400"
           />

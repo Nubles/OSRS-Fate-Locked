@@ -366,6 +366,7 @@ export const CHUNK_NAMES: Readonly<Record<string, string>> = {
   "43,58": "Mountain Slope South",
   "43,59": "Mountain Slope North",
   "43,60": "Trollweiss Mountain",
+  "43,62": "The Graveyard",
   "44,36": "Last Light",
   "44,45": "Central Kharazi Jungle",
   "44,46": "Shilo Village",

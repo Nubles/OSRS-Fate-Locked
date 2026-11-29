@@ -26,6 +26,9 @@ export const profileDiscordKey = (storageKey: string): string =>
 export const profileOnlineBackupKey = (storageKey: string): string =>
   `${storageKey}__onlineBackup`;
 
+export const profileBackupRequestKey = (storageKey: string): string =>
+  `${storageKey}__backupRequest`;
+
 /** This browser's shared-progress record for a run: its id, write token and whether it publishes. */
 export const profileProgressShareKey = (storageKey: string): string =>
   `${storageKey}__progressShare`;
@@ -187,6 +190,7 @@ export const profileOwnedKeys = (profileId: string): readonly string[] => {
     profileDiscordCursorKey(storageKey),
     profileRestoreCountKey(storageKey),
     profileOnlineBackupKey(storageKey),
+    profileBackupRequestKey(storageKey),
     profileProgressShareKey(storageKey),
     profileFeatureSeenKey(profileId),
     writerLeaseKey(storageKey),

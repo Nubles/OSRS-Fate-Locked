@@ -20,6 +20,10 @@ export interface ProgressShareRecord {
   token: string;
   /** Whether this browser publishes progress for the run. */
   enabled: boolean;
+  /** Stop sharing has been requested locally and still needs a relay acknowledgement. */
+  stopPending?: boolean;
+  /** Expiry confirmed by the relay after it removed the summary. */
+  reservedUntil?: number | null;
   /**
    * Whether the published summary is a public Adventurer's Log: then anyone
    * with the run's #/log/<id> link can read it, map included.
@@ -54,7 +58,10 @@ export const readProgressShare = (storageKey: string): ProgressShareRecord | nul
         id: parsed.id,
         token: parsed.token,
         enabled: parsed.enabled === true,
-        ...(parsed.publicLog === true ? { publicLog: true } : {}),
+        ...(parsed.enabled === true && parsed.publicLog === true ? { publicLog: true } : {}),
+        ...(parsed.enabled === false && parsed.stopPending === true ? { stopPending: true } : {}),
+        ...(parsed.enabled === false && (parsed.reservedUntil === null || Number.isFinite(parsed.reservedUntil))
+          ? { reservedUntil: parsed.reservedUntil } : {}),
       };
     }
   } catch {

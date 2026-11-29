@@ -5,7 +5,10 @@ import { relaySync } from '../services/relaySync';
 import { backupRun } from '../utils/onlineBackup';
 import {
   ONLINE_BACKUP_EVENT,
+  finishBackupRequest,
+  readBackupRequest,
   readOnlineBackupRecord,
+  receiveBackupStorageEvent,
   type OnlineBackupEventDetail,
 } from '../utils/onlineBackupRecord';
 
@@ -53,7 +56,7 @@ export const OnlineBackupDriver: React.FC = () => {
   } = useGame();
   const { storageKeyForActiveProfile: storageKey } = useProfiles();
   const timer = useRef<number | null>(null);
-  const running = useRef(false);
+  const running = useRef<AbortSignal | null>(null);
   const session = useRef<AbortController | null>(null);
   const retryStreak = useRef(0);
   const exportRef = useRef(getExportData);
@@ -77,8 +80,9 @@ export const OnlineBackupDriver: React.FC = () => {
 
   runRef.current = async (force: boolean, replace = false) => {
     const signal = session.current?.signal;
-    if (running.current || ownerRef.current !== 'owner' || !signal || signal.aborted) return;
-    running.current = true;
+    if (!signal || signal.aborted || running.current === signal || ownerRef.current !== 'owner') return;
+    const request = readBackupRequest(storageKey);
+    running.current = signal;
     try {
       // A held upload (another or a longer run is backed up) waits for the
       // player's "Replace it" in the Online backup tab; see backupRun.
@@ -86,13 +90,21 @@ export const OnlineBackupDriver: React.FC = () => {
         storageKey,
         exportRef.current(),
         relaySync.base(),
-        { force, replace, signal },
+        { force: force || request !== null, replace, signal },
       );
       if (signal.aborted) return;
       if (outcome.kind === 'retry') schedule(nextRetryDelay(outcome.afterMs, retryStreak.current++));
-      else retryStreak.current = 0;
+      else {
+        retryStreak.current = 0;
+        if (request) finishBackupRequest(storageKey, request);
+      }
     } finally {
-      running.current = false;
+      if (running.current === signal) running.current = null;
+      const latest = readBackupRequest(storageKey);
+      if (!signal.aborted && latest && latest !== request) {
+        clearTimer();
+        void runRef.current(true);
+      }
     }
   };
 
@@ -111,8 +123,13 @@ export const OnlineBackupDriver: React.FC = () => {
       clearTimer();
       void runRef.current(true, detail.action === 'replace');
     };
+    const onStorage = (event: StorageEvent) => receiveBackupStorageEvent(storageKey, event);
     window.addEventListener(ONLINE_BACKUP_EVENT, onRequest);
-    return () => window.removeEventListener(ONLINE_BACKUP_EVENT, onRequest);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(ONLINE_BACKUP_EVENT, onRequest);
+      window.removeEventListener('storage', onStorage);
+    };
   }, [storageKey, clearTimer]);
 
   // Leaving the page with a change waiting: send it now, unless one went lately.
@@ -134,6 +151,10 @@ export const OnlineBackupDriver: React.FC = () => {
     if (saveOwnershipStatus !== 'owner') return;
     const active = new AbortController();
     session.current = active;
+    if (readBackupRequest(storageKey)) {
+      clearTimer();
+      void runRef.current(true);
+    }
     return () => {
       active.abort();
       clearTimer();

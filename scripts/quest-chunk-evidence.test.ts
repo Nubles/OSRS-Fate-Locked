@@ -16,8 +16,8 @@ const restlessTask = (suffix: string) => evidence.quests.find(quest => quest.que
 
 describe('offline detailed ChunkPicker quest evidence', () => {
   it('retains every pinned task and BaseQuest group, including miniquests and completion records', () => {
-    expect(evidence.counts.quests).toBe(211);
-    expect(evidence.counts.tasks).toBe(2218);
+    expect(evidence.counts.quests).toBe(219);
+    expect(evidence.counts.tasks).toBe(2279);
     expect(evidence.quests.flatMap(quest => quest.tasks.map(task => task.sourceId)).sort())
       .toEqual(Object.keys(raw.challenges.Quest).sort());
     expect(evidence.quests.map(quest => quest.questId))

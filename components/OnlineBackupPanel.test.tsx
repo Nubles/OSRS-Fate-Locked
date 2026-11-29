@@ -16,6 +16,7 @@ const CODE = '0123456789ABCDEFGHJK';
 const WRITER = 'Wr'.repeat(11);
 
 const game = vi.hoisted(() => ({
+  saveOwnershipStatus: 'owner',
   importSave: vi.fn(async (_state: unknown) => ({ ok: true as const, warnings: [] })),
   history: [] as unknown[],
 }));
@@ -98,7 +99,7 @@ describe('OnlineBackupPanel', () => {
       promptAnsweredAt: expect.any(Number),
     });
     expect(requests.count()).toBe(1);
-    expect(screen.getByRole('status').textContent).toMatch(/Waiting for the first backup/);
+    expect(screen.getByRole('status').textContent).toMatch(/Backup requested/);
     requests.stop();
   });
 

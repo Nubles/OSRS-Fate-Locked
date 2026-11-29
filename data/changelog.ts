@@ -37,6 +37,23 @@ export interface ChangelogRelease {
  */
 export const CHANGELOG_RELEASES = [
   {
+    id: '2026-11-29-sharing-and-backups',
+    title: 'Repeat drops, sharing and backups',
+    date: '2026-11-29',
+    sections: {
+      balance: [
+        'Every Collection Log drop rolls for a Key at the usual 8% base chance, including repeats. Log repeat drops by hand on the Collection tab.',
+      ],
+      fixed: [
+        'Stop sharing pauses uploads. If you’re offline, keep this profile open or reopen it later to finish removing your shared progress.',
+        'After the relay confirms removal, this browser keeps your run link and Discord connection for 180 days. Cached public logs may take time to clear.',
+        'Back up now works from a second tab. The tab saving the run uploads its current progress, and both tabs show when the backup finishes.',
+        'The map includes the Fractured Archive raid rooms and the Grand Exchange Leagues shop. The raid bank, Prison chests and eastern Gryphon Caves check access.',
+        'The World map retries interrupted image loads. Discord remembers which release notes it has already announced.',
+      ],
+    },
+  },
+  {
     id: '2026-11-29-tracker-review',
     title: 'Gear, banks and safer saves',
     date: '2026-11-29',
@@ -104,7 +121,7 @@ export const CHANGELOG_RELEASES = [
         'Oracle search leaves out Collection Log counts held for identity review, including when an item appears on several pages.',
       ],
       balance: [
-        'A Collection Log item now rolls for a Key once, the first time you log it, not once for every page it’s on.',
+        'Every time you get a Collection Log item, you can roll for a Key again. A drop listed on several pages gives one roll.',
       ],
     },
   },
@@ -174,7 +191,7 @@ export const CHANGELOG_RELEASES = [
     date: '2026-11-23',
     sections: {
       fixed: [
-        'Stop sharing removes your public summary immediately. Share again from the same browser within 180 days to keep your run link and Discord connection.',
+        'Stop sharing retries in this profile. After the relay confirms removal, this browser keeps your run and Discord links for 180 days. Cached logs may linger.',
         'If the relay refuses your run’s link, the tracker now moves the run to a new link and tells you.',
       ],
     },
