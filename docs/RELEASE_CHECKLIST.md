@@ -25,7 +25,10 @@ separate operation.
    bullet, no backstory, six bullets at most. The app keeps every entry in
    What's New. When a Pages deployment adds entries, the tracker sends one
    summary to Discord's #updates channel. Publishing a GitHub Release for the
-   same update requires no separate announcement. `data/changelog.test.ts`
+   same update requires no separate announcement. The
+   `automation/discord-delivery` branch records the last confirmed deployment.
+   If delivery is interrupted, rerun the announcement job. It resumes the
+   pending summary before handling newer releases. `data/changelog.test.ts`
    checks the limits on entries dated from 10 October 2026.
 3. Run the full test suite.
 4. Run the TypeScript check.
