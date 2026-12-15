@@ -61,7 +61,7 @@ const ItemImage = ({ name, size = 'md', qty }: { name: string, size?: 'sm' | 'md
             ) : (
                  <Box size={iconSize} className="text-gray-600" />
             )}
-            {qty && qty > 1 && (
+            {qty !== undefined && qty > 1 && (
                 <div className="absolute -top-1 -right-1 bg-yellow-600 text-white text-[9px] font-bold px-1 rounded-sm shadow-sm leading-tight border border-black z-10">
                     {qty >= 1000 ? `${(qty/1000).toFixed(0)}k` : qty}
                 </div>
@@ -660,7 +660,9 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
                                             {entry.source.inputs && Object.keys(entry.source.inputs).length > 0 && (
                                                 <div className="mt-4 pt-3 border-t border-white/5">
                                                     <div className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2 flex items-center gap-1.5">
-                                                        <Hammer size={10} /> {entry.source.variableHarvest ? 'Inputs per planting (harvest varies)' : `Requirements for ${targetQty} items (${opsRequired} actions)`}
+                                                        <Hammer size={10} /> {entry.source.variableHarvest
+                                                            ? 'Inputs per planting (harvest varies)'
+                                                            : `Requirements for ${targetQty} ${targetQty === 1 ? 'item' : 'items'} (${opsRequired} ${opsRequired === 1 ? 'action' : 'actions'})`}
                                                     </div>
                                                     <div className="flex flex-wrap gap-2">
                                                         {Object.entries(entry.source.inputs).map(([inputName, inputQty], i) => {
@@ -683,7 +685,7 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
                                                                     {inputName === 'Coins' ? (
                                                                         <div className="w-6 h-6 flex items-center justify-center bg-yellow-900/20 rounded-full border border-yellow-500/20"><Coins size={12} className="text-yellow-400" /></div>
                                                                     ) : (
-                                                                        <ItemImage name={inputName} size="sm" qty={0} />
+                                                                        <ItemImage name={inputName} size="sm" />
                                                                     )}
                                                                     <div className="flex flex-col items-start leading-none">
                                                                         <span>{inputName}</span>

@@ -20,6 +20,22 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it('shows the key cost without an extra zero and updates it at the next chest opening', () => {
+  localStorage.setItem(resourcePlanningKey('inventory', game.runId), JSON.stringify({ 'Sinister Key': 1 }));
+  render(<SupplyChainCalculator onClose={() => {}} initialQuery="Grimy Ranarr Weed" />);
+  const target = screen.getByRole('spinbutton', { name: 'Target quantity' });
+  const key = screen.getByText('Sinister Key').closest('button')!;
+  expect(key.textContent).toBe('Sinister Keyx1');
+  expect(screen.getByText('Requirements for 1 item (1 action)')).toBeTruthy();
+  fireEvent.change(target, { target: { value: '3' } });
+  expect(screen.getByText('Requirements for 3 items (1 action)')).toBeTruthy();
+  expect(screen.queryByText('Ingredient: Sinister Key')).toBeNull();
+  fireEvent.change(target, { target: { value: '4' } });
+  expect(screen.getByText('Requirements for 4 items (2 actions)')).toBeTruthy();
+  expect(key.textContent).toBe('Sinister Keyx2');
+  expect(screen.getAllByText('Ingredient: Sinister Key').length).toBeGreaterThan(0);
+});
+
 it('limits a confirmed planting alternative to the open planning session', () => {
   localStorage.setItem(resourcePlanningKey('inventory', game.runId), JSON.stringify({ Spade: 1, 'Guam Seed': 1 }));
   const open = () => render(<SupplyChainCalculator onClose={() => {}} initialQuery="Grimy Guam Leaf" />);
