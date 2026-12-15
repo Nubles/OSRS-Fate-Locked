@@ -86,7 +86,7 @@ describe('resource availability repairs', () => {
 
   it('keeps unknown enrichment closed and centralizes the spectre Slayer gate', () => {
     const state = fresh(); state.unlocks.regions.push('Morytania');
-    for (const item of ['Kwuarm', 'Ranarr Weed']) expect(route(item, 'Aberrant Spectre', state).status.missing).toContain('Skill Locked: Slayer');
+    for (const item of ['Grimy Kwuarm', 'Grimy Ranarr Weed']) expect(route(item, 'Aberrant Spectre', state).status.missing).toContain('Skill Locked: Slayer');
     const name = fixture('__unverified', [{ type: 'DROP', name: 'Unknown', regions: ['Any'], requirementsUnverified: true }]);
     expect(route(name, 'Unknown', state).status.isAvailable).toBe(false);
   });
@@ -110,7 +110,8 @@ describe('fact-checked resource and quantity repairs', () => {
 
   it('retains real Mixology geography while allowing regular potion mixing anywhere with owned supplies', () => {
     expect(RESOURCE_MAP.Aldarium[0].regions).toEqual(['Varlamore']);
-    expect(RESOURCE_MAP.Huasca[0].skills).toEqual({ Farming: 65, Herblore: 58 });
+    expect(RESOURCE_MAP['Grimy Huasca'][0].skills).toEqual({ Farming: 65 });
+    expect(RESOURCE_MAP.Huasca[0]).toMatchObject({ skills: { Herblore: 58 }, inputs: { 'Grimy Huasca': 1 } });
     const state = fresh(); state.unlocks.skills.Herblore = 6; state.unlocks.levels.Herblore = 58; state.unlocks.quests.push('Druidic Ritual');
     expect(route('Prayer Regeneration Potion', 'Herblore', state, { Huasca: 1, Aldarium: 1, 'Vial of Water': 1 }).status.isAvailable).toBe(true);
   });
@@ -133,9 +134,9 @@ describe('fact-checked resource and quantity repairs', () => {
 
   it('makes enough three-dose mixes for four four-dose stamina and super-combat bottles', () => {
     const stamina = raw('Stamina Potion', 4);
-    expect(stamina.Avantoe).toBe(6); expect(stamina['Mort Myre Fungus']).toBe(6); expect(stamina['Amylase Crystal']).toBe(16);
+    expect(stamina['Grimy Avantoe']).toBe(6); expect(stamina['Mort Myre Fungus']).toBe(6); expect(stamina['Amylase Crystal']).toBe(16);
     const combat = raw('Super Combat Potion', 4);
-    expect(combat['Irit Leaf']).toBe(6); expect(combat.Kwuarm).toBe(6); expect(combat.Cadantine).toBe(6); expect(combat.Torstol).toBe(4);
+    expect(combat['Grimy Irit Leaf']).toBe(6); expect(combat['Grimy Kwuarm']).toBe(6); expect(combat['Grimy Cadantine']).toBe(6); expect(combat['Grimy Torstol']).toBe(4);
     expect(raw('Divine Super Combat Potion', 4)['Crystal Shard']).toBe(2); // 16 dust, 10 per shard
     expect(RESOURCE_MAP['Divine Ranging Potion'][0].inputs?.['Crystal Dust']).toBe(3);
     expect(RESOURCE_MAP['Divine Super Combat Potion'][0].inputs?.['Crystal Dust']).toBe(4);
@@ -157,8 +158,8 @@ describe('fact-checked resource and quantity repairs', () => {
   });
 
   it('retains raw targets in single and mixed plans', () => {
-    expect(flattenMultiBreakdown({ 'Ranarr Weed': 10, 'Dragon Bones': 20 })).toEqual([{ item: 'Dragon Bones', qty: 20 }, { item: 'Ranarr Weed', qty: 10 }]);
+    expect(flattenMultiBreakdown({ 'Ranarr Weed': 10, 'Dragon Bones': 20 })).toEqual([{ item: 'Dragon Bones', qty: 20 }, { item: 'Grimy Ranarr Weed', qty: 10 }]);
     const mixed = flattenMultiBreakdown({ 'Ranarr Weed': 10, 'Prayer Potion': 2 });
-    expect(mixed.find(row => row.item === 'Ranarr Weed')?.qty).toBe(12);
+    expect(mixed.find(row => row.item === 'Grimy Ranarr Weed')?.qty).toBe(12);
   });
 });

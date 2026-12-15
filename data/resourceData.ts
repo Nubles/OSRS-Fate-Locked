@@ -1,3 +1,4 @@
+import { HERB_PATCH_AREAS } from './resourceFacilities';
 
 import { DropSource, TableType } from '../types';
 import { ENRICHED_SOURCES } from './resourceEnrichment';
@@ -20,6 +21,9 @@ export interface ResourceSource {
   /** These resources cannot be taken out of the named activity. */
   localOnly?: string;
   requirementsUnverified?: boolean;
+  facility?: 'Herb patch' | 'Sinister chest';
+  /** One seed is used per planting. Harvest size cannot be predicted. */
+  variableHarvest?: boolean;
   manualRequirements?: string[];
   type: SourceType;
   name: string; // e.g. "Chaos Druid", "Farming Patch", "General Store"
@@ -137,58 +141,107 @@ export const RESOURCE_ENTITY_SKILLS: Readonly<Record<string, Record<string, numb
   'Aberrant Spectre': { Slayer: 60 },
 };
 
+const herbPatch = (seed: string, level: number): ResourceSource => ({
+  type: 'SKILL', name: 'Herb Patch', facility: 'Herb patch',
+  regions: Object.values(HERB_PATCH_AREAS),
+  unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: { Farming: level },
+  inputs: { [seed]: 1, Spade: 0 }, variableHarvest: true,
+  notes: 'One seed per planting. Use a seed dibber or complete Barbarian Farming training. Harvest size varies.',
+});
+
+// Shops stocking both a spade and seed dibber. Keep the names aligned with the chunk map.
+const plantingTools = (): ResourceSource[] => [
+  ["Sarah's Farming shop", 'Falador'], ["Richard's Farming shop", 'East Ardougne'],
+  ["Vanessa's Farming shop", 'Catherby'], ["Alice's Farming shop", 'Port Phasmatys'],
+  ["Agelus' Farm Shop", 'Civitas illa Fortis'],
+].map(([name, area]) => ({ type: 'SHOP', name, regions: [area], merchantCategory: 'Farming Shops' }));
+
+// OSRS Wiki Master Farmer, oldid 15374899. Huasca seed has its own sources.
+const farmerSeed = (): ResourceSource[] => [{
+  type: 'PICKPOCKET', name: 'Master Farmer', regions: ['Misthalin', 'Kandarin', 'Hosidius', 'Farming Guild', 'Varlamore'], skills: { Thieving: 38 },
+}];
+
+// OSRS Wiki Sinister chest, oldid 15289829 and Sinister key, oldid 15205970.
+const sinisterChest = (yieldPerKey: number): ResourceSource => ({
+  type: 'MINIGAME', name: 'Sinister Chest', facility: 'Sinister chest', regions: ['Yanille'],
+  inputs: { 'Sinister Key': 1 }, skills: { Agility: 49 }, outputYield: yieldPerKey,
+  notes: 'One key per opening in Yanille Agility Dungeon. A knife from Lumbridge works for the northern entrance. Herbs are noted.',
+});
+
+const cleanHerb = (grimy: string, level: number): ResourceSource[] => [
+  { type: 'SKILL', name: 'Clean herb', regions: ['Any'], skills: { Herblore: level }, inputs: { [grimy]: 1 } },
+  { type: 'MERCHANT', name: 'Zahur', regions: ['Nardah'], inputs: { [grimy]: 1, Coins: 200 }, notes: '200 coins per unnoted herb. Desert Hard Diary also permits noted herbs.' },
+];
+
 export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   // --- HERBS ---
-  'Ranarr Weed': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Falador', 'Catherby', 'East Ardougne', 'Port Phasmatys', 'Hosidius', 'Farming Guild', 'Weiss', 'Harmony Island', 'Civitas illa Fortis'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: { 'Farming': 32 }, notes: 'Requires Seeds', outputYield: 8 }, 
+  'Grimy Ranarr Weed': [
+    herbPatch('Ranarr Seed', 32),
     { type: 'DROP', name: 'Chaos Druid', regions: ['Misthalin', 'Kandarin', 'Wilderness', 'Morytania'], notes: 'Edgeville Dungeon / Yanille / Wildy' },
     { type: 'DROP', name: 'Aberrant Spectre', regions: ['Morytania', 'Kandarin', 'Kourend & Kebos'], skills: { 'Slayer': 60 }, notes: 'Slayer Tower / Catacombs' },
     { type: 'DROP', name: 'Flesh Crawler', regions: ['Misthalin'], notes: 'Stronghold of Security' },
-    { type: 'MINIGAME', name: 'Sinister Chest', regions: ['Kandarin'], skills: {'Agility': 40}, notes: 'Requires Sinister Key' }
+    sinisterChest(3)
   ],
-  'Snapdragon': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Falador', 'Catherby', 'East Ardougne', 'Port Phasmatys', 'Hosidius', 'Farming Guild', 'Weiss', 'Harmony Island', 'Civitas illa Fortis'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: { 'Farming': 62 }, notes: 'Requires Seeds', outputYield: 8 },
-    { type: 'DROP', name: 'Zulrah', regions: ['Tirannwn'], unlockId: 'Zulrah', notes: 'Boss Drop' },
+  'Ranarr Weed': cleanHerb('Grimy Ranarr Weed', 25),
+  'Grimy Snapdragon': [
+    herbPatch('Snapdragon Seed', 62),
     { type: 'DROP', name: 'Hydra', regions: ['Kourend & Kebos'], skills: {'Slayer': 95}, notes: 'Karuulm Dungeon' }
   ],
-  'Torstol': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Falador', 'Catherby', 'East Ardougne', 'Port Phasmatys', 'Hosidius', 'Farming Guild', 'Weiss', 'Harmony Island', 'Civitas illa Fortis'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: { 'Farming': 85 }, notes: 'Requires Seeds', outputYield: 8 },
-    { type: 'MINIGAME', name: 'Sinister Chest', regions: ['Kandarin'], skills: {'Agility': 40}, notes: 'Guaranteed Drop' }
+  'Snapdragon': [
+    ...cleanHerb('Grimy Snapdragon', 59),
+    { type: 'DROP', name: 'Zulrah', regions: ['Tirannwn'], unlockId: 'Zulrah', notes: 'Boss Drop' }
   ],
-  'Irit Leaf': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: {'Farming': 44}, notes: 'Seed required', outputYield: 8 },
+  'Grimy Torstol': [
+    herbPatch('Torstol Seed', 85),
+    sinisterChest(1)
+  ],
+  'Torstol': cleanHerb('Grimy Torstol', 75),
+  'Grimy Irit Leaf': [
+    herbPatch('Irit Seed', 44),
+    sinisterChest(1),
     { type: 'DROP', name: 'Chaos Druid', regions: ['Misthalin', 'Kandarin', 'Morytania'] },
     { type: 'DROP', name: 'Moss Giant', regions: ['Any'], notes: 'Common drop' }
   ],
-  'Kwuarm': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: {'Farming': 56}, notes: 'Seed required', outputYield: 8 },
+  'Irit Leaf': cleanHerb('Grimy Irit Leaf', 40),
+  'Grimy Kwuarm': [
+    herbPatch('Kwuarm Seed', 56),
+    sinisterChest(1),
     { type: 'DROP', name: 'Aberrant Spectre', regions: ['Morytania', 'Kandarin'] },
     { type: 'DROP', name: 'Wyrm', regions: ['Kourend & Kebos'], skills: {'Slayer': 62} }
   ],
-  'Cadantine': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: {'Farming': 67}, notes: 'Seed required', outputYield: 8 },
+  'Kwuarm': cleanHerb('Grimy Kwuarm', 54),
+  'Grimy Cadantine': [
+    herbPatch('Cadantine Seed', 67),
     { type: 'DROP', name: 'Greater Nechryael', regions: ['Kourend & Kebos', 'Wilderness'], skills: {'Slayer': 80} }
   ],
-  'Dwarf Weed': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: {'Farming': 79}, notes: 'Seed required', outputYield: 8 },
+  'Cadantine': cleanHerb('Grimy Cadantine', 65),
+  'Grimy Dwarf Weed': [
+    herbPatch('Dwarf Weed Seed', 79),
     { type: 'DROP', name: 'Kurask', regions: ['Fremennik'], skills: {'Slayer': 70} },
     { type: 'DROP', name: 'Kurask', regions: ['Tirannwn'], skills: {'Slayer': 70}, quests: ['Song of the Elves'], notes: 'Iorwerth Dungeon' }
   ],
-  'Toadflax': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: {'Farming': 38}, notes: 'Seed required', outputYield: 8 }
+  'Dwarf Weed': cleanHerb('Grimy Dwarf Weed', 70),
+  'Grimy Toadflax': [
+    herbPatch('Toadflax Seed', 38)
   ],
-  'Avantoe': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: {'Farming': 50}, notes: 'Seed required', outputYield: 8 },
+  'Toadflax': cleanHerb('Grimy Toadflax', 30),
+  'Grimy Avantoe': [
+    herbPatch('Avantoe Seed', 50),
+    sinisterChest(1),
     { type: 'DROP', name: 'Chaos Druid', regions: ['Misthalin', 'Kandarin', 'Morytania'] },
     { type: 'DROP', name: 'Turoth', regions: ['Fremennik'], skills: {'Slayer': 55} }
   ],
-  'Lantadyme': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: {'Farming': 73}, notes: 'Seed required', outputYield: 8 }
+  'Avantoe': cleanHerb('Grimy Avantoe', 48),
+  'Grimy Lantadyme': [
+    herbPatch('Lantadyme Seed', 73)
   ],
-  'Harralander': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: {'Farming': 26}, notes: 'Seed required', outputYield: 8 },
+  'Lantadyme': cleanHerb('Grimy Lantadyme', 67),
+  'Grimy Harralander': [
+    herbPatch('Harralander Seed', 26),
+    sinisterChest(2),
     { type: 'DROP', name: 'Chaos Druid', regions: ['Misthalin', 'Kandarin', 'Morytania'] }
   ],
+  'Harralander': cleanHerb('Grimy Harralander', 20),
 
   // --- POTIONS ---
   'Prayer Potion': [
@@ -1452,8 +1505,9 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
     { type: 'SPAWN', name: 'Ground Spawn', regions: ['Any'] }
   ],
   'Spade': [
-    { type: 'SHOP', name: 'General Store', regions: ['Any'] },
-    { type: 'SPAWN', name: 'Ground Spawn', regions: ['Any'], notes: 'Farming areas' }
+    ...plantingTools(),
+    { type: 'SHOP', name: 'Lumbridge General Store', regions: ['Lumbridge'], merchantCategory: 'General Stores' },
+    { type: 'SPAWN', name: 'Spade', regions: ['Varrock', 'Draynor Village', 'Falador', 'East Ardougne'], notes: 'Includes the upstairs spawn at Varrock General Store.' }
   ],
   'Pot': [
     { type: 'SHOP', name: 'General Store', regions: ['Any'] },
@@ -1469,6 +1523,26 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   ],
 
   // --- SEEDS ---
+  'Irit Seed': farmerSeed(),
+  'Kwuarm Seed': farmerSeed(),
+  'Cadantine Seed': farmerSeed(),
+  'Dwarf Weed Seed': farmerSeed(),
+  'Toadflax Seed': farmerSeed(),
+  'Avantoe Seed': farmerSeed(),
+  'Lantadyme Seed': farmerSeed(),
+  'Harralander Seed': farmerSeed(),
+  'Guam Seed': farmerSeed(),
+  'Marrentill Seed': farmerSeed(),
+  'Tarromin Seed': farmerSeed(),
+  'Huasca Seed': [
+    { type: 'DROP', name: 'The Hueycoatl', regions: ['Varlamore'], unlockId: 'The Hueycoatl' },
+    { type: 'DROP', name: 'Amoxliatl', regions: ['Varlamore'], unlockId: 'Amoxliatl' },
+  ],
+  'Sinister Key': [
+    { type: 'DROP', name: 'Chaos Fanatic', regions: ['Wilderness'], unlockId: 'Chaos Fanatic' },
+    { type: 'DROP', name: 'Salarin the Twisted', regions: ['Yanille'], facility: 'Sinister chest', skills: { Agility: 67 }, manualRequirements: ['Bring a strike spell or another effective damage source for Salarin'] },
+  ],
+  'Seed Dibber': plantingTools(),
   'Ranarr Seed': [
     { type: 'PICKPOCKET', name: 'Master Farmer', regions: ['Misthalin', 'Kandarin', 'Hosidius', 'Farming Guild', 'Varlamore'], skills: { 'Thieving': 38 }, rarity: 'Uncommon', notes: 'Draynor / Ardougne / Hosidius / Varlamore' },
     { type: 'DROP', name: 'Bird Nest (Wyson)', regions: ['Asgarnia'], unlockId: 'Giant Mole', rarity: '4/684', notes: 'Wyson the gardener trades nests for mole skins and claws' }
@@ -2470,18 +2544,21 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   ],
 
   // --- LOW-LEVEL HERBS ---
-  'Guam Leaf': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: { 'Farming': 9 }, notes: 'Clean a Grimy guam leaf', outputYield: 8 },
-    { type: 'DROP', name: 'Common Monster', regions: ['Any'], notes: 'Low-level humanoids' }
+  'Grimy Guam Leaf': [
+    herbPatch('Guam Seed', 9),
+    { type: 'DROP', name: 'Man', regions: ['Any'] }
   ],
-  'Marrentill': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: { 'Farming': 14 }, notes: 'Clean a Grimy marrentill', outputYield: 8 },
-    { type: 'DROP', name: 'Common Monster', regions: ['Any'] }
+  'Guam Leaf': cleanHerb('Grimy Guam Leaf', 3),
+  'Grimy Marrentill': [
+    herbPatch('Marrentill Seed', 14),
+    { type: 'DROP', name: 'Man', regions: ['Any'] }
   ],
-  'Tarromin': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: { 'Farming': 19 }, notes: 'Clean a Grimy tarromin', outputYield: 8 },
-    { type: 'DROP', name: 'Common Monster', regions: ['Any'] }
+  'Marrentill': cleanHerb('Grimy Marrentill', 5),
+  'Grimy Tarromin': [
+    herbPatch('Tarromin Seed', 19),
+    { type: 'DROP', name: 'Man', regions: ['Any'] }
   ],
+  'Tarromin': cleanHerb('Grimy Tarromin', 11),
 
   // --- HERBLORE SECONDARIES ---
   'Dragon Scale Dust': [
@@ -2846,9 +2923,8 @@ export const RESOURCE_MAP: Record<string, ResourceSource[]> = {
   'Aldarium': [
     { type: 'MINIGAME', name: 'Mastering Mixology', regions: ['Varlamore'], unlockId: 'Mastering Mixology', notes: 'Buy from the reward shop with minigame points' }
   ],
-  'Huasca': [
-    { type: 'SKILL', name: 'Herb Patch', regions: ['Any'], unlockId: 'Herb', unlockTable: TableType.FARMING_LAYERS, skills: { Farming: 65, Herblore: 58 }, manualRequirements: ['Have a huasca seed and an accessible herb patch'], notes: 'Grow huasca from seeds and clean the harvested herb; not a Mastering Mixology reward' }
-  ],
+  'Grimy Huasca': [herbPatch('Huasca Seed', 65)],
+  'Huasca': cleanHerb('Grimy Huasca', 58),
   'Goading Potion': [
     { type: 'SKILL', name: 'Herblore', outputDoses: 3, regions: ['Any'], skills: { 'Herblore': 54 }, inputs: { 'Harralander': 1, 'Vial of Water': 1, 'Aldarium': 1 } }
   ],
@@ -2927,6 +3003,8 @@ export const RESOURCE_CATEGORIES: Record<string, string[]> = {
     'Guam Leaf', 'Marrentill', 'Tarromin', 'Harralander', 'Ranarr Weed',
     'Toadflax', 'Irit Leaf', 'Avantoe', 'Kwuarm', 'Snapdragon', 'Cadantine',
     'Lantadyme', 'Dwarf Weed', 'Torstol',
+    'Grimy Guam Leaf', 'Grimy Marrentill', 'Grimy Tarromin', 'Grimy Harralander', 'Grimy Ranarr Weed', 'Grimy Toadflax', 'Grimy Irit Leaf',
+    'Grimy Avantoe', 'Grimy Kwuarm', 'Grimy Snapdragon', 'Grimy Cadantine', 'Grimy Lantadyme', 'Grimy Dwarf Weed', 'Grimy Torstol', 'Grimy Huasca',
   ],
   'Potions': [
     'Prayer Potion', 'Super Attack', 'Super Strength', 'Super Defence',
@@ -3123,11 +3201,13 @@ export const RESOURCE_CATEGORIES: Record<string, string[]> = {
     'Thread', 'Needle',
   ],
   'Tools & Containers': [
-    'Chisel', 'Knife', 'Spade', 'Pot', 'Jug', 'Bucket', 'Vial',
+    'Seed Dibber', 'Sinister Key', 'Chisel', 'Knife', 'Spade', 'Pot', 'Jug', 'Bucket', 'Vial',
     'Dragon Axe', 'Dragon Harpoon', 'Amulet Mould', 'Ring Mould',
     'Necklace Mould', 'Bracelet Mould',
   ],
   'Seeds': [
+    'Irit Seed', 'Kwuarm Seed', 'Cadantine Seed', 'Dwarf Weed Seed', 'Toadflax Seed', 'Avantoe Seed',
+    'Lantadyme Seed', 'Harralander Seed', 'Guam Seed', 'Marrentill Seed', 'Tarromin Seed', 'Huasca Seed',
     'Ranarr Seed', 'Snapdragon Seed', 'Torstol Seed', 'Yew Seed', 'Magic Seed',
     'Bird Nest',
   ],

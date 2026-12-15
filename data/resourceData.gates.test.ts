@@ -130,7 +130,7 @@ describe('spawns behind a quest (resource-a.d4[1])', () => {
   const cases = [
     ['Black Dragonhide', 'Black Dragon'],
     ['Dragon Bones', 'Black Dragon'],
-    ['Dwarf Weed', 'Kurask'],
+    ['Grimy Dwarf Weed', 'Kurask'],
     ['White Berries', 'Kurask'],
     ['Flax', 'Kurask'],
     ['Nature Rune', 'Kurask'],

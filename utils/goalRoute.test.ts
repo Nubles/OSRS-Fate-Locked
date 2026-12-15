@@ -217,10 +217,13 @@ describe('buildGoalRoute — quest and engine-item goals', () => {
   });
 
   it('routes Resource Engine items through their sources', () => {
-    const route = buildGoalRoute('Ranarr Weed', stateWith())!;
+    const route = buildGoalRoute('Grimy Ranarr Weed', stateWith())!;
     expect(route.kind).toBe('engine-item');
     expect(route.sources.length).toBeGreaterThan(0);
     expect(route.sources.some(s => s.name === 'Chaos Druid')).toBe(true);
+    const clean = buildGoalRoute('Ranarr Weed', stateWith())!;
+    expect(clean.sources.some(s => s.name === 'Clean herb')).toBe(true);
+    expect(clean.sources.some(s => s.name === 'Zahur')).toBe(true);
   });
 
   it('returns null for unknown goals', () => {

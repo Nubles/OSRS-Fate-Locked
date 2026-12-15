@@ -30,8 +30,8 @@ const state = (mode: 'vanilla' | 'chunked', patch: Partial<GameState['unlocks']>
   };
   return base;
 };
-const route = (item: string, source: string, gs: GameState) => {
-  const row = calculateSupplyChain(item, gs)!.sources.find(entry => entry.source.name === source && !entry.source.requirementsUnverified);
+const route = (item: string, source: string, gs: GameState, owned: Record<string, number> = {}) => {
+  const row = calculateSupplyChain(item, gs, owned)!.sources.find(entry => entry.source.name === source && !entry.source.requirementsUnverified);
   expect(row, `${item} <- ${source}`).toBeDefined();
   return row!.status;
 };
@@ -113,19 +113,29 @@ describe('every shop row has a merchant category', () => {
 });
 
 describe('patch crops need the farming patch', () => {
+  const supplies = { 'Guam Seed': 1, 'Seed Dibber': 1, Spade: 1 };
+  it('requires a spade source and a dibber or training, even with a seed at a patch', () => {
+    const gs = state('chunked', { chunks: ['47,51'], farming: ['Herb'], merchants: [] });
+    const seed = { 'Guam Seed': 1 };
+    const plant = () => route('Grimy Guam Leaf', 'Herb Patch', gs, seed);
+    expect(plant().missing).toContain('Ingredient: Spade');
+    expect(plant().confirmations?.join()).toContain('Barbarian Farming');
+    gs.unlocks.merchants = ['Farming Shops'];
+    expect(plant().isAvailable).toBe(true);
+  });
   it('a herb patch route needs the Herb patch unlock', () => {
     const gs = state('vanilla', { regions: ['Asgarnia', 'Falador'], farming: [] });
-    expect(route('Guam Leaf', 'Herb Patch', gs).missing).toContain('Unlock: Herb');
+    expect(route('Grimy Guam Leaf', 'Herb Patch', gs, supplies).missing).toContain('Unlock: Herb');
     gs.unlocks.farming = ['Herb'];
-    expect(route('Guam Leaf', 'Herb Patch', gs).missing).toEqual([]);
-    expect(route('Guam Leaf', 'Herb Patch', gs).isAvailable).toBe(true);
+    expect(route('Grimy Guam Leaf', 'Herb Patch', gs, supplies).missing).toEqual([]);
+    expect(route('Grimy Guam Leaf', 'Herb Patch', gs, supplies).isAvailable).toBe(true);
   });
 
   it('Chunked rolls patches too, so the herb patch route needs the Herb patch there as well', () => {
-    const gs = state('chunked', { farming: [] });
-    expect(route('Guam Leaf', 'Herb Patch', gs).missing).toContain('Unlock: Herb');
+    const gs = state('chunked', { chunks: ['47,51'], farming: [] });
+    expect(route('Grimy Guam Leaf', 'Herb Patch', gs, supplies).missing).toContain('Unlock: Herb');
     gs.unlocks.farming = ['Herb'];
-    expect(route('Guam Leaf', 'Herb Patch', gs).isAvailable).toBe(true);
+    expect(route('Grimy Guam Leaf', 'Herb Patch', gs, supplies).isAvailable).toBe(true);
   });
 
   it('every hand-written patch row names its patch', () => {
@@ -168,5 +178,32 @@ describe('Chunked: the gnome pickpocket route', () => {
     expect(route("Toad's Legs", 'Gnome', stronghold).missing).not.toContain('Not in your chunks: Gnome');
     const hq = state('chunked', { chunks: ['39,51'] });
     expect(route("Toad's Legs", 'Gnome', hq).missing).toContain('Not in your chunks: Gnome');
+  });
+});
+
+describe('fresh Chunked monster drops', () => {
+  it('checks every mapped monster against its actual locations even when the source region is Any', () => {
+    const fresh = createFreshState(); fresh.gameModeId = 'chunked'; fresh.unlocks.chunks = [];
+    const invalid: string[] = [];
+    let checked = 0;
+    for (const item of Object.keys(RESOURCE_MAP)) {
+      for (const { source, status } of calculateSupplyChain(item, fresh)!.sources) {
+        if (source.facility || source.type !== 'DROP' || !source.regions.includes('Any') || source.requirementsUnverified) continue;
+        const locations = chunkContentService.entityLocations(source.name, ['monster'])?.locations;
+        if (!locations?.length || locations.some(({ cx, cy }) => cx === 50 && cy === 50)) continue;
+        checked++;
+        if (status.isAvailable || !status.missing.includes(`Not in your chunks: ${source.name}`)) invalid.push(`${item} <- ${source.name}`);
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(7);
+    expect(invalid).toEqual([]);
+  });
+
+  it('reopens a monster route after acquiring one of its mapped chunks', () => {
+    const gs = state('chunked');
+    expect(route('Grimy Irit Leaf', 'Moss Giant', gs).isAvailable).toBe(false);
+    const loc = chunkContentService.entityLocations('Moss Giant', ['monster'])!.locations[0];
+    gs.unlocks.chunks = [`${loc.cx},${loc.cy}`];
+    expect(route('Grimy Irit Leaf', 'Moss Giant', gs).isAvailable).toBe(true);
   });
 });

@@ -63,12 +63,12 @@ export function useAchievementReveal(run: AchievementRun, { claimed, settle, rep
   const prevRef = useRef<{ earned: Set<string>; replacements: number } | null>(null);
   const idRef = useRef(0);
   const [newly, setNewly] = useState<{ id: number; achievements: Achievement[] } | null>(null);
-  const { unlocks, history, gameModeId, customMode, petsClaimed } = run;
+  const { unlocks, collectionLogIdentity, history, gameModeId, customMode, petsClaimed } = run;
   // Settled ids stay earned (as in the Achievements window), so one lost to a
   // Sacrifice and earned back is not announced twice. Settling skips them.
   const payouts = useMemo(
-    () => catalog?.achievementPayouts({ unlocks, history, gameModeId, customMode, petsClaimed, claimed }) ?? null,
-    [catalog, unlocks, history, gameModeId, customMode, petsClaimed, claimed],
+    () => catalog?.achievementPayouts({ unlocks, collectionLogIdentity, history, gameModeId, customMode, petsClaimed, claimed }) ?? null,
+    [catalog, unlocks, collectionLogIdentity, history, gameModeId, customMode, petsClaimed, claimed],
   );
 
   useEffect(() => {

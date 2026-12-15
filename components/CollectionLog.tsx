@@ -12,7 +12,7 @@ import { FixedSizeGrid as Grid } from 'react-window';
 import { wikiService } from '../services/WikiService';
 import { priceService } from '../services/PriceService';
 import { collectionLogSync, collectionIdentityReview } from '../services/CollectionLogSyncService';
-import { sharedSlotIds, withSharedSlots } from '../data/collectionLogSlots';
+import { collectionSlotStats, sharedSlotIds, withSharedSlots } from '../data/collectionLogSlots';
 import { WikiLink } from './WikiLink';
 import { collogReachability } from '../utils/collogReach';
 import { collectionGridColumns } from '../utils/collectionGrid';
@@ -253,18 +253,10 @@ export const useCollectionLogModel = (searchTerm: string, opts?: { showReachDefa
     blockedIds: identityReview.blockedIds
   }), [activeItems, unlocks, searchTerm]);
 
-  const globalStats = useMemo(() => {
-    // The game's total counts an item once, however many pages list it.
-    const counted = new Set<number>();
-    let obtained = 0;
-    Object.values(COLLECTION_LOG_DATA).forEach(tab => Object.values(tab.pages).forEach(page => page.items.forEach(item => {
-        const slot = sharedSlotIds(item.id);
-        if (counted.has(slot[0])) return;
-        counted.add(slot[0]);
-        if (slot.some(id => unlocks.collectionLog[id])) obtained++;
-    })));
-    return { obtained, total: counted.size };
-  }, [unlocks.collectionLog, syncVersion]);
+  const globalStats = useMemo(
+    () => collectionSlotStats(savedUnlocks.collectionLog, identityReview.blockedIds),
+    [savedUnlocks.collectionLog, identityReview, syncVersion],
+  );
 
   // Reachable %: how much of the log is even obtainable given current unlocks
   // (boss/minigame sources), and which unlocks would open the most new slots.

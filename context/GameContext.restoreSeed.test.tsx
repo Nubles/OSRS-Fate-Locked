@@ -37,7 +37,10 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.use
 
 /** Play the same three actions: spend a Key on Equipment, accept it, level Attack. */
 const play = () => {
+  const before = current.keys;
   act(() => current.rollUnlock(TableType.EQUIPMENT));
+  // Check the cost before the Attack level can legitimately award another Key.
+  expect(current.keys).toBe(before - 1);
   const spent = current.pendingUnlock!;
   act(() => current.acknowledgeUnlock(spent.id));
   act(() => current.levelUpSkill('Attack'));
@@ -67,7 +70,6 @@ it('gives an unseeded run the same results after restoring "Session start", and 
   const sessionKeys = current.keys;
 
   const first = play();
-  expect(current.keys).toBe(sessionKeys - 1);
 
   await vi.advanceTimersByTimeAsync(60_000); // later, with new ids and times
   await restoreSessionStart();

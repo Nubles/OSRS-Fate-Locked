@@ -2,6 +2,7 @@ import { resourcePlanningKey, readResourceQuantities, hasLegacyResourcePlanning,
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '../context/GameContext';
+import { useChunkContent } from '../hooks/useChunkContent';
 import { SectionGuide } from './SectionGuide';
 import { RESOURCE_MAP, RESOURCE_CATEGORIES, ITEM_CATEGORY, currentResourceName, currentResourceList, currentResourceQuantities } from '../data/resourceData';
 import { calculateSupplyChain, isItemAvailableWithCtx, buildAvailabilityContext, computeFullBreakdown, flattenRawMaterials, flattenMultiBreakdown, findEasiestPath, getNextAchievableItems } from '../utils/supplyChain';
@@ -77,7 +78,9 @@ export const SupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = props
 const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClose, initialQuery }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef);
-  const gameState = useGame();
+  const game = useGame();
+  const [resourceConfirmations, setResourceConfirmations] = useState<ReadonlySet<string>>(new Set());
+  const gameState = useMemo(() => ({ ...game, resourceConfirmations }), [game, resourceConfirmations]);
   const { togglePin, pinnedGoals, runId } = gameState;
   const INVENTORY_KEY = resourcePlanningKey('inventory', runId);
   const PLAN_KEY = resourcePlanningKey('plan', runId);
@@ -254,6 +257,7 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
   // Building the AvailabilityContext once (Sets from the gameState's arrays)
   // makes each per-item check O(1) lookups instead of repeatedly scanning
   // arrays — far cheaper across 750+ items.
+  const { ready: chunkLocationsReady } = useChunkContent(gameState.gameModeId === 'chunked');
   const availabilityMap = useMemo(() => {
     const ctx = buildAvailabilityContext(gameState, inventory);
     const map: Record<string, boolean> = {};
@@ -261,7 +265,7 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
       map[key] = isItemAvailableWithCtx(key, ctx);
     }
     return map;
-  }, [gameState, inventory]);
+  }, [gameState, inventory, chunkLocationsReady]);
 
   // Filter the database index by query, category, and availability toggle.
   const availableItems = useMemo(() => {
@@ -322,7 +326,7 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
   // doesn't compete with the detail view when an item is selected.
   const nextAchievable = useMemo(
       () => getNextAchievableItems(gameState, 8, inventory),
-      [gameState, inventory],
+      [gameState, inventory, chunkLocationsReady],
   );
 
   const handleWikiOpen = (e: React.MouseEvent, name: string) => {
@@ -383,6 +387,7 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
         {/* Search Bar & Navigation */}
         <div className="p-4 bg-[#161616] border-b border-[#333] flex gap-2">
             <button 
+                aria-label="Back to previous item"
                 onClick={handleBack} 
                 disabled={history.length === 0}
                 className={`p-3 rounded-lg border border-white/10 flex items-center justify-center transition-colors ${history.length === 0 ? 'bg-black/20 text-gray-700 cursor-not-allowed' : 'bg-black/50 text-gray-300 hover:text-white hover:bg-white/5'}`}
@@ -440,7 +445,7 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
                             </div>
                             <div>
                                 <h3 className="text-3xl font-black text-white tracking-wide">{selectedResult.itemName}</h3>
-                                <div className="flex items-center gap-3 mt-1">
+                                <div className="flex flex-wrap items-center gap-3 mt-1">
                                     <span className={`text-xs px-2 py-0.5 rounded border ${selectedResult.sources.some(s => s.status.isAvailable) ? 'text-emerald-400 bg-emerald-900/20 border-emerald-500/20' : 'text-red-400 bg-red-900/20 border-red-500/20'}`}>
                                         {selectedResult.sources.filter(s => s.status.isAvailable).length} Available Sources
                                     </span>
@@ -492,7 +497,7 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
                         </div>
 
                         {/* Quantity Calculator */}
-                        <div className="flex items-center bg-[#1a1a1a] rounded-lg border border-white/10 p-1">
+                        <div className="flex flex-wrap items-center gap-y-2 bg-[#1a1a1a] rounded-lg border border-white/10 p-1">
                              <div className="px-3 py-1 bg-black/40 rounded-md mr-2">
                                 <span className="text-[10px] text-gray-500 font-bold uppercase">Target Qty</span>
                              </div>
@@ -500,10 +505,18 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
                                 type="number" 
                                 min="1" 
                                 className="bg-transparent text-white font-mono font-bold text-center w-16 focus:outline-none"
+                                aria-label="Target quantity"
                                 value={targetQty}
                                 onChange={(e) => setTargetQty(Math.max(1, parseInt(e.target.value) || 1))}
                              />
                              <div className="text-gray-600 px-2"><Calculator size={14} /></div>
+                             <label className="flex items-center gap-2 px-2 text-xs text-gray-400">
+                                Already owned
+                                <input type="number" min="0" aria-label={`Already owned ${selectedResult.itemName}`}
+                                    className="w-16 bg-black/40 text-center text-white"
+                                    value={inventory[selectedResult.itemName] || 0}
+                                    onChange={e => setInventoryFor(selectedResult.itemName, Math.max(0, parseInt(e.target.value) || 0))} />
+                             </label>
                         </div>
                     </div>
 
@@ -559,7 +572,7 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
 
                         {selectedResult.sources.map((entry, idx) => {
                             const yieldPerAction = entry.source.outputYield || 1;
-                            const opsRequired = Math.ceil(targetQty / yieldPerAction);
+                            const opsRequired = entry.source.variableHarvest ? 1 : Math.ceil(targetQty / yieldPerAction);
                             
                             return (
                                 <div 
@@ -630,13 +643,24 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
                                                 )}
                                             </div>
 
-                                            {/* Recipe Ingredients Section */}
-                                            {entry.source.localOnly && <p className="mt-2 text-xs text-amber-300">Only usable inside {entry.source.localOnly}; cannot be taken out.</p>}
-                                            {entry.source.outputDoses && <p className="mt-2 text-xs text-gray-400">Quantities on this route use {entry.source.outputDoses}-dose bottles.</p>}
+                                            {entry.status.confirmations?.map(check => (
+                                                <label key={check} className="mt-2 flex items-center gap-2 text-xs text-gray-300">
+                                                    <input type="checkbox" checked={resourceConfirmations.has(check)} onChange={event => {
+                                                        const checked = event.target.checked;
+                                                        setResourceConfirmations(previous => {
+                                                            const next = new Set(previous);
+                                                            if (checked) next.add(check);
+                                                            else next.delete(check);
+                                                            return next;
+                                                        });
+                                                    }} />
+                                                    {check} (this planning session)
+                                                </label>
+                                            ))}
                                             {entry.source.inputs && Object.keys(entry.source.inputs).length > 0 && (
                                                 <div className="mt-4 pt-3 border-t border-white/5">
                                                     <div className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2 flex items-center gap-1.5">
-                                                        <Hammer size={10} /> Requirements for {targetQty} items ({opsRequired} actions)
+                                                        <Hammer size={10} /> {entry.source.variableHarvest ? 'Inputs per planting (harvest varies)' : `Requirements for ${targetQty} items (${opsRequired} actions)`}
                                                     </div>
                                                     <div className="flex flex-wrap gap-2">
                                                         {Object.entries(entry.source.inputs).map(([inputName, inputQty], i) => {
@@ -681,12 +705,12 @@ const RunSupplyChainCalculator: React.FC<SupplyChainCalculatorProps> = ({ onClos
                                                     <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center mb-2">
                                                         <CheckCircle2 size={18} className="text-emerald-400" />
                                                     </div>
-                                                    <div className="text-emerald-400 font-bold text-sm">Available</div>
+                                                    <div className="text-emerald-400 font-bold text-sm">{entry.source.variableHarvest ? 'Can plant' : 'Available'}</div>
                                                 </div>
                                             ) : (
                                                 <div className="flex flex-col gap-2">
                                                     <div className="flex items-center justify-center gap-1 text-red-400 font-bold text-xs uppercase tracking-wide">
-                                                        <Lock size={12} /> Locked
+                                                        <Lock size={12} /> {entry.status.harvestQuantityUncertain ? 'Harvest uncertain' : 'Locked'}
                                                     </div>
                                                     <div className="space-y-1">
                                                         {entry.status.missing.map((reason, i) => (
