@@ -4,7 +4,8 @@ import React, { useMemo, useState, useEffect, Suspense } from 'react';
 import { useGame } from '../context/GameContext';
 import { useAreaRoutes } from '../hooks/useAreaRoutes';
 import { DIARY_DATA, DIARY_TIER_ORDER, DiaryTier, compareDiaryTiers } from '../data/diaryData';
-import { ALL_DIARY_TASKS, DiaryTask, type DiaryLocationRequirement } from '../data/diaryTasks';
+import { ALL_DIARY_TASKS, DiaryTask } from '../data/diaryTasks';
+import { diaryMapGroups } from '../utils/diaryMapPlaces';
 import { CheckCircle2, Lock, ChevronDown, CheckSquare, Square, ExternalLink, ArrowUpRight, TrendingUp } from 'lucide-react';
 import { Map, Sparkles, BookOpen, MapPin, Flag, Sprout, Home, Skull } from './OsrsIcon';
 import { WikiIcon } from './WikiIcon';
@@ -20,7 +21,7 @@ import { SkillTrainingPopover, SkillPopoverState } from './SkillTrainingPopover'
 import { DiaryInsights } from './JournalInsights';
 import { DiaryHeatmap } from './DiaryHeatmap';
 import {
-  countDoableTasks, diaryRequirementOptionLabel, evaluateDiaryTaskEligibility,
+  countDoableTasks, diaryChoiceLabel, evaluateDiaryTaskEligibility,
   evaluateDiaryTierEligibility, getDiaryStatus, meetsSkillRequirement, withSkillGateQuests,
   type EligibilityBlocker,
 } from '../utils/journalStatus';
@@ -48,17 +49,6 @@ const routesTitle = (blocker: AlternativeBlocker): string => ['One of:', ...bloc
 
 /** More chunks than this in one place show as a single button. */
 const MAX_CHUNK_BUTTONS = 8;
-
-/** A task's places, and those of each way in a choice, each once. */
-const placesToShow = (task: DiaryTask): DiaryLocationRequirement[] => {
-  const seen = new Set<string>();
-  return [task, ...(task.oneOf ?? [])].flatMap(requirement => requirement.locations ?? []).filter(location => {
-    const key = location.label + '|' + location.chunkOptions.map(({ cx, cy }) => `${cx},${cy}`).join(' ');
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-};
 
 /** The unmet choice with this label, if the task has one. */
 const unmetChoice = (blockers: readonly EligibilityBlocker[], label: string): AlternativeBlocker | undefined =>
@@ -433,9 +423,7 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                       {tasks.map(task => {
                           const isTaskDone = unlocks.completedTasks.includes(task.id);
                           const taskEligibility = evaluateDiaryTaskEligibility(task, unlocks, gameModeId, areaRoutes);
-                          const alternativeLabel = task.oneOf?.length
-                            ? task.oneOf.map(diaryRequirementOptionLabel).join(' or ')
-                            : undefined;
+                          const alternativeLabel = diaryChoiceLabel(task);
                           const anyRegionAlternativeLabel = task.anyOfRegions?.length
                             ? task.anyOfRegions.join(' or ')
                             : undefined;
@@ -451,23 +439,9 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                           const unmetSkillRequirements = skillRequirements.filter(([skill, level]) =>
                             !meetsSkillRequirement(unlocks, skill, level as number),
                           );
-                          // Once another way through the choice is met, its
-                          // other areas are optional and are not drawn as locks.
-                          const choiceMet = Boolean(alternativeLabel)
-                            && !unmetChoice(taskEligibility.blockers, alternativeLabel!);
-                          const directRegions = new Set([...(task.regions ?? []), ...(task.anyOfRegions ?? [])]);
-                          const regionRequirements = [...new Set([
-                            ...directRegions,
-                            ...(task.oneOf ?? []).flatMap(option => option.regions ?? []),
-                          ])].map((region) => ({
-                            region,
-                            chunk: chunkForPlace(region),
-                            optional: choiceMet && !directRegions.has(region),
-                          }));
                           const canDoNow = !isCompleted && !isTaskDone && taskEligibility.eligible;
-                          const locationRequirements = placesToShow(task);
-                          const hasRequirementActions = unmetSkillRequirements.length > 0
-                            || regionRequirements.length > 0 || locationRequirements.length > 0;
+                          const mapGroups = diaryMapGroups(task);
+                          const hasRequirementActions = unmetSkillRequirements.length > 0 || mapGroups.length > 0;
                           const completionLabel = task.description
                             ? `Complete diary task: ${task.description}`
                             : 'Complete diary task';
@@ -591,7 +565,7 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                                             title={unmet ? routesTitle(unmet) : undefined}
                                             className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 ${unmet ? 'border-red-500/30 text-red-400 bg-red-900/10' : 'border-white/5 text-gray-400 bg-black/30'}`}
                                           >
-                                            <BookOpen size={8} /> One of: {alternativeLabel}
+                                            <BookOpen size={8} /> {task.oneOfLabel ? '' : 'One of: '}{alternativeLabel}
                                           </span>
                                         );
                                       })()}
@@ -647,46 +621,52 @@ export const DiaryLog: React.FC<DiaryLogProps> = ({ searchTerm: externalSearch =
                                       </button>
                                     );
                                   })}
-                                  {locationRequirements.map(location => location.chunkOptions.length > MAX_CHUNK_BUTTONS ? (
-                                    // A whole province: one button, to its first chunk you don't own.
-                                    (() => {
-                                      const owned = location.chunkOptions.filter(({ cx, cy }) => chunkUnlocked(cx, cy, unlocks, gameModeId));
-                                      const target = location.chunkOptions.find(({ cx, cy }) => !chunkUnlocked(cx, cy, unlocks, gameModeId)) ?? location.chunkOptions[0];
-                                      return <button key={location.label} type="button" onClick={() => showChunkOnMap(target.cx, target.cy)}
-                                        title={`Any of ${location.chunkOptions.length} chunks; you own ${owned.length}`}
-                                        aria-label={`Show ${location.label} on the map`}
-                                        className={`rounded border px-1.5 py-0.5 text-[9px] ${owned.length ? 'border-white/10 text-gray-400' : 'border-red-500/30 text-red-400'}`}>
-                                        <MapPin size={8} className="inline" /> {location.label} ({location.chunkOptions.length} chunks)
-                                      </button>;
-                                    })()
-                                  ) : <div key={location.label} className="basis-full flex flex-wrap items-center gap-1.5">
-                                    <span className="text-[9px] text-gray-400">{location.label} — one of:</span>
-                                    {location.chunkOptions.map(({ cx, cy }) => {
-                                      const met = chunkUnlocked(cx, cy, unlocks, gameModeId);
-                                      return <button key={`${cx},${cy}`} type="button" onClick={() => showChunkOnMap(cx, cy)}
-                                        title={chunkUnlockRequirement(cx, cy, unlocks, gameModeId).text}
-                                        aria-label={`Show ${location.label} at ${cx}, ${cy} on the map`}
-                                        className={`rounded border px-1.5 py-0.5 text-[9px] ${met ? 'border-white/10 text-gray-400' : 'border-red-500/30 text-red-400'}`}>
-                                        <MapPin size={8} className="inline" /> {cx}, {cy}
-                                      </button>;
-                                    })}
-                                  </div>)}
-                                  {regionRequirements.map(({ region, chunk, optional }) => {
-                                    const isUnlocked = optional || isAreaReachable(region, unlocks, gameModeId);
-                                    const cls = isUnlocked ? 'border-white/5 text-gray-400 bg-black/30 hover:bg-white/5' : 'border-red-500/30 text-red-400 bg-red-900/10 hover:bg-red-900/20';
-                                    return (
-                                      <button
-                                        key={region}
-                                        onClick={() => { if (chunk) showChunkOnMap(chunk.cx, chunk.cy); }}
-                                        disabled={!chunk}
-                                        title={chunk ? `Show ${region} on the map` : region}
-                                        aria-label={chunk ? `Show ${region} on the map` : `${region} is unavailable on the map`}
-                                        className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 transition-colors ${cls} ${chunk ? 'cursor-pointer' : 'cursor-default'}`}
-                                      >
-                                        <MapPin size={8} /> {region}
-                                      </button>
-                                    );
-                                  })}
+                                  {mapGroups.map(({ heading, optional, regions, locations }) => (
+                                    <div key={heading ?? 'required'} role="group" aria-label={heading ?? 'Required places'} className="flex flex-wrap items-center gap-1.5">
+                                      {heading && <span className="text-[9px] text-gray-400">{heading}</span>}
+                                      {locations.map(location => location.chunkOptions.length > MAX_CHUNK_BUTTONS ? (
+                                        // A whole province: one button, to its first chunk you don't own.
+                                        (() => {
+                                          const owned = location.chunkOptions.filter(({ cx, cy }) => chunkUnlocked(cx, cy, unlocks, gameModeId));
+                                          const target = location.chunkOptions.find(({ cx, cy }) => !chunkUnlocked(cx, cy, unlocks, gameModeId)) ?? location.chunkOptions[0];
+                                          return <button key={location.label} type="button" onClick={() => showChunkOnMap(target.cx, target.cy)}
+                                            title={`Any of ${location.chunkOptions.length} chunks; you own ${owned.length}`}
+                                            aria-label={`Show ${location.label} on the map`}
+                                            className={`rounded border px-1.5 py-0.5 text-[9px] ${optional || owned.length ? 'border-white/10 text-gray-400' : 'border-red-500/30 text-red-400'}`}>
+                                            <MapPin size={8} className="inline" /> {location.label} ({location.chunkOptions.length} chunks)
+                                          </button>;
+                                        })()
+                                      ) : <div key={location.label} className="basis-full flex flex-wrap items-center gap-1.5">
+                                        <span className="text-[9px] text-gray-400">{location.label}{location.chunkOptions.length > 1 && ' — one of:'}</span>
+                                        {location.chunkOptions.map(({ cx, cy }) => {
+                                          const met = chunkUnlocked(cx, cy, unlocks, gameModeId);
+                                          return <button key={`${cx},${cy}`} type="button" onClick={() => showChunkOnMap(cx, cy)}
+                                            title={chunkUnlockRequirement(cx, cy, unlocks, gameModeId).text}
+                                            aria-label={`Show ${location.label} at ${cx}, ${cy} on the map`}
+                                            className={`rounded border px-1.5 py-0.5 text-[9px] ${optional || met ? 'border-white/10 text-gray-400' : 'border-red-500/30 text-red-400'}`}>
+                                            <MapPin size={8} className="inline" /> {cx}, {cy}
+                                          </button>;
+                                        })}
+                                      </div>)}
+                                      {regions.map(region => {
+                                        const chunk = chunkForPlace(region);
+                                        const requiredAndLocked = !optional && !isAreaReachable(region, unlocks, gameModeId);
+                                        const cls = requiredAndLocked ? 'border-red-500/30 text-red-400 bg-red-900/10 hover:bg-red-900/20' : 'border-white/5 text-gray-400 bg-black/30 hover:bg-white/5';
+                                        return (
+                                          <button
+                                            key={region}
+                                            onClick={() => { if (chunk) showChunkOnMap(chunk.cx, chunk.cy); }}
+                                            disabled={!chunk}
+                                            title={chunk ? `Show ${region} on the map` : region}
+                                            aria-label={chunk ? `Show ${region} on the map` : `${region} is unavailable on the map`}
+                                            className={`text-[9px] px-1.5 py-0.5 rounded border flex items-center gap-1 transition-colors ${cls} ${chunk ? 'cursor-pointer' : 'cursor-default'}`}
+                                          >
+                                            <MapPin size={8} /> {region}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  ))}
                                 </div>
                               )}
                             </div>

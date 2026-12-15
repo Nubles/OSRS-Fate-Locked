@@ -12915,9 +12915,38 @@
       "quests": [
         "Priest in Peril"
       ],
-      "regions": [
-        "Mort Myre Swamp"
+      "oneOf": [
+        {
+          "regions": [
+            "Mort Myre Swamp"
+          ]
+        },
+        {
+          "label": "Start Nature Spirit",
+          "quests": [
+            "The Restless Ghost"
+          ],
+          "questProgress": [
+            {
+              "quest": "Nature Spirit",
+              "label": "Started Nature Spirit to enter through the north gate"
+            }
+          ],
+          "locations": [
+            {
+              "label": "North gate in Paterdomus",
+              "chunkOptions": [
+                { "cx": 53, "cy": 54 }
+              ]
+            }
+          ]
+        }
       ],
+      "geographyVerification": {
+        "reviewedAt": "2026-12-15",
+        "source": "OSRS Wiki, Nature Spirit and Quest Helper, NatureSpirit.java (a5264611)",
+        "notes": "The north gate at 3444,3458 opens into the swamp within Paterdomus (53,54). Only this route needs the start of Nature Spirit. The other swamp entrances remain available."
+      },
       "aliases": [],
       "classification": "preserved-semantic",
       "sourceRequirements": "None"
@@ -16422,6 +16451,7 @@
       "regions": [
         "Piscatoris Fishing Colony"
       ],
+      "oneOfLabel": "Bird snare",
       "oneOf": [
         {
           "merchants": [
@@ -16439,7 +16469,7 @@
           "regions": [
             "Land's End"
           ],
-          "label": "Land's End crate"
+          "label": "Crate"
         },
         {
           "label": "Hunting expert kit",

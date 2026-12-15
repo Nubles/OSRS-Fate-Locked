@@ -37,6 +37,20 @@ export interface ChangelogRelease {
  */
 export const CHANGELOG_RELEASES = [
   {
+    id: '2026-12-15-diary-routes',
+    title: 'Diary routes and the Foundry tutorial',
+    date: '2026-12-15',
+    sections: {
+      fixed: [
+        'Morytania Easy now counts the north gate in Paterdomus once you start Nature Spirit, even with Mort Myre Swamp locked.',
+      ],
+      changed: [
+        'Western Easy separates the Piscatoris catch from the bird snare options. You only need one source for the snare.',
+        'The Giants’ Foundry entry explains that you can finish the Sleeping Giants tutorial before unlocking the minigame.',
+      ],
+    },
+  },
+  {
     id: '2026-11-29-sharing-and-backups',
     title: 'Repeat drops, sharing and backups',
     date: '2026-11-29',

@@ -194,6 +194,9 @@ describe('Achievement Diary source parser', () => {
     snapshot.tasks[0].oneOf = [{ label: 'Ultimate Ironman exemption' }, { quests: ['Ratcatchers'] }];
     expect(() => renderDiaryTasks(snapshot)).toThrow(/Empty Diary requirement route/);
     delete snapshot.tasks[0].oneOf;
+    snapshot.tasks[0].oneOfLabel = 'Bird snare';
+    expect(() => renderDiaryTasks(snapshot)).toThrow(/Invalid Diary choice label/);
+    delete snapshot.tasks[0].oneOfLabel;
     snapshot.tasks[0].questProgress = [{ quest: 'Ratcatchers', label: '' }];
     expect(() => renderDiaryTasks(snapshot)).toThrow(/questProgress/);
   });
@@ -619,6 +622,7 @@ describe('Achievement Diary id-classification audit', () => {
       'mor_easy_1',
       'mor_easy_2',
       'mor_easy_3',
+      'mor_easy_6',
       'mor_easy_8',
       'mor_elite_2',
       'mor_elite_4',
