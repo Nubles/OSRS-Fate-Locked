@@ -545,6 +545,7 @@ export interface DoableTask {
   anySkillLevel?: number;
   combinedSkillLevel?: { skills: string[]; level: number };
   anyOfSkillsLevel?: { skills: string[]; level: number };
+  oneOfLabel?: string;
   oneOf?: DiaryTaskRequirementOption[];
 }
 
@@ -593,6 +594,12 @@ export const diaryRequirementOptionLabel = (
   const requirements = requirementOptionParts(option).join(' + ');
   if (option.label && requirements) return option.label + ': ' + requirements;
   return option.label ?? requirements;
+};
+
+/** Keep the name of the item being sourced on the choice, including in completion messages. */
+export const diaryChoiceLabel = (task: DoableTask): string => {
+  const options = task.oneOf?.map(diaryRequirementOptionLabel).join(' or ') ?? '';
+  return task.oneOfLabel ? `${task.oneOfLabel} (choose one source) · ${options}` : options;
 };
 
 type AlternativeBlocker = Extract<EligibilityBlocker, { kind: 'alternative' }>;
@@ -1017,7 +1024,7 @@ export function evaluateDiaryTaskEligibility(
       ? expandRoute(label, optionBlockers)
       : [{ label, blockers: optionBlockers as DirectEligibilityBlocker[] }];
   });
-  const alternativeLabel = task.oneOf.map(diaryRequirementOptionLabel).join(' or ');
+  const alternativeLabel = diaryChoiceLabel(task);
   const blockerKinds = [...new Set(routes.flatMap(route => (
     route.blockers.map(blocker => blocker.kind)
   )))];

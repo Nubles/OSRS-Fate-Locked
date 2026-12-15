@@ -3,8 +3,9 @@ import type { UnlockState } from '../types';
 import { ACTIVITY_REQUIREMENTS, getActivityReq } from '../data/activityRequirements';
 import { SKILLS_LIST } from '../data/items';
 import { ALL_DIARY_TASKS } from '../data/diaryTasks';
+import { QUEST_DATA } from '../data/questData';
 import { evaluateActivityReadiness } from './activityReadiness';
-import { evaluateDiaryTaskEligibility } from './journalStatus';
+import { evaluateDiaryTaskEligibility, evaluateQuestEligibility } from './journalStatus';
 import { bossAreaBlocker } from './caTaskAccess';
 import type { AreaRoutes } from './areaRoutes';
 
@@ -21,6 +22,25 @@ const combatReady = {
 };
 
 describe('evaluateActivityReadiness', () => {
+  it('permits the Sleeping Giants tutorial before the separate Foundry unlock', () => {
+    const run = unlocked({
+      regions: ["Giants' Plateau"], skills: { Smithing: 2, Woodcutting: 2 }, levels: { Smithing: 15, Woodcutting: 15 },
+    });
+    const foundry = getActivityReq("Giants' Foundry");
+    const quest = QUEST_DATA['Sleeping Giants'];
+    expect(evaluateQuestEligibility(quest, run, 'vanilla').eligible).toBe(true);
+    expect(evaluateQuestEligibility(quest, { ...run, regions: [] }, 'vanilla').blockers).toContainEqual(
+      expect.objectContaining({ kind: 'region', label: expect.stringContaining('Foundry tutorial') }),
+    );
+    expect(evaluateQuestEligibility(quest, { ...run, regions: [], chunks: ['52,49'] }, 'chunked').eligible).toBe(true);
+    expect(evaluateActivityReadiness(true, foundry, run)).toMatchObject({
+      status: 'NOT_READY', blockers: [{ kind: 'quest', label: 'Sleeping Giants' }],
+    });
+    const after = { ...run, quests: ['Sleeping Giants'] };
+    expect(evaluateActivityReadiness(false, foundry, after).status).toBe('LOCKED');
+    expect(evaluateActivityReadiness(true, foundry, after).status).toBe('READY');
+  });
+
   it('blocks The Mad Angel until Wyrmscraig and Fallen From Grace are present', () => {
     const req = getActivityReq('The Mad Angel');
     expect(evaluateActivityReadiness(true, req, unlocked())).toEqual({

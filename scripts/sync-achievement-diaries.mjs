@@ -261,6 +261,7 @@ const renderTask = (task) => {
     ...requirementProperties.filter(property => !manualProperties.includes(property)),
   ];
   if (task.oneOf?.length > 0) {
+    if (task.oneOfLabel) properties.push('oneOfLabel: ' + quote(task.oneOfLabel));
     properties.push('oneOf: [' + task.oneOf.map(renderRequirementOption).join(', ') + ']');
   }
   properties.push(...manualProperties);
@@ -400,6 +401,9 @@ export function validateSnapshot(snapshot) {
         throw new Error('Diary any-of region list contains duplicates: ' + task.id);
       }
     }
+    if (task.oneOfLabel !== undefined && (!task.oneOf || typeof task.oneOfLabel !== 'string' || !task.oneOfLabel.trim())) {
+      throw new Error('Invalid Diary choice label: ' + task.id);
+    }
     if (task.oneOf !== undefined) {
       if (!Array.isArray(task.oneOf) || task.oneOf.length < 2) {
         throw new Error('Diary alternative route list must contain at least two options: ' + task.id);
@@ -514,6 +518,7 @@ export function renderDiaryTasks(snapshot) {
     '  anySkillLevel?: number;',
     '  combinedSkillLevel?: { skills: string[]; level: number };',
     '  anyOfSkillsLevel?: { skills: string[]; level: number };',
+    '  oneOfLabel?: string;',
     '  oneOf?: DiaryTaskRequirementOption[];',
     '}',
     '',

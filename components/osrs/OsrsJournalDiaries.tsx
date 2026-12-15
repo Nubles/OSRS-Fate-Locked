@@ -5,6 +5,7 @@ import type { UnlockState } from '../../types';
 import type { AreaRoutes } from '../../utils/areaRoutes';
 import { useSourceKeyChance } from '../../hooks/useSourceKeyChance';
 import { chunkForPlace, chunkUnlocked, showChunkOnMap } from '../../utils/chunkLocations';
+import { diaryMapGroups } from '../../utils/diaryMapPlaces';
 import { effectiveSkillLevel } from '../../utils/slayerReach';
 import {
   evaluateDiaryTaskEligibility, evaluateDiaryTierEligibility, type EligibilityBlocker,
@@ -186,24 +187,26 @@ export const OsrsJournalDiaries: React.FC<Props> = ({
 };
 
 /** Where a task happens, as map links: its areas, and a chunk of each place. */
-export const placesOf = (task: DiaryTask, unlocks: UnlockState, gameModeId?: string) => {
-  const out: Array<{ label: string; cx: number; cy: number }> = [];
+const mapLinks = (task: DiaryTask, unlocks: UnlockState, gameModeId?: string) => {
   const seen = new Set<string>();
-  const regions = [...new Set([
-    ...(task.regions ?? []), ...(task.anyOfRegions ?? []), ...(task.oneOf ?? []).flatMap(option => option.regions ?? []),
-  ])];
-  for (const region of regions) {
-    const chunk = chunkForPlace(region);
-    if (chunk && !seen.has(region)) { seen.add(region); out.push({ label: region, ...chunk }); }
-  }
-  for (const location of [task, ...(task.oneOf ?? [])].flatMap(requirement => requirement.locations ?? [])) {
-    if (seen.has(location.label) || location.chunkOptions.length === 0) continue;
-    seen.add(location.label);
-    const target = location.chunkOptions.find(({ cx, cy }) => !chunkUnlocked(cx, cy, unlocks, gameModeId)) ?? location.chunkOptions[0];
-    out.push({ label: location.label, ...target });
-  }
-  return out;
+  return diaryMapGroups(task).map(({ heading, regions, locations }) => {
+    const places: Array<{ label: string; cx: number; cy: number }> = [];
+    for (const region of regions) {
+      const chunk = chunkForPlace(region);
+      if (chunk && !seen.has(region)) { seen.add(region); places.push({ label: region, ...chunk }); }
+    }
+    for (const location of locations) {
+      if (seen.has(location.label) || location.chunkOptions.length === 0) continue;
+      seen.add(location.label);
+      const target = location.chunkOptions.find(({ cx, cy }) => !chunkUnlocked(cx, cy, unlocks, gameModeId)) ?? location.chunkOptions[0];
+      places.push({ label: location.label, ...target });
+    }
+    return { heading, places };
+  }).filter(group => group.places.length);
 };
+
+export const placesOf = (task: DiaryTask, unlocks: UnlockState, gameModeId?: string) =>
+  mapLinks(task, unlocks, gameModeId).flatMap(group => group.places);
 
 export const blockerChunk = (b: EligibilityBlocker): { cx: number; cy: number } | null => {
   if (b.kind === 'region') return b.chunk ?? b.location?.chunks[0] ?? chunkForPlace(b.label);
@@ -259,7 +262,7 @@ const DiaryDetail: React.FC<{
           const done = isCompleted || isTaskDone;
           const eligibility = done ? null : evaluateDiaryTaskEligibility(task, unlocks, gameModeId, areaRoutes);
           const ready = !!eligibility?.eligible;
-          const places = done ? [] : placesOf(task, unlocks, gameModeId);
+          const groups = done ? [] : mapLinks(task, unlocks, gameModeId);
           const examine = done ? `${diary.id} task. Done.`
             : ready ? `${diary.id} task. Doable now.`
             : eligibility?.blockers[0] ? `${diary.id} task. Missing: ${eligibility.blockers[0].label}.`
@@ -301,15 +304,15 @@ const DiaryDetail: React.FC<{
                     ))}
                   </div>
                 )}
-                {places.length > 0 && (
-                  <div className="ojr-task-reqs" style={{ color: '#000080' }}>
-                    Map:{' '}
+                {groups.map(({ heading, places }) => (
+                  <div key={heading ?? 'required'} className="ojr-task-reqs" style={{ color: '#000080' }}>
+                    {heading ?? 'Map'}{' · '}
                     {places.map((place, i) => (
                       <React.Fragment key={place.label}>{i > 0 ? ', ' : ''}<button type="button" className="ojr-link" style={{ color: '#000080' }}
                         aria-label={`Show ${place.label} on the map`} onClick={() => showChunkOnMap(place.cx, place.cy)}>{place.label}</button></React.Fragment>
                     ))}
                   </div>
-                )}
+                ))}
               </div>
               {!done && (
                 <button

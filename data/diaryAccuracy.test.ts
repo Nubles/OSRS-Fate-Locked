@@ -561,7 +561,7 @@ describe('Diary tasks that need only part of a quest', () => {
     // same route (the rule of the Burgh de Rott shark repair). Prerequisites come from QUEST_DATA. These are the
     // tasks checked against the quest pages on 23 Nov 2026; tasks of other diaries are not yet reviewed this way.
     const reviewed = new Set([
-      'mor_elite_1', 'mor_med_7', 'mor_med_9', 'mor_med_11', 'mor_hard_3', 'kou_hard_2', 'wild_hard_8',
+      'mor_easy_6', 'mor_elite_1', 'mor_med_7', 'mor_med_9', 'mor_med_11', 'mor_hard_3', 'kou_hard_2', 'wild_hard_8',
       'west_med_4', 'west_med_5', 'west_hard_1', 'west_hard_5', 'west_hard_6', 'west_hard_7', 'west_hard_8',
       'west_hard_11', 'west_elite_1', 'west_elite_7', 'wilderness_med_10', 'var_med_3', 'western_med_7',
       'kou_med_1', 'lum_med_4',

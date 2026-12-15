@@ -264,6 +264,25 @@ describe("Chunked diary tasks with no chunk code use the export's own chunks (co
 describe('Chunked diary tasks with several ways check each way where it is (content audit fix 5)', () => {
   const task = (id: string) => ALL_DIARY_TASKS.find(t => t.id === id)!;
 
+  it('keeps the north gate separate from the two mapped swamp entrances', () => {
+    const enter = task('mor_easy_6');
+    const at = (chunk: string, quests = ['Priest in Peril', 'The Restless Ghost']) =>
+      evaluateDiaryTaskEligibility(enter, maxed([chunk], { quests }), 'chunked');
+    expect(at('53,54').confirmable).toBe(true);
+    expect(at('53,54', ['Priest in Peril']).machineEligible).toBe(false);
+    expect(at('54,54').machineEligible).toBe(false);
+    for (const chunk of ['53,52', '53,53']) expect(at(chunk, ['Priest in Peril']).eligible).toBe(true);
+  });
+
+  it('uses the actual Piscatoris hunting chunk and a single snare source', () => {
+    const bird = task('west_easy_1');
+    const catchAt = (chunk: string) => evaluateDiaryTaskEligibility(bird, maxed([chunk], {
+      merchants: ['Hunter Shops'],
+    }), 'chunked');
+    expect(catchAt('36,56').eligible).toBe(true);
+    expect(catchAt('36,57').eligible).toBe(false);
+  });
+
   it('"Chop some Redwood logs" keeps its Farming Guild way', () => {
     const redwood = task('kou_elite_2');
     expect(evaluateDiaryTaskEligibility(redwood, maxed(['19,58'], { guilds: ['Farming Guild'], farming: ['Redwood'] }), 'chunked').eligible).toBe(true);

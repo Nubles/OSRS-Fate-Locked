@@ -76,6 +76,19 @@ const innerMarkup = (element: string, tagName: string) => {
 };
 
 describe('DiaryLog access evidence', () => {
+  it('separates the catch from optional bird snare sources even before any source is unlocked', () => {
+    const markup = renderToStaticMarkup(<DiaryLog searchTerm="Copper Longtail" suspendModals />);
+    const row = elementMarkup(markup, '<div data-diary-task-row="west_easy_1"');
+    const required = elementMarkup(row, '<div role="group" aria-label="Required places"');
+    const sources = elementMarkup(row, '<div role="group" aria-label="Bird snare sources"');
+    expect(row).toContain('Bird snare (choose one source)');
+    expect(required).toContain('Piscatoris Fishing Colony');
+    expect(required).toContain('text-red-400');
+    expect(sources).toContain('Isle of Souls');
+    expect(sources).toContain('Rellekka');
+    expect(sources).not.toContain('text-red-400');
+  });
+
   it.each([
     ['Enter the Ranging guild', 'kan_med_3', 'guild', 'Ranging Guild'],
     ['Pick some Limpwurt root', 'kan_med_8', 'farming', 'Flower patch'],

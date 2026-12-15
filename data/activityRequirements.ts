@@ -182,7 +182,10 @@ export const ACTIVITY_REQUIREMENTS: Record<string, ActivityReq> = {
   'Guardians of the Rift': { skills: { Runecraft: 27 }, quests: ['Temple of the Eye'] },
   'Tithe Farm': { skills: { Farming: 34 } },
   'Hallowed Sepulchre': { skills: { Agility: 52 }, quests: ['Sins of the Father'] },
-  "Giants' Foundry": { skills: { Smithing: 15 }, quests: ['Sleeping Giants'] },
+  "Giants' Foundry": {
+    skills: { Smithing: 15 }, quests: ['Sleeping Giants'],
+    note: "You can do the tutorial during Sleeping Giants. You need the Giants' Foundry unlock to play after the quest.",
+  },
   'Mastering Mixology': { skills: { Herblore: 60 }, quests: ['Children of the Sun'] },
   'Volcanic Mine': { skills: { Mining: 50 }, quests: ['Bone Voyage'], note: 'Petrified Pete takes 30 numulite each entry, or 3,000 once for good.' },
   'Pyramid Plunder': { skills: { Thieving: 21 }, questProgress: [{ quest: "Icthlarin's Little Helper", label: "Gained access to Sophanem by starting Icthlarin's Little Helper" }] },

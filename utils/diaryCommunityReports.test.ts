@@ -17,6 +17,38 @@ const account = (overrides: Partial<UnlockState> = {}): UnlockState => ({
 const task = (id: string) => ALL_DIARY_TASKS.find(row => row.id === id)!;
 
 describe('community diary reports in Vanilla', () => {
+  it('accepts a single bird snare source but still requires the Piscatoris catch and 9 Hunter', () => {
+    const catchBird = task('west_easy_1');
+    const hunter = account({ skills: { Hunter: 1 }, levels: { Hunter: 9 }, regions: ['Piscatoris Fishing Colony'] });
+    const log = (patch: Partial<UnlockState>) => diaryTaskCompletionDecision(catchBird, { ...hunter, ...patch }, 'vanilla');
+    expect(log({})).toMatchObject({ ok: false, reason: expect.stringContaining('Bird snare (choose one source)') });
+    expect(log({ merchants: ['Hunter Shops'] }).ok).toBe(true);
+    for (const area of ['Isle of Souls', "Land's End", 'Feldip Hills', 'Rellekka']) {
+      expect(log({ regions: [...hunter.regions, area] }).ok, area).toBe(true);
+      expect(log({ regions: [area] }).ok, area).toBe(false);
+    }
+    expect(log({ skills: { Hunter: 1, Magic: 8 }, levels: { Hunter: 9, Magic: 71 }, quests: ['Dream Mentor'] }).ok).toBe(true);
+    expect(log({ levels: { Hunter: 8 }, merchants: ['Hunter Shops'] }).ok).toBe(false);
+  });
+
+  it('allows the north gate without owning Mort Myre and keeps the ordinary swamp route independent', () => {
+    const enter = task('mor_easy_6');
+    const gate = account({ quests: ['Priest in Peril', 'The Restless Ghost'] });
+    const confirm = { manualConfirmed: true };
+    expect(evaluateDiaryTaskEligibility(enter, gate, 'vanilla')).toMatchObject({
+      confirmable: true, blockers: [], manualChecks: ['Started Nature Spirit to enter through the north gate'],
+    });
+    expect(diaryTaskCompletionDecision(enter, gate, 'vanilla').ok).toBe(false);
+    expect(diaryTaskCompletionDecision(enter, gate, 'vanilla', confirm).ok).toBe(true);
+    for (const quest of gate.quests) {
+      expect(diaryTaskCompletionDecision(enter, account({ quests: [quest] }), 'vanilla', confirm).ok).toBe(false);
+    }
+    const swamp = account({ regions: ['Mort Myre Swamp'], quests: ['Priest in Peril'] });
+    expect(diaryTaskCompletionDecision(enter, swamp, 'vanilla').ok).toBe(true);
+    expect(diaryTaskCompletionDecision(enter, { ...swamp, quests: [] }, 'vanilla', confirm).ok).toBe(false);
+    expect(countDoableTasks([enter], { ...gate, quests: [...gate.quests, 'Nature Spirit'] }, 'vanilla')).toBe(1);
+  });
+
   it('requires the Agility unlock even when the rooftop course starts at level 1', () => {
     const lap = task('lum_easy_1');
     const locked = account({ levels: { Agility: 99 } });

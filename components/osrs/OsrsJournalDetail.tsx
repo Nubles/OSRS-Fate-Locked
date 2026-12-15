@@ -272,7 +272,7 @@ export const DiaryTaskDetail: React.FC<{
   const more = tasks.length - shown.length;
 
   const facts: WikiRow[] = [{ label: 'Tier', value: `${task.tierId}, ${done}/${tasks.length} tasks done` }];
-  const where = [...new Set([...(task.regions ?? []), ...(task.anyOfRegions ?? [])])];
+  const where = [...new Set([...(task.regions ?? []), ...(task.anyOfRegions?.length ? [task.anyOfRegions.join(' or ')] : [])])];
   if (where.length > 0) facts.push({ label: 'Area', value: where.join(', ') });
   else if (diary) facts.push({ label: 'Area', value: diary.region });
   facts.push({ label: 'Status', value: isDone ? 'Done' : ready ? 'Doable now' : 'Not yet' });
