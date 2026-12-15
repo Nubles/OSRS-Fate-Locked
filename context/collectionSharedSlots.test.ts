@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFreshState, gameReducer, prepareDetectedEventAcceptanceAction } from './GameContext';
 import { classifyFateEvent, classifyFateEventCandidate } from '../utils/fateEventEligibility';
 import { sharedSlotCount, sharedSlotIds, withSharedSlots } from '../data/collectionLogSlots';
+import { COLLECTION_LOG_DATA } from '../data/collectionLogData';
 import type { FateEventEnvelope } from '../services/fateEventProtocol';
 import { DROP_RATES } from '../config/rules';
 import { failureFateForSource } from '../config/economy';
@@ -124,13 +125,30 @@ describe('saves made before shared slots', () => {
     expect(gameReducer(state, accept(state, KING_BLACK_DRAGON, 'later')).unlocks.collectionLog).toEqual({ [CHAOS_ELEMENTAL]: 2 });
   });
 
-  it('a save holding two pages of one item keeps both counts and its achievement count', () => {
+  it.each(['vanilla', 'chunked'])('counts only confirmed, distinct items at the Hoarder threshold in %s', gameModeId => {
+    const singles = Object.values(COLLECTION_LOG_DATA)
+      .flatMap(tab => Object.values(tab.pages).flatMap(page => page.items))
+      .map(item => item.id).filter(id => sharedSlotIds(id).length === 1);
+    const state = fresh({
+      ...Object.fromEntries(singles.slice(0, 23).map(id => [id, 1])),
+      [CHAOS_ELEMENTAL]: 1, [KING_BLACK_DRAGON]: 3, [singles[23]]: 2, [singles[24]]: 0, 999999999: 1,
+    });
+    state.gameModeId = gameModeId;
+    state.collectionLogIdentity = { version: 1, quarantinedIds: [singles[23]] };
+    const hoarder = (claimed: string[] = []) => evaluateAchievements({ ...state, claimed }).find(a => a.id === 'collection-25');
+    expect(hoarder()).toMatchObject({ current: 24, earned: false });
+    expect(hoarder(['collection-25'])).toMatchObject({ current: 24, earned: true });
+    state.unlocks.collectionLog[singles[24]] = 1;
+    expect(hoarder()).toMatchObject({ current: 25, earned: true });
+  });
+
+  it('a save holding two pages of one item keeps both saved counts and earns just one achievement credit', () => {
     const state = load({ [CHAOS_ELEMENTAL]: 1, [KING_BLACK_DRAGON]: 3 });
     expect(state.unlocks.collectionLog).toEqual({ [CHAOS_ELEMENTAL]: 1, [KING_BLACK_DRAGON]: 3 });
     expect(withSharedSlots(state.unlocks.collectionLog)[107003]).toBe(3);
     const items = (s: State) => evaluateAchievements(s).find(a => a.id === 'collection-25')?.current;
     const before = items(state);
-    expect(before).toBe(2);
+    expect(before).toBe(1);
     const next = gameReducer(state, { type: 'LOG_ITEM', payload: CHAOS_ELEMENTAL });
     expect(next.unlocks.collectionLog).toEqual({ [CHAOS_ELEMENTAL]: 4, [KING_BLACK_DRAGON]: 3 });
     expect(items(next)).toBe(before);

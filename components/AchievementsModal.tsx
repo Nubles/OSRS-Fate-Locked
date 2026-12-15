@@ -26,15 +26,15 @@ const formatDate = (timestamp: number) =>
 
 export const AchievementsModal: React.FC<Props> = ({ onClose }) => {
   const {
-    unlocks, gameModeId, customMode, history, petsClaimed, achievementTitle, setAchievementTitle, freeRituals, achievementsClaimed, runId,
+    unlocks, collectionLogIdentity, gameModeId, customMode, history, petsClaimed, achievementTitle, setAchievementTitle, freeRituals, achievementsClaimed, runId,
   } = useGame();
   useEscapeKey(onClose, true);
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef);
 
   const all = useMemo(
-    () => evaluateAchievements({ unlocks, gameModeId, customMode, history, petsClaimed, claimed: achievementsClaimed }),
-    [unlocks, gameModeId, customMode, history, petsClaimed, achievementsClaimed],
+    () => evaluateAchievements({ unlocks, collectionLogIdentity, gameModeId, customMode, history, petsClaimed, claimed: achievementsClaimed }),
+    [unlocks, collectionLogIdentity, gameModeId, customMode, history, petsClaimed, achievementsClaimed],
   );
   // When each was earned, from the run's log (achievements earned before rewards have no date).
   const earnedAt = useMemo(() => {

@@ -5,9 +5,9 @@ import { COLLECTION_LOG_DATA } from './collectionLogData';
 // same name on different pages are that one item. A name used more than once
 // on one page (My Notes, Hallowed Sepulchre) names distinct items: never grouped.
 let groups: Map<number, readonly number[]> | undefined;
+let totalSlots = 0;
 
-/** Every collection log id of the item `id` names (just `[id]` when it is on one page). */
-export function sharedSlotIds(id: number): readonly number[] {
+function slotIndex(): Map<number, readonly number[]> {
   if (!groups) {
     groups = new Map();
     const byName = new Map<string, { ids: number[]; pages: Set<string>; repeat?: true }>();
@@ -19,9 +19,29 @@ export function sharedSlotIds(id: number): readonly number[] {
       group.ids.push(item.id);
       byName.set(key, group);
     }
-    for (const { ids, repeat } of byName.values()) if (ids.length > 1 && !repeat) for (const i of ids) groups.set(i, ids);
+    for (const { ids, repeat } of byName.values()) {
+      totalSlots += repeat ? ids.length : 1;
+      for (const id of ids) groups.set(id, repeat ? [id] : ids);
+    }
   }
-  return groups.get(id) ?? [id];
+  return groups;
+}
+
+/** Every collection log id of the item `id` names (just `[id]` when it is on one page). */
+export function sharedSlotIds(id: number): readonly number[] {
+  return slotIndex().get(id) ?? [id];
+}
+
+/** Count confirmed distinct items across all pages, even for saves holding several IDs for one item. */
+export function collectionSlotStats(log: Readonly<Record<number, number>>, blocked?: ReadonlySet<number>): { obtained: number; total: number } {
+  const index = slotIndex();
+  const owned = new Set<number>();
+  for (const [key, count] of Object.entries(log)) {
+    const id = Number(key);
+    const slot = index.get(id);
+    if (count > 0 && slot && !blocked?.has(id)) owned.add(slot[0]);
+  }
+  return { obtained: owned.size, total: totalSlots };
 }
 
 /** How many of the item the log holds, read across every page that lists it. Ids held for identity review count 0. */

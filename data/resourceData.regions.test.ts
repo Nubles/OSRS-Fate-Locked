@@ -129,11 +129,11 @@ describe('shop areas (resource-a.d1[4])', () => {
 });
 
 describe('farming patch areas (resource-a.d2[5])', () => {
-  const herb = ['Falador', 'Catherby', 'East Ardougne', 'Port Phasmatys', 'Hosidius', 'Farming Guild', 'Weiss', 'Harmony Island', 'Civitas illa Fortis'];
+  const herb = ['Falador', 'Catherby', 'East Ardougne', 'Port Phasmatys', 'Hosidius', 'Farming Guild', 'Weiss', 'Harmony Island', 'Civitas illa Fortis', 'Burthorpe'];
   it.each([
-    ['Ranarr Weed', 'Herb Patch', herb],
-    ['Snapdragon', 'Herb Patch', herb],
-    ['Torstol', 'Herb Patch', herb],
+    ['Grimy Ranarr Weed', 'Herb Patch', herb],
+    ['Grimy Snapdragon', 'Herb Patch', herb],
+    ['Grimy Torstol', 'Herb Patch', herb],
     ['Snape Grass', 'Allotment Patch', ['Falador', 'Catherby', 'East Ardougne', 'Port Phasmatys', 'Hosidius', 'Farming Guild', 'Prifddinas', 'Harmony Island', 'Civitas illa Fortis']],
     ['Limpwurt Root', 'Flower Patch', ['Falador', 'Catherby', 'East Ardougne', 'Port Phasmatys', 'Hosidius', 'Farming Guild', 'Prifddinas', 'Civitas illa Fortis', 'Varlamore']],
     ['White Berries', 'Bush Patch', ['Misthalin', 'Rimmington', 'East Ardougne', 'Miscellania & Etceteria', 'Farming Guild']],
@@ -144,12 +144,12 @@ describe('farming patch areas (resource-a.d2[5])', () => {
   });
 
   it.each([
-    ['Ranarr Weed', 'Herb Patch'], ['Snape Grass', 'Allotment Patch'], ['Limpwurt Root', 'Flower Patch'],
+    ['Grimy Ranarr Weed', 'Herb Patch'], ['Snape Grass', 'Allotment Patch'], ['Limpwurt Root', 'Flower Patch'],
   ])('%s <- %s needs a patch area, not the free Misthalin start', (item, patch) => {
     const fresh = calculateSupplyChain(item, state([]))!.sources
       .filter(r => r.source.name === patch && !r.source.requirementsUnverified && r.source.regions[0] !== 'Any');
     expect(fresh.map(r => r.status.isAvailable)).toEqual([false]);
-    const falador = calculateSupplyChain(item, state(['Falador']))!.sources
+    const falador = calculateSupplyChain(item, state(['Falador']), { 'Ranarr Seed': 1, 'Seed Dibber': 1, Spade: 1 })!.sources
       .filter(r => r.source.name === patch && !r.source.requirementsUnverified && r.source.regions[0] !== 'Any');
     expect(falador.map(r => r.status.isAvailable)).toEqual([true]);
   });

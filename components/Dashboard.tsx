@@ -489,7 +489,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ suspendModals = false }) =
 
   const [unlockReveal, dismissReveal, unlockRevealId] = useUnlockReveal(unlocks, gameModeId, stateReplacements);
   const [achievementReveal, dismissAchievementReveal, achievementRevealId] = useAchievementReveal(
-    { unlocks, history, gameModeId, customMode, petsClaimed },
+    { unlocks, collectionLogIdentity: game.collectionLogIdentity, history, gameModeId, customMode, petsClaimed },
     { claimed: achievementsClaimed, settle: settleAchievements, replacements: stateReplacements },
   );
 

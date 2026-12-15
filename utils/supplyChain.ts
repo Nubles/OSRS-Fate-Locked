@@ -7,7 +7,7 @@ import {
   type ResourceSource,
   type ResourceUnlockDependency,
 } from '../data/resourceData';
-import { GameState, TableType } from '../types';
+import { TableType } from '../types';
 import { REGION_GROUPS, MERCHANTS_LIST } from '../constants';
 import { isFreeArea } from './freeAreas';
 import { isNamedAreaReachableViaChunks } from './reachability';
@@ -26,7 +26,11 @@ import { MERCHANT_SERVICES } from '../data/merchantServices';
 import shopOverrides from '../data/sources/shop-overrides.json';
 import { compileRawRequirements } from './questRoutes/accountRequirements';
 
+import { facilityAccess, FARMING_TRAINING, type ResourceRun } from './resourceFacilities';
+
 export interface RouteStatus {
+  confirmations?: string[];
+  harvestQuantityUncertain?: boolean;
   isAvailable: boolean;
   missing: string[]; // Reasons for lock (e.g. "Region: Kandarin", "Slayer 60")
   /** Typed provenance accompanying generic `Unlock:` display text. */
@@ -89,7 +93,7 @@ const hasShopUnlock = (ctx: AvailabilityContext, gate: { category: string; id: s
  * O(n) array scans.
  */
 export interface AvailabilityContext {
-  gameState: GameState;
+  gameState: ResourceRun;
   regions: Set<string>;
   quests: Set<string>;
   bosses: Set<string>;
@@ -107,13 +111,14 @@ export interface AvailabilityContext {
   /** Explicit player inventory. Owning inputs permits crafting without a new supply route. */
   owned: Readonly<Record<string, number>>;
   availableItems: Set<string>;
+  facilities: Map<NonNullable<ResourceSource['facility']>, ReturnType<typeof facilityAccess>>;
 }
 
 // Every named region/sub-area name that could appear in a source's `regions`
 // list — used to build the Chunked-mode reachable set below.
 const ALL_NAMED_AREAS: string[] = [...new Set([...Object.keys(REGION_CHUNKS), ...Object.keys(SUB_AREA_CHUNKS)])];
 
-export const buildAvailabilityContext = (gs: GameState, owned: Readonly<Record<string, number>> = {}): AvailabilityContext => {
+export const buildAvailabilityContext = (gs: ResourceRun, owned: Readonly<Record<string, number>> = {}): AvailabilityContext => {
   const u = gs.unlocks;
   const skillsUnlocked = new Set<string>();
   for (const [k, v] of Object.entries(u.skills || {})) if ((v as number) > 0) skillsUnlocked.add(k);
@@ -144,6 +149,7 @@ export const buildAvailabilityContext = (gs: GameState, owned: Readonly<Record<s
     skillsUnlocked,
     owned,
     availableItems: new Set(),
+    facilities: new Map(),
   };
 };
 
@@ -170,7 +176,7 @@ const hasTypedUnlock = (
 /** Where the chunk content puts a source (Chunked only, once the content is in), else null. */
 const chunkedSourceChunks = (source: ResourceSource, ctx: AvailabilityContext): readonly { cx: number; cy: number }[] | null => {
   if (ctx.gameState.gameModeId !== 'chunked' || !chunkContentService.ready) return null;
-  if (source.regions.includes('Any')) return null;
+  if (source.regions.includes('Any') && source.type !== 'DROP') return null;
   const kinds = SOURCE_TYPE_KINDS[source.type];
   const hit = kinds ? chunkContentService.entityLocations(source.name, kinds) : null;
   return hit?.locations.length ? hit.locations : null;
@@ -187,28 +193,47 @@ const sourceQuests = (source: Pick<ResourceSource, 'type' | 'name' | 'quests'>):
  */
 const analyzeSource = (source: ResourceSource, ctx: AvailabilityContext, collectMissing: boolean, path: ReadonlySet<string> = new Set(), quantity = 1, ownedRemaining: Record<string, number> = { ...ctx.owned }): RouteStatus => {
   const missing: string[] = [];
+  const confirmations: string[] = [];
+  let harvestQuantityUncertain = false;
   const unlockDependencies: ResourceUnlockDependency[] = [];
   const result = (isAvailable: boolean): RouteStatus => ({
     isAvailable,
     missing,
     unlockDependencies,
+    ...(confirmations.length ? { confirmations } : {}),
+    ...(harvestQuantityUncertain && missing.length === 1 ? { harvestQuantityUncertain: true } : {}),
   });
   const fail = (reason: string) => {
     if (collectMissing) missing.push(reason);
     return collectMissing; // keep going to collect all reasons when asked
   };
+  const confirm = (check: string) => {
+    if (collectMissing) confirmations.push(check);
+    return ctx.gameState.resourceConfirmations?.has(check) || fail(`Confirm: ${check}`);
+  };
   if (source.requirementsUnverified && !fail('Source access requirements have not been verified')) return result(false);
   for (const check of source.manualRequirements ?? []) {
-    if (!fail(`Confirm: ${check}`)) return result(false);
+    if (!confirm(check)) return result(false);
   }
 
   // 1. Region. Chunked: a source the chunk content can place counts only in
   // a chunk the run has; one it can't place keeps its named areas.
   let hasRegion = false;
-  const placed = chunkedSourceChunks(source, ctx);
-  if (placed) {
+  const placed = source.facility ? null : chunkedSourceChunks(source, ctx);
+  if (source.facility) {
+    hasRegion = true;
+    const access = ctx.facilities.get(source.facility) ?? facilityAccess(source.facility, ctx.gameState);
+    ctx.facilities.set(source.facility, access);
+    if (access.blocker && !fail(access.blocker)) return result(false);
+    for (const check of access.confirmations ?? []) if (!confirm(check)) return result(false);
+  } else if (placed) {
     if (!placed.some(({ cx, cy }) => chunkUnlocked(cx, cy, ctx.gameState.unlocks, 'chunked'))
       && !fail(`Not in your chunks: ${source.name}`)) return result(false);
+  } else if (ctx.gameState.gameModeId === 'chunked' && source.type === 'DROP' && source.regions.includes('Any') && !source.inputs) {
+    hasRegion = true;
+    if (!chunkContentService.ready) {
+      if (!fail('Chunk locations have not loaded')) return result(false);
+    } else if (!confirm(`Can reach ${source.name} in your chunks`)) return result(false);
   } else for (const authoredRegion of source.regions) {
     // Resource source geography is ownership metadata rather than a map-pin
     // instruction, so aliases intentionally resolve to their canonical owner.
@@ -284,12 +309,20 @@ const analyzeSource = (source: ResourceSource, ctx: AvailabilityContext, collect
 
   // Reachability is distinct from permission to perform the final action.
   // Only success is memoized: a failure along a cycle can still have another route.
-  const actions = Math.ceil(quantity / (source.outputYield || 1));
+  // OSRS Wiki Farming, oldid 15406591. A surviving herb crop has at least three
+  // harvest lives. Use this bound for availability, never as an exact seed cost.
+  const actions = Math.ceil(quantity / (source.variableHarvest ? 3 : source.outputYield || 1));
+  if (source.variableHarvest && !itemAvailable('Seed Dibber', ctx, path, 1, { ...ownedRemaining }) && !confirm(FARMING_TRAINING)) return result(false);
   for (const [item, inputQuantity] of Object.entries(source.inputs ?? {})) {
     if (item === 'Coins') continue; // currency amounts are shown in the plan, not unlock gates
     const needed = inputQuantity === 0 ? 1 : inputQuantity * actions;
     const inventory = inputQuantity === 0 ? { ...ownedRemaining } : ownedRemaining;
-    if (!itemAvailable(item, ctx, path, needed, inventory) && !fail(`Ingredient: ${item}`)) return result(false);
+    if (itemAvailable(item, ctx, path, needed, inventory)) continue;
+    if (!collectMissing) return result(false);
+    if (source.variableHarvest && inputQuantity > 0 && actions > 1 && itemAvailable(item, ctx, path, 1, { ...ownedRemaining })) {
+      harvestQuantityUncertain = true;
+      fail(`One planting is possible. Its variable harvest cannot confirm the target of ${quantity} herbs.`);
+    } else fail(`Ingredient: ${item}`);
   }
 
   return result(missing.length === 0);
@@ -329,7 +362,7 @@ const itemAvailable = (item: string, ctx: AvailabilityContext, path: ReadonlySet
   return false;
 };
 
-export const calculateSupplyChain = (itemName: string, gameState: GameState, owned: Readonly<Record<string, number>> = {}, quantity = 1): SupplyChainResult | null => {
+export const calculateSupplyChain = (itemName: string, gameState: ResourceRun, owned: Readonly<Record<string, number>> = {}, quantity = 1): SupplyChainResult | null => {
   const sources = RESOURCE_MAP[itemName];
   if (!sources) return null;
   const ctx = buildAvailabilityContext(gameState, owned);
@@ -350,7 +383,7 @@ export const calculateSupplyChain = (itemName: string, gameState: GameState, own
  * Short-circuits on the first available source and skips missing-reason
  * allocation entirely.
  */
-export const isItemAvailable = (itemName: string, gameState: GameState): boolean => {
+export const isItemAvailable = (itemName: string, gameState: ResourceRun): boolean => {
   const sources = RESOURCE_MAP[itemName];
   if (!sources) return false;
   const ctx = buildAvailabilityContext(gameState);
@@ -460,7 +493,7 @@ export const findEasiestPathWithCtx = (itemName: string, ctx: AvailabilityContex
   return { source: best.source, missing: best.missing, cost: scalarCost(best.missing) };
 };
 
-export const findEasiestPath = (itemName: string, gameState: GameState, owned: Readonly<Record<string, number>> = {}): EasiestPath | null =>
+export const findEasiestPath = (itemName: string, gameState: ResourceRun, owned: Readonly<Record<string, number>> = {}): EasiestPath | null =>
   findEasiestPathWithCtx(itemName, buildAvailabilityContext(gameState, owned));
 
 /**
@@ -479,7 +512,7 @@ export interface EngineItemProgress {
   totalSteps: number;
   completedSteps: number;
 }
-export const calculateEngineItemProgress = (goalId: string, gameState: GameState): EngineItemProgress | null => {
+export const calculateEngineItemProgress = (goalId: string, gameState: ResourceRun): EngineItemProgress | null => {
   // A goal pinned before an item was renamed keeps its stored id.
   const itemName = currentResourceName(goalId);
   const sources = RESOURCE_MAP[itemName];
@@ -516,7 +549,7 @@ export interface AchievableItem {
   missing: string[];
   source: ResourceSource;
 }
-export const getNextAchievableItems = (gameState: GameState, limit: number = 8, owned: Readonly<Record<string, number>> = {}): AchievableItem[] => {
+export const getNextAchievableItems = (gameState: ResourceRun, limit: number = 8, owned: Readonly<Record<string, number>> = {}): AchievableItem[] => {
   const ctx = buildAvailabilityContext(gameState, owned);
   const candidates: Array<AchievableItem & { gates: GateCost }> = [];
   for (const item of Object.keys(RESOURCE_MAP)) {
@@ -560,7 +593,7 @@ export const computeFullBreakdown = (
   const recipe = sources?.find(s => s.inputs && Object.keys(s.inputs).length > 0);
 
   // Leaf node: no recipe, cycle detected, or depth exceeded.
-  if (!recipe || !recipe.inputs || path.includes(itemName) || path.length >= MAX_BREAKDOWN_DEPTH) {
+  if (!recipe || !recipe.inputs || recipe.variableHarvest || path.includes(itemName) || path.length >= MAX_BREAKDOWN_DEPTH) {
     return { item: itemName, qty, isRaw: true, children: [] };
   }
 

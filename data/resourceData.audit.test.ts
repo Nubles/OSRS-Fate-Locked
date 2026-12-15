@@ -189,7 +189,7 @@ describe('curated sources the game does have', () => {
     ['Steel Arrow', 'Giant Frog', 'DROP'],
     ['Chocolate Dust', 'Grand Tree Groceries', 'SHOP'],
     ['Adamantite Bar', 'Adamant Dragon', 'DROP'],
-    ['Cadantine', 'Greater Nechryael', 'DROP'],
+    ['Grimy Cadantine', 'Greater Nechryael', 'DROP'],
     ['Manta Ray', 'Zulrah', 'DROP'],
     ['Manta Ray', 'Vorkath', 'DROP'],
     ['Dragonstone', 'Vorkath', 'DROP'],
@@ -330,5 +330,21 @@ describe('curated activity and spawn sources that do not give the item', () => {
     ['Dragonstone', 'Crystal Chest', 'MINIGAME'], // the chest gives an uncut one
   ] as const)('%s does not come from %s', (item, name, type) => {
     expect(has(item, name, type)).toBe(false);
+  });
+});
+
+describe('cleaning herbs from monster drops', () => {
+  it.each([
+    ['Ranarr Weed', 'Chaos Druid', 25], ['Ranarr Weed', 'Aberrant Spectre', 25], ['Ranarr Weed', 'Flesh Crawler', 25],
+    ['Snapdragon', 'Hydra', 59], ['Irit Leaf', 'Chaos Druid', 40], ['Irit Leaf', 'Moss Giant', 40],
+    ['Kwuarm', 'Aberrant Spectre', 54], ['Kwuarm', 'Wyrm', 54], ['Cadantine', 'Greater Nechryael', 65],
+    ['Dwarf Weed', 'Kurask', 70], ['Avantoe', 'Chaos Druid', 48], ['Avantoe', 'Turoth', 48],
+    ['Harralander', 'Chaos Druid', 20], ['Guam Leaf', 'Man', 3], ['Marrentill', 'Man', 5], ['Tarromin', 'Man', 11],
+  ] as const)('%s from %s requires cleaning', (herb, monster, level) => {
+    const raw = `Grimy ${herb}`;
+    expect(curatedNames(herb)).not.toContain(monster);
+    expect(curatedNames(raw)).toContain(monster);
+    expect(curated(herb)).toContainEqual(expect.objectContaining({ skills: { Herblore: level }, inputs: { [raw]: 1 } }));
+    expect(curated(herb)).toContainEqual(expect.objectContaining({ name: 'Zahur', inputs: { [raw]: 1, Coins: 200 } }));
   });
 });

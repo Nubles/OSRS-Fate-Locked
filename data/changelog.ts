@@ -37,6 +37,18 @@ export interface ChangelogRelease {
  */
 export const CHANGELOG_RELEASES = [
   {
+    id: '2026-12-15-gameplay-routes',
+    title: 'Collection Log, Plague City and herbs',
+    date: '2026-12-15',
+    sections: {
+      fixed: [
+        'Shared items count once towards Collection Log achievements on older saves. You keep your item counts, earned rewards and repeat drop rolls.',
+        'Plague City checks for Lost City if you need the chocolate bar from Zanaris. Shops and the Cooks’ Guild still work independently.',
+        'The Resource Engine checks herb patches, seeds and tools, shows cleaning separately and checks for 49 Agility and a key at the Sinister chest.',
+      ],
+    },
+  },
+  {
     id: '2026-11-29-sharing-and-backups',
     title: 'Repeat drops, sharing and backups',
     date: '2026-11-29',

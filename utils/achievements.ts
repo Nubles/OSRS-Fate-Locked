@@ -13,7 +13,9 @@ import { usesActivityKeyReserves, type GameModeRules } from '../config/gameModes
  * always its title) is paid once, by the SETTLE_ACHIEVEMENTS reducer case.
  */
 
-import { LogEntry, TableType, UnlockState } from '../types';
+import { LogEntry, TableType, UnlockState, type CollectionLogIdentity } from '../types';
+import { collectionSlotStats } from '../data/collectionLogSlots';
+import { collectionLogBlockedIds } from '../services/CollectionLogSyncService';
 import {
   SKILLS_LIST, REGIONS_LIST, EQUIPMENT_SLOTS, EQUIPMENT_TIER_MAX,
 } from '../constants';
@@ -51,6 +53,7 @@ export type AchievementIcon =
 /** What a run has to show for itself. Only `unlocks` is required. */
 export interface AchievementRun {
   unlocks: UnlockState;
+  collectionLogIdentity?: CollectionLogIdentity;
   gameModeId?: string;
   customMode?: GameModeRules;
   history?: readonly LogEntry[];
@@ -65,6 +68,7 @@ export interface AchievementRun {
 /** One evaluation's view of the run: the run itself plus its history summary, worked out once. */
 export interface AchievementContext {
   u: UnlockState;
+  confirmedCollectionItems: number;
   mode?: string;
   custom?: GameModeRules;
   petsClaimed: readonly number[];
@@ -263,7 +267,7 @@ const bestDiary: Metric = ({ u }) => {
   return Math.max(0, ...done.values());
 };
 const equipAtLeast = (tier: number): Metric => ({ u }) => EQUIPMENT_SLOTS.filter((s) => (u.equipment[s] || 0) >= tier).length;
-const collectionItems: Metric = ({ u }) => Object.values(u.collectionLog || {}).filter((c) => c > 0).length;
+const collectionItems: Metric = ({ confirmedCollectionItems }) => confirmedCollectionItems;
 // Areas the run has opened, by the same reachability check as the map, so
 // Chunked runs (which never fill `regions`) count the areas their chunks reach.
 // Chunked runs own chunks, not areas: there the same tiers count the chunks
@@ -689,8 +693,16 @@ const BY_ID = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
 /** An achievement by id, or undefined for an id this version doesn't know. */
 export const achievementById = (id: string): Achievement | undefined => BY_ID.get(id);
 
+function confirmedCollectionItems({ unlocks, collectionLogIdentity }: AchievementRun): number {
+  const log = unlocks.collectionLog;
+  if (!log || Object.keys(log).length === 0) return 0;
+  const blocked = collectionLogIdentity ? new Set(collectionLogIdentity.quarantinedIds) : collectionLogBlockedIds(log);
+  return collectionSlotStats(log, blocked).obtained;
+}
+
 const contextOf = (run: AchievementRun): AchievementContext => ({
   u: run.unlocks,
+  confirmedCollectionItems: confirmedCollectionItems(run),
   mode: run.gameModeId,
   custom: run.customMode,
   petsClaimed: run.petsClaimed ?? [],

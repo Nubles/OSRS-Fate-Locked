@@ -300,6 +300,37 @@ describe('reported quest access', () => {
       evidence: ['Completed'],
     });
   });
+  it.each([
+    { regions: ['Rimmington'] },
+    { skills: { Farming: 7 }, levels: { Farming: 61 } },
+  ] as Partial<UnlockState>[])('requires Lost City for the Plague City Zanaris chocolate route (%o)', snapeGrass => {
+    const quest = QUEST_DATA['Plague City'];
+    const progress = {
+      ...snapeGrass,
+      regions: ['East Ardougne', 'West Ardougne', 'Zanaris', ...(snapeGrass.regions ?? [])],
+      equipment: { Head: 1, Weapon: 1 },
+    };
+
+    expect(evaluateQuestEligibility(quest, unlocked(progress), 'vanilla').status)
+      .toBe('LOCKED_REGION');
+    expect(evaluateQuestEligibility(quest, unlocked({ ...progress, quests: ['Lost City'] }), 'vanilla').status)
+      .toBe('AVAILABLE');
+    expect(evaluateQuestEligibility(quest, unlocked({ ...progress, merchants: ['Food Shops'] }), 'vanilla').status)
+      .toBe('AVAILABLE');
+  });
+
+  it('checks the Zanaris chocolate route independently of shops in Chunked', () => {
+    const progress = unlocked({
+      chunks: ['40,52', '39,51', '45,50', '50,49'],
+      equipment: { Head: 1, Weapon: 1 },
+    });
+    const check = (over: Partial<UnlockState>) =>
+      evaluateQuestEligibility(QUEST_DATA['Plague City'], { ...progress, ...over }, 'chunked').status;
+    expect(check({})).toBe('LOCKED_REGION');
+    expect(check({ quests: ['Lost City'] })).toBe('AVAILABLE');
+    expect(check({ merchants: ['Cooking Shops'] })).toBe('AVAILABLE');
+  });
+
   it("requires Rimmington, not all Asgarnia, for Witch's Potion", () => {
     const quest = QUEST_DATA["Witch's Potion"];
 
