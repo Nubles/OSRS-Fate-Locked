@@ -37,6 +37,21 @@ export interface ChangelogRelease {
  */
 export const CHANGELOG_RELEASES = [
   {
+    id: '2026-12-15-privacy-and-recovery',
+    title: 'Sharing, backup removal and save recovery',
+    date: '2026-12-15',
+    sections: {
+      changed: [
+        'Older links pause updates. Your last public summary may still be visible. In Discord settings, resume with the same link or stop sharing.',
+        'Turning off online backup stops uploads and removes both copies once confirmed. Turning it back on gives you a new code.',
+      ],
+      fixed: [
+        'Turning off your public log now retries after going offline or switching profiles. You can keep sharing with Discord.',
+        'When browser storage is full, you can download a recovery copy and check the file before replacing your save.',
+      ],
+    },
+  },
+  {
     id: '2026-11-29-sharing-and-backups',
     title: 'Repeat drops, sharing and backups',
     date: '2026-11-29',

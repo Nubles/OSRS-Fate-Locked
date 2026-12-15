@@ -89,9 +89,12 @@ a new copy of its own.
 
 ## Turning it off
 
-**Turn off** asks first, deletes both copies from the relay, and makes this
-browser forget the code. Another browser that still has backup on for the run
-backs it up again on its next change.
+After confirmation, **Turn off** stops uploads and saves a deletion request
+in this browser. The request survives reloading, switching profiles and
+deleting the profile. The browser retries when the relay is reachable and
+forgets the code after the relay confirms both copies are gone. The relay
+permanently retires that code. Another browser with the old code can no
+longer restore or upload the backup. Turning backup on again creates a new code.
 
 ## The one-time prompt
 
@@ -122,10 +125,10 @@ browser": the later of the last .fate file and the last online backup upload
 
 | Method | Path | Request | Response |
 |---|---|---|---|
-| `POST` | `/b/<id>` | Ciphertext, `Authorization: Bearer <write token>`, `X-Backup-Writer: <copy name>` | `{ updatedAt }`. `403` for another token, `413` over the longest encrypted sync code (`MAX_BACKUP_BYTES`, about 2.67 MiB), `400` for anything but a `FLBK1.<iv>.<ciphertext>` envelope in base64url or without a copy name, `429` with `Retry-After` within a minute of the last upload or past the per-IP limits. |
+| `POST` | `/b/<id>` | Ciphertext, `Authorization: Bearer <write token>`, `X-Backup-Writer: <copy name>` | `{ updatedAt }`. `403` for a retired or incorrect token, `413` over the longest encrypted sync code (`MAX_BACKUP_BYTES`, about 2.67 MiB), `400` for anything but a `FLBK1.<iv>.<ciphertext>` envelope in base64url or without a copy name, `429` with `Retry-After` within a minute of the last upload or past the per-IP limits. |
 | `GET` | `/b/<id>` | | The newest copy, with `X-Backup-Updated-At`, or `404`. |
 | `GET` | `/b/<id>/previous` | | The previous copy (see above), or `404`. |
-| `DELETE` | `/b/<id>` | `Authorization: Bearer <write token>` | `{ deleted: true }`; both copies are gone. |
+| `DELETE` | `/b/<id>` | `Authorization: Bearer <write token>` | `{ deleted: true, retired: true }` confirms removal of both copies and permanent retirement of this credential. Repeating the request returns the same confirmation. |
 
 An `<id>` that isn't 32 bytes in base64url is answered `400` before the relay
 looks anything up, as is an upload that isn't an envelope. Uploads and deletes
@@ -142,8 +145,9 @@ in the envelope's shape.
 
 A copy holds the run's save: the same data a sync code or `.fate` file holds,
 encrypted. Each copy expires 90 days after it was stored, so a run backed up
-at least every 90 days keeps its backup. Turning backup off deletes both
-copies at once.
+at least every 90 days keeps its backup. Once the relay confirms deletion,
+every read goes through the backup's coordinator. It keeps a hash of the
+retired credential so an old device cannot recreate the backup.
 
 ## Capacity
 

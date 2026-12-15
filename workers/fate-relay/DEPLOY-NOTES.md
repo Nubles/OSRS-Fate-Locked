@@ -1,7 +1,22 @@
 # Deploying the relay hardening
 
-The web app already works with both the old and the new relay, so deploy
-whenever convenient. Until you do, the old relay keeps running unchanged.
+The web app can read existing backups before the relay update. A new client
+keeps an encrypted-backup deletion pending until the relay confirms that the
+credential has been permanently retired. Deploy the relay first to give the
+client that confirmation immediately.
+
+## Encrypted backup deletions
+
+The relay must include the `BACKUP_COORDINATORS` Durable Object binding and
+its `backup-coordinator-v1` SQLite migration from `wrangler.toml`. Each backup
+ID has one coordinator for both encrypted copies. Existing backups retain
+their IDs, codes and KV data. The coordinator retains a credential hash after
+deletion so a delayed upload or another browser cannot recreate the copies.
+Turning backup on again creates a new code.
+
+Validate the bundle and bindings with `wrangler deploy --dry-run`. A rollback
+to a relay that bypasses the coordinator also bypasses its deletion guarantees.
+Keep the binding, migration and coordinated backup route in rollback builds.
 
 ## What to run
 

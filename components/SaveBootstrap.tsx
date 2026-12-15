@@ -407,6 +407,8 @@ export const productionResetRecovery = async (
 };
 
 export interface RecoveryExportOptions {
+  /** A copy that authorizes replacement must preserve every byte. */
+  complete?: boolean;
   isCurrentRequest?: () => boolean;
   buildArchive?: typeof buildCorruptSaveArchive;
   now?: () => number;
@@ -431,10 +433,11 @@ const exportByteLength = (value: string): number => new TextEncoder().encode(val
 const boundedExportCandidate = async (
   data: string,
   buildArchive: typeof buildCorruptSaveArchive,
+  maxBytes: number,
 ): Promise<{ data: string | null; hash?: string; bytes?: number }> => {
   const archive = await buildArchive(
     { primary: data, mirrorMetadata: null },
-    { maxBytes: exportValueMaxBytes },
+    { maxBytes },
   );
   return {
     data: archive.primary,
@@ -469,6 +472,7 @@ export const productionExportRecovery = async (
   }
   try {
     if (!isCurrentRequest()) return { ok: false, message: 'This profile is no longer active.' };
+    const maxBytes = options.complete ? Infinity : exportValueMaxBytes;
     const buildArchive = options.buildArchive ?? buildCorruptSaveArchive;
     const primary = decision.kind === 'recovery_required' ? decision.primaryRaw : null;
     let mirrorMetadata: string | null = null;
@@ -479,11 +483,11 @@ export const productionExportRecovery = async (
     }
     const bounded = await buildArchive(
       { primary, mirrorMetadata },
-      { maxBytes: exportValueMaxBytes },
+      { maxBytes },
     );
     const candidates = decision.kind === 'recovery_required'
       ? await Promise.all(decision.candidates.map(async candidate => {
-        const boundedCandidate = await boundedExportCandidate(candidate.data, buildArchive);
+        const boundedCandidate = await boundedExportCandidate(candidate.data, buildArchive, maxBytes);
         return {
           source: candidate.source,
           persistenceRevision: candidate.persistenceRevision,
@@ -499,7 +503,7 @@ export const productionExportRecovery = async (
       : [];
     const rawCandidates = decision.kind === 'unsupported'
       ? await Promise.all(decision.rawCandidates.map(async rawCandidate => {
-        const boundedCandidate = await boundedExportCandidate(rawCandidate, buildArchive);
+        const boundedCandidate = await boundedExportCandidate(rawCandidate, buildArchive, maxBytes);
         return boundedCandidate.data ?? {
           hash: boundedCandidate.hash,
           bytes: boundedCandidate.bytes,
@@ -511,13 +515,15 @@ export const productionExportRecovery = async (
       version: 1,
       capturedAt: options.now?.() ?? Date.now(),
       evidence: bounded,
-      candidates: [],
-      rawCandidates: [],
+      candidates: options.complete ? candidates : [],
+      rawCandidates: options.complete ? rawCandidates : [],
     };
-    for (const candidate of candidates) payload = addExportItem(payload, 'candidates', candidate);
-    for (const rawCandidate of rawCandidates) payload = addExportItem(payload, 'rawCandidates', rawCandidate);
+    if (!options.complete) {
+      for (const candidate of candidates) payload = addExportItem(payload, 'candidates', candidate);
+      for (const rawCandidate of rawCandidates) payload = addExportItem(payload, 'rawCandidates', rawCandidate);
+    }
     let serialized = JSON.stringify(payload);
-    if (exportByteLength(serialized) > MAX_SAVE_BYTES) {
+    if (!options.complete && exportByteLength(serialized) > MAX_SAVE_BYTES) {
       payload = {
         version: 1,
         capturedAt: payload.capturedAt,
@@ -876,9 +882,9 @@ export const SaveBootstrap: React.FC<SaveBootstrapProps> = ({
               const afterArchive = checkWriteAuthorization(authorizeWrite);
               return afterArchive ?? result;
             }}
-            onExportRecovery={async () => {
+            onExportRecovery={async (complete = true) => {
               if (!isCurrentRequest()) return { ok: false, message: 'This profile is no longer active.' };
-              const result = await exportRecovery(storageKey, activeView.decision, { isCurrentRequest });
+              const result = await exportRecovery(storageKey, activeView.decision, { isCurrentRequest, complete });
               return isCurrentRequest()
                 ? result
                 : { ok: false, message: 'This profile is no longer active.' };

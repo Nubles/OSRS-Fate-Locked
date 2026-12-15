@@ -14,6 +14,12 @@ browser: only the summary in `utils/progressSnapshot.ts` is sent.
 
 ## Linking
 
+The browser associates sharing permission with the run that granted it.
+Importing another run stops updates to the old link and queues its removal.
+An older link with no run ID keeps its last summary and waits for a decision
+in Discord settings. The player can resume updates for this run using the
+same link, share with Discord only, or stop sharing.
+
 1. The player presses **Share and get a link code**. The browser makes a
    random id and write token for the run (kept in per-profile localStorage,
    outside GameState), publishes the summary, and asks the relay for a
@@ -52,10 +58,14 @@ beside each `l:<discordId>` link; links made before it existed gain it the
 next time the bot reads them. With `DISCORD_EVENTS_URL` unset, nothing is
 sent.
 
+**Turning off the public log** saves a private summary without the public
+flag or map. The browser retries sending that summary across profile switches,
+reconnections and reloads. Until the relay accepts it, settings warns that
+the old link may still work. A later visibility change supersedes the retry.
+
 **Stop sharing** pauses uploads and saves a pending removal on this browser.
-The tab saving this profile sends it to the relay. If it fails, the tracker
-retries while the profile is open, when the browser reconnects, and when the
-player next opens this profile. Settings shows when the relay confirms removal
+The browser can finish removal while another profile is open, even after
+the original profile is deleted. Settings shows when the relay confirms removal
 and the expiry of the run's reservation. Until then the last summary may
 still be available. Locations that previously read the summary can take a
 minute or more to see the change as Workers KV propagates it.

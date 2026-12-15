@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROGRESS_MIN_GAP_MS, PROGRESS_SETTLE_MS, ProgressShareDriver } from './ProgressShareDriver';
 
 const game = vi.hoisted(() => ({
-  unlocks: { regions: ['Misthalin'] } as { regions: string[] },
+  runId: 'run-A', unlocks: { regions: ['Misthalin'] } as { regions: string[] },
   history: [],
   gameModeId: 'vanilla',
   customMode: undefined,
@@ -15,12 +15,14 @@ const game = vi.hoisted(() => ({
 const publishProgress = vi.hoisted(() => vi.fn());
 const replaceRefusedShare = vi.hoisted(() => vi.fn());
 /** The stored record, and the summaries the relay accepted (utils/progressShare.ts keeps those). */
-const stored = vi.hoisted(() => ({ record: null as null | { id: string; token: string; enabled: boolean } }));
+const stored = vi.hoisted(() => ({ record: null as null | { runId: string; id: string; token: string; enabled: boolean } }));
 const accepted = vi.hoisted(() => new Map<string, string>());
 
 vi.mock('../context/GameContext', () => ({ useGame: () => game }));
 vi.mock('../context/ProfileContext', () => ({ useProfiles: () => ({ storageKeyForActiveProfile: 'P' }) }));
-vi.mock('../utils/progressShareRecord', () => ({
+vi.mock('../utils/progressShareRecord', async importOriginal => ({
+  ...await importOriginal<typeof import('../utils/progressShareRecord')>(),
+  mayPublishProgress: (_key: string, r: { id: string }, run: string) => r.id === stored.record?.id && run === stored.record?.runId,
   subscribeProgressShare: () => () => {},
   readProgressShare: () => stored.record,
 }));
@@ -40,7 +42,7 @@ describe('ProgressShareDriver', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     game.unlocks = { regions: ['Misthalin'] };
-    stored.record = { id: 'AAAAAAAAAAAAAAAAAAAAAA', token: 'T'.repeat(43), enabled: true };
+    stored.record = { runId: 'run-A', id: 'AAAAAAAAAAAAAAAAAAAAAA', token: 'T'.repeat(43), enabled: true };
     accepted.clear();
     publishProgress.mockReset();
     publishProgress.mockImplementation(async (_base: string, record: { id: string }, snapshot: unknown) => {
@@ -87,14 +89,14 @@ describe('ProgressShareDriver', () => {
   });
 
   it('moves a run whose id another token holds to a new id once, and never loops on refusals', async () => {
-    const moved = { id: 'BBBBBBBBBBBBBBBBBBBBBB', token: 'U'.repeat(43), enabled: true };
+    const moved = { runId: 'run-A', id: 'BBBBBBBBBBBBBBBBBBBBBB', token: 'U'.repeat(43), enabled: true };
     publishProgress.mockResolvedValue({ ok: false, error: 'forbidden' });
     // replaceRefusedShare stores the new record and returns it.
     replaceRefusedShare.mockImplementationOnce(() => { stored.record = moved; return moved; }).mockReturnValue(null);
     render(<ProgressShareDriver />);
     await advance(2_000);
     expect(replaceRefusedShare).toHaveBeenCalledTimes(1);
-    expect(replaceRefusedShare.mock.calls[0]).toEqual(['P', { id: 'AAAAAAAAAAAAAAAAAAAAAA', token: 'T'.repeat(43), enabled: true }]);
+    expect(replaceRefusedShare.mock.calls[0]).toEqual(['P', { runId: 'run-A', id: 'AAAAAAAAAAAAAAAAAAAAAA', token: 'T'.repeat(43), enabled: true }]);
 
     // The new id is published; the relay refuses it as well, and nothing more is tried.
     await advance(PROGRESS_MIN_GAP_MS);

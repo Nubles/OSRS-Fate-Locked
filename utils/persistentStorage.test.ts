@@ -130,6 +130,8 @@ describe('offDeviceCopyAt', () => {
   it('ignores an upload once online backup is off, or while it holds a different run', () => {
     expect(offDeviceCopyAt(0, { lastUploadAt: 250 })).toBeNull();
     expect(offDeviceCopyAt(0, { code: 'X', lastUploadAt: 250, held: 'other-run' })).toBeNull();
+    expect(offDeviceCopyAt(0, { code: 'X', lastUploadAt: 250, deletePending: true })).toBeNull();
+    expect(offDeviceCopyAt(100, { code: 'X', lastUploadAt: 250, deletePending: true })).toBe(100);
     expect(offDeviceCopyAt(0, { code: 'X', lastUploadAt: 250, held: 'shorter' })).toBe(250);
   });
 

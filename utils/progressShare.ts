@@ -3,10 +3,11 @@
  * itself, with its id and write token, is in utils/progressShareRecord.ts.
  */
 import {
-  newProgressShareRecord, readProgressShare, writeProgressShare, type ProgressShareRecord,
+  newProgressShareRecord, readProgressShare, writeProgressShare, revocationQueued, type ProgressShareRecord,
 } from './progressShareRecord';
 import { showToast } from './toast';
 import { orderedRelayWrite } from './orderedRelayWrite';
+import { validProgressSnapshot } from '../workers/fate-relay/progress.js';
 
 export {
   PROGRESS_SHARE_EVENT,
@@ -75,6 +76,42 @@ export async function publishProgress(
     return { ok: false, error: 'network' };
   }
 }
+
+const hiding = new Map<string, Promise<boolean>>();
+
+export const privateProgressSummary = (snapshot: unknown) => {
+  const normalized = validProgressSnapshot(snapshot);
+  if (!normalized) return null;
+  const { public: _public, map: _map, ...privateSummary } = normalized;
+  return privateSummary;
+};
+
+/** Retry the original run's private summary until an authenticated write succeeds, including after switching profiles. */
+export const finishPrivateShare = (storageKey: string, record: ProgressShareRecord, base: string, fetchFn: typeof fetch = fetch): Promise<boolean> => {
+  const body = record.privatePending;
+  const isCurrent = () => {
+    const current = readProgressShare(storageKey);
+    return !!body && current?.privatePending === body && current.id === record.id && current.token === record.token && !revocationQueued(record.id);
+  };
+  if (!body || !isCurrent()) return Promise.resolve(true);
+  const key = record.id + ':' + body;
+  const pending = hiding.get(key);
+  if (pending) return pending;
+  const attempt = (async () => {
+    let snapshot;
+    try { snapshot = privateProgressSummary(JSON.parse(body)); }
+    catch { return false; }
+    if (!snapshot) return false;
+    const result = await publishProgress(base, record, snapshot, fetchFn, isCurrent);
+    if (!isCurrent()) return true;
+    if (!result.ok) return false;
+    const { privatePending: _pending, ...confirmed } = readProgressShare(storageKey)!;
+    return writeProgressShare(storageKey, confirmed);
+  })();
+  hiding.set(key, attempt);
+  void attempt.finally(() => { hiding.delete(key); });
+  return attempt;
+};
 
 export type LinkCodeResult =
   | { ok: true; code: string; expiresAt: number }
@@ -147,11 +184,11 @@ const replacementIds = new Set<string>();
  */
 export function replaceRefusedShare(storageKey: string, refused: ProgressShareRecord): ProgressShareRecord | null {
   const current = readProgressShare(storageKey);
-  if (!current?.enabled) return null;
+  if (!current?.enabled || !current.runId || current.runId !== refused.runId) return null;
   if (current.id !== refused.id) return current;
   if (replacementIds.has(refused.id)) return null;
   const next: ProgressShareRecord = {
-    ...newProgressShareRecord(), enabled: current.enabled, ...(current.publicLog ? { publicLog: true } : {}),
+    ...newProgressShareRecord(current.runId), enabled: current.enabled, ...(current.publicLog ? { publicLog: true } : {}),
   };
   if (!writeProgressShare(storageKey, next)) return null;
   replacementIds.add(next.id);

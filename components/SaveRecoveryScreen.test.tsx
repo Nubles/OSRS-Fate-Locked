@@ -259,7 +259,9 @@ describe('SaveRecoveryScreen', () => {
     expect(current.onRecover).not.toHaveBeenCalled();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('alertdialog', { name: 'No room to keep a copy in this browser' })).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Download copy and recover' }));
+    await user.click(screen.getByRole('button', { name: 'Download recovery copy' }));
+    expect(order).toEqual(['archive', 'download']);
+    await user.click(screen.getByRole('button', { name: 'I saved the file, recover my run' }));
 
     expect(order).toEqual(['archive', 'download', 'recover']);
     expect(current.onRecover).toHaveBeenCalledWith(expect.objectContaining({ persistenceRevision: 4 }));
@@ -277,7 +279,9 @@ describe('SaveRecoveryScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Start a new run' }));
     await user.click(screen.getByRole('button', { name: 'Confirm start a new run' }));
     expect(current.onStartFresh).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Download copy and start over' }));
+    await user.click(screen.getByRole('button', { name: 'Download recovery copy' }));
+    expect(current.onStartFresh).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'I saved the file, start a new run' }));
 
     expect(current.onExportRecovery).toHaveBeenCalledOnce();
     expect(current.archiveCorruptEvidence).toHaveBeenCalledOnce();
@@ -294,13 +298,14 @@ describe('SaveRecoveryScreen', () => {
     render(<SaveRecoveryScreen decision={corruptDecision()} {...current} />);
 
     await user.click(screen.getByRole('button', { name: 'Recover latest safe save' }));
-    await user.click(screen.getByRole('button', { name: 'Download copy and recover' }));
+    await user.click(screen.getByRole('button', { name: 'Download recovery copy' }));
+    expect(screen.queryByRole('button', { name: /I saved the file/ })).toBeNull();
 
     expect(screen.getByRole('alert').textContent).toContain('Recovery export failed.');
     expect(current.onRecover).not.toHaveBeenCalled();
   });
 
-  it('can cancel the download offer without changing anything', async () => {
+  it('can cancel after starting a download and requires a new download next time', async () => {
     const current = actions();
     current.archiveCorruptEvidence.mockResolvedValue({
       ok: false as const, message: 'No room.', canDownloadInstead: true as const,
@@ -309,11 +314,15 @@ describe('SaveRecoveryScreen', () => {
     render(<SaveRecoveryScreen decision={corruptDecision()} {...current} />);
 
     await user.click(screen.getByRole('button', { name: 'Recover latest safe save' }));
+    await user.click(screen.getByRole('button', { name: 'Download recovery copy' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(current.onExportRecovery).not.toHaveBeenCalled();
+    expect(current.onExportRecovery).toHaveBeenCalledOnce();
     expect(current.onRecover).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Recover latest safe save' }));
+    await user.click(screen.getByRole('button', { name: 'Recover latest safe save' }));
+    expect(screen.queryByRole('button', { name: /I saved the file/ })).toBeNull();
   });
 
   it('archives evidence before confirming a recovery replacement', async () => {

@@ -252,12 +252,39 @@ async function recordOwner(env, key, owner, ttl = OWNER_TTL_SECONDS) {
  * the newest copy's metadata, so an upload that doesn't rotate still costs one KV write.
  * Each copy lasts 90 days after it was stored.
  */
-async function backupRoute(request, env, headers, id, previous) {
+export class BackupCoordinator {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+  }
+
+  async fetch(request) {
+    const [, id, previous] = new URL(request.url).pathname.match(BACKUP_ROUTE);
+    const headers = cors(request.headers.get('Origin'));
+    let body = null;
+    if (request.method === 'POST' && !previous) {
+      if (!BACKUP_TOKEN_RE.test(request.headers.get('Authorization') || '')) return new Response('forbidden', { status: 403, headers });
+      if (!BACKUP_WRITER_RE.test(request.headers.get('X-Backup-Writer') || '')) return badRequest(headers);
+      // Read the bounded body outside the gate; a slow sender cannot hold up deletion.
+      body = await readBytesWithin(request, MAX_BACKUP_BYTES);
+      if (body === null) return new Response('payload too large', { status: 413, headers });
+      if (!validBackupBody(body)) return badRequest(headers);
+    }
+    return this.state.blockConcurrencyWhile(() =>
+      backupRoute(request, this.env, headers, id, Boolean(previous), this.state.storage, body));
+  }
+}
+
+async function backupRoute(request, env, headers, id, previous, storage, body) {
   const key = `b:${id}`;
   const previousKey = `${key}:previous`;
   if (request.method === 'GET') {
     const { value, metadata } = await env.RELAY.getWithMetadata(previous ? previousKey : key, { type: 'stream' });
     if (value === null || !metadata) return json({}, headers, 404);
+    if (await storage.get('retired:' + metadata.writeHash)) {
+      await value.cancel();
+      return json({}, headers, 404);
+    }
     return new Response(value, {
       headers: { ...headers, 'Content-Type': 'text/plain', 'X-Backup-Updated-At': String(metadata.updatedAt) },
     });
@@ -267,33 +294,46 @@ async function backupRoute(request, env, headers, id, previous) {
   }
   const token = (request.headers.get('Authorization') || '').match(BACKUP_TOKEN_RE)?.[1];
   if (!token) return new Response('forbidden', { status: 403, headers });
-  let writer = null;
-  let body = null;
-  if (request.method === 'POST') {
-    // The upload is checked in full before the relay looks anything up.
-    writer = request.headers.get('X-Backup-Writer') || '';
-    if (!BACKUP_WRITER_RE.test(writer)) return badRequest(headers);
-    body = await readBytesWithin(request, MAX_BACKUP_BYTES);
-    if (body === null) return new Response('payload too large', { status: 413, headers });
-    if (!validBackupBody(body)) return badRequest(headers);
-  }
+  const writer = request.headers.get('X-Backup-Writer');
   const writeHash = await tokenHash(token);
+  const retiredKey = 'retired:' + writeHash;
+  const retired = await storage.get(retiredKey);
+  if (request.method === 'POST' && retired) return new Response('forbidden', { status: 403, headers });
+  const owner = await storage.get('owner');
+  if (owner && owner !== writeHash) return new Response('forbidden', { status: 403, headers });
   const existing = await env.RELAY.getWithMetadata(key, { type: 'stream' });
   await existing.value?.cancel();
   if (existing.metadata && existing.metadata.writeHash !== writeHash) {
     return new Response('forbidden', { status: 403, headers });
   }
+  // An interrupted legacy deletion can leave only the previous copy.
+  // Its owner must authorize both new uploads and deletion.
+  let knownOwner = owner || existing.metadata?.writeHash;
+  if (!knownOwner) {
+    const older = await env.RELAY.getWithMetadata(previousKey, { type: 'stream' });
+    await older.value?.cancel();
+    knownOwner = older.metadata?.writeHash;
+    if (knownOwner && knownOwner !== writeHash) return new Response('forbidden', { status: 403, headers });
+  }
   if (request.method === 'DELETE') {
-    await env.RELAY.delete(key);
-    await env.RELAY.delete(previousKey);
-    return json({ deleted: true }, headers);
+    if (!knownOwner && !retired && !await withinLimit(env, 'claim', request)) return tooManyRequests(headers);
+    // An unused id has no owner to authenticate yet. Retire only the presented
+    // credential, so deleting before a first upload cannot claim somebody else's id.
+    if (!retired) await storage.put(retiredKey, true);
+    if (knownOwner) {
+      if (!owner) await storage.put('owner', writeHash);
+      await env.RELAY.delete(key);
+      await env.RELAY.delete(previousKey);
+    }
+    return json({ deleted: true, retired: true }, headers);
   }
   const sinceLast = Date.now() - (existing.metadata?.updatedAt ?? 0);
   if (sinceLast < BACKUP_MIN_INTERVAL_MS) {
     return json({ updatedAt: existing.metadata.updatedAt }, headers, 429,
       { 'Retry-After': String(Math.ceil((BACKUP_MIN_INTERVAL_MS - sinceLast) / 1000)) });
   }
-  if (!existing.metadata && !await withinLimit(env, 'claim', request)) return tooManyRequests(headers);
+  if (!knownOwner && !await withinLimit(env, 'claim', request)) return tooManyRequests(headers);
+  if (!owner) await storage.put('owner', writeHash);
   const now = Date.now();
   // Copies stored before rotations were recorded rotate on their next upload.
   const rotate = Boolean(existing.metadata) && (existing.metadata.writer !== writer
@@ -743,7 +783,10 @@ const routes = {
     }
     if (isWrite(request.method) && !await withinLimit(env, 'write', request)) return tooManyRequests(headers);
 
-    if (backup) return backupRoute(request, env, headers, backup[1], Boolean(backup[2]));
+    if (backup) {
+      const coordinator = env.BACKUP_COORDINATORS;
+      return coordinator.get(coordinator.idFromName(backup[1])).fetch(request);
+    }
     if (progress) return progressRoute(request, env, headers, progress[1], Boolean(progress[2]), ctx);
     return profileRoute(request, env, headers, profile[1]);
   },
