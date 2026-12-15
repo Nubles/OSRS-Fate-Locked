@@ -2387,7 +2387,7 @@ export const QUEST_DATA: Record<string, QuestData> = {
     id: 'Sleeping Giants', name: 'Sleeping Giants',
     regions: ['Kharidian Desert'],
     locations: [
-      { id: 'giants-plateau-foundry', label: "Giants' Plateau and Giants' Foundry", standardAreas: ["Giants' Plateau"], chunkOptions: [{ cx: 52, cy: 49 }] },
+      { id: 'giants-plateau-foundry', label: "Giants' Plateau (includes the Giants' Foundry tutorial)", standardAreas: ["Giants' Plateau"], chunkOptions: [{ cx: 52, cy: 49 }] },
     ],
     skills: { 'Smithing': 15 }, prereqs: [], points: 1,
     // Items checked on the Wiki (23 Nov): 3 oak logs. No shop sells them: chop them at Woodcutting 15,

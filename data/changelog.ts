@@ -46,7 +46,7 @@ export const CHANGELOG_RELEASES = [
       ],
       changed: [
         'Western Easy separates the Piscatoris catch from the bird snare options. You only need one source for the snare.',
-        'The Giants’ Foundry entry explains that you can finish the Sleeping Giants tutorial before unlocking the minigame.',
+        'Sleeping Giants and Giants’ Foundry now explain that the quest tutorial comes with Giants’ Plateau. You only need the minigame unlock to play afterward.',
       ],
     },
   },

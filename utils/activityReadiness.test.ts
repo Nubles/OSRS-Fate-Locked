@@ -27,7 +27,12 @@ describe('evaluateActivityReadiness', () => {
       regions: ["Giants' Plateau"], skills: { Smithing: 2, Woodcutting: 2 }, levels: { Smithing: 15, Woodcutting: 15 },
     });
     const foundry = getActivityReq("Giants' Foundry");
-    expect(evaluateQuestEligibility(QUEST_DATA['Sleeping Giants'], run, 'vanilla').eligible).toBe(true);
+    const quest = QUEST_DATA['Sleeping Giants'];
+    expect(evaluateQuestEligibility(quest, run, 'vanilla').eligible).toBe(true);
+    expect(evaluateQuestEligibility(quest, { ...run, regions: [] }, 'vanilla').blockers).toContainEqual(
+      expect.objectContaining({ kind: 'region', label: expect.stringContaining('Foundry tutorial') }),
+    );
+    expect(evaluateQuestEligibility(quest, { ...run, regions: [], chunks: ['52,49'] }, 'chunked').eligible).toBe(true);
     expect(evaluateActivityReadiness(true, foundry, run)).toMatchObject({
       status: 'NOT_READY', blockers: [{ kind: 'quest', label: 'Sleeping Giants' }],
     });
