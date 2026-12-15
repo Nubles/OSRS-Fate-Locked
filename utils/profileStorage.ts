@@ -9,6 +9,10 @@ import { profileLifecycleMarkKey } from './lifecycleMark';
 import { checksumSave } from './saveIntegrity';
 import { MAX_SAVE_BYTES } from './saveSchema';
 import type { SaveWriteAuthorization } from './profileWriterLease';
+import { parseProgressShare, profileProgressShareKey, queueProgressRevocation } from './progressShareRecord';
+export { profileProgressShareKey } from './progressShareRecord';
+import { preserveBackupDeletion, profileBackupRequestKey, profileOnlineBackupKey } from './onlineBackupRecord';
+export { profileBackupRequestKey, profileOnlineBackupKey } from './onlineBackupRecord';
 
 export const profileBaseKey = (profileId: string): string =>
   `FATE_PROFILE_${profileId}`;
@@ -21,17 +25,6 @@ export const profileExportNagKey = (storageKey: string): string =>
 
 export const profileDiscordKey = (storageKey: string): string =>
   `${storageKey}__discord`;
-
-/** This browser's online backup record for a run: its backup code and last upload. */
-export const profileOnlineBackupKey = (storageKey: string): string =>
-  `${storageKey}__onlineBackup`;
-
-export const profileBackupRequestKey = (storageKey: string): string =>
-  `${storageKey}__backupRequest`;
-
-/** This browser's shared-progress record for a run: its id, write token and whether it publishes. */
-export const profileProgressShareKey = (storageKey: string): string =>
-  `${storageKey}__progressShare`;
 
 export const profileDiscordCursorKey = (storageKey: string): string =>
   `${storageKey}__discordCursor`;
@@ -162,6 +155,7 @@ export const archiveCorruptSave = async (
     const archive = await buildCorruptSaveArchive(evidence, options);
     const postBuildAuthorization = checkArchiveAuthorization(options.authorizeWrite);
     if (postBuildAuthorization !== null) return postBuildAuthorization;
+    if (archive.primary !== evidence.primary || archive.mirrorMetadata !== evidence.mirrorMetadata) return archiveWriteFailure;
     const serialized = JSON.stringify(archive);
     const key = profileCorruptArchiveKey(storageKey);
     try {
@@ -206,7 +200,7 @@ export interface ProfileDeleteResult {
 }
 
 export const deleteProfileStorage = (
-  storage: Pick<Storage, 'getItem' | 'removeItem'>,
+  storage: Pick<Storage, 'getItem' | 'removeItem'> & Partial<Pick<Storage, 'setItem'>>,
   profileId: string,
   keys: readonly string[] = profileOwnedKeys(profileId),
 ): ProfileDeleteResult => {
@@ -214,7 +208,20 @@ export const deleteProfileStorage = (
   for (const key of keys) {
     let existed = false;
     try {
-      existed = storage.getItem(key) !== null;
+      const raw = storage.getItem(key);
+      existed = raw !== null;
+      const storageKey = profileBaseKey(profileId);
+      if (key === profileOnlineBackupKey(storageKey) && !preserveBackupDeletion(storage, storageKey, raw)) {
+        result.failed.push(key);
+        continue;
+      }
+      if (key === profileProgressShareKey(storageKey)) {
+        const share = parseProgressShare(raw);
+        if (share && (share.enabled || share.stopPending) && !queueProgressRevocation(storageKey, share, storage)) {
+          result.failed.push(key);
+          continue;
+        }
+      }
     } catch {
       result.failed.push(key);
       continue;

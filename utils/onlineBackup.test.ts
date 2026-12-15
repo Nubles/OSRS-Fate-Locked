@@ -175,7 +175,7 @@ describe('the relay', () => {
     const keys = await deriveBackupKeys(CODE);
     const fetchImpl = reply(200, 'FLBK1.p.q', { 'X-Backup-Updated-At': '42' });
     expect(await fetchBackup(base, keys, 'previous', fetchImpl)).toEqual({ ok: true, envelope: 'FLBK1.p.q', updatedAt: 42 });
-    expect(fetchImpl).toHaveBeenCalledWith(`${base}/b/${keys.id}/previous`);
+    expect(fetchImpl).toHaveBeenCalledWith(`${base}/b/${keys.id}/previous`, expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
   it('names each browser’s copy with 16 random bytes', () => {
@@ -186,10 +186,11 @@ describe('the relay', () => {
 
   it('deletes with the write token', async () => {
     const keys = await deriveBackupKeys(CODE);
-    const fetchImpl = reply(200, '{"deleted":true}');
+    const fetchImpl = reply(200, '{"deleted":true,"retired":true}');
     expect(await deleteBackup(base, keys, fetchImpl)).toBe(true);
     expect(fetchImpl).toHaveBeenCalledWith(`${base}/b/${keys.id}`, expect.objectContaining({ method: 'DELETE' }));
     expect(await deleteBackup(base, keys, reply(403))).toBe(false);
+    expect(await deleteBackup(base, keys, reply(200, '{"deleted":true}'))).toBe(false);
   });
 });
 
@@ -246,6 +247,21 @@ describe('backing up a run', () => {
   it('does nothing while online backup is off', async () => {
     expect(await backupRun('P', exportJson, base, { fetchImpl })).toEqual({ kind: 'off' });
     expect(uploads).toHaveLength(0);
+  });
+
+  it('checks the current profile again when another tab releases the backup lock', async () => {
+    const previousNavigator = globalThis.navigator;
+    const request = vi.fn(async (_lock: string, send: () => Promise<Response>) => {
+      writeOnlineBackupRecord('P', { code: CODE, deletePending: true });
+      return send();
+    });
+    vi.stubGlobal('navigator', { locks: { request } });
+    try {
+      writeOnlineBackupRecord('P', { code: CODE });
+      expect(await backupRun('P', exportJson, base, { fetchImpl })).toEqual({ kind: 'off' });
+      expect(request).toHaveBeenCalledWith('fate-backup:' + base + '/b/' + (await deriveBackupKeys(CODE)).id, expect.any(Function));
+      expect(uploads).toHaveLength(0);
+    } finally { vi.stubGlobal('navigator', previousNavigator); }
   });
 
   it('uploads the run encrypted with its code, then only when it changes', async () => {
@@ -337,6 +353,18 @@ describe('backing up a run', () => {
       await backupRun('P', run('run-1', 40), base, { fetchImpl });
       expect(readOnlineBackupRecord('P')).toMatchObject({ lastRunId: 'run-1', lastHistoryLength: 40 });
       expect(readOnlineBackupRecord('P').held).toBeUndefined();
+    });
+
+    it('retries the approved export after a relay failure without approving a different run', async () => {
+      writeOnlineBackupRecord('P', { code: CODE, lastRunId: 'old', held: 'other-run' });
+      status = 503;
+      const approved = run('new', 4);
+      expect((await backupRun('P', approved, base, { fetchImpl, replace: true })).kind).toBe('retry');
+      status = 200;
+      expect((await backupRun('P', run('different', 4), base, { fetchImpl })).kind).toBe('held');
+      expect((await backupRun('P', approved, base, { fetchImpl })).kind).toBe('uploaded');
+      expect(readOnlineBackupRecord('P').replaceChecksum).toBeUndefined();
+      expect(uploads).toHaveLength(2);
     });
 
     it('holds a different run, even when asked to back up now, until the player replaces', async () => {

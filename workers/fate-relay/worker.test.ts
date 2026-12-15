@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import worker from './worker.js';
+import worker, { BackupCoordinator } from './worker.js';
 import { MAX_BACKUP_BYTES, MAX_REQUEST_BYTES } from './protocol.js';
 import { resetErrorDedupe } from './errors.js';
 
@@ -46,6 +46,30 @@ class MemoryKv {
 const sha256Hex = async (value: string) => [...new Uint8Array(
   await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)),
 )].map(byte => byte.toString(16).padStart(2, '0')).join('');
+
+function withBackupCoordinator<T extends { RELAY: MemoryKv }>(env: T) {
+  const objects = new Map<string, BackupCoordinator>();
+  return Object.assign(env, { BACKUP_COORDINATORS: {
+    idFromName: (id: string) => id,
+    get(id: string) {
+      let coordinator = objects.get(id);
+      if (!coordinator) {
+        let tail: Promise<unknown> = Promise.resolve();
+        const values = new Map<string, unknown>();
+        coordinator = new BackupCoordinator({
+          storage: { get: (key: string) => values.get(key), put: (key: string, value: unknown) => values.set(key, value) },
+          blockConcurrencyWhile(action: () => Promise<Response>) {
+            const next = tail.then(action, action);
+            tail = next.catch(() => {});
+            return next;
+          },
+        }, env);
+        objects.set(id, coordinator);
+      }
+      return coordinator;
+    },
+  } });
+}
 
 const CODE = '0123456789abcdef0123456789abcdef';
 /** A profile as the app publishes it: "FLGZ:" and base64 gzip (which always starts H4sI). */
@@ -346,7 +370,7 @@ describe('Fate relay rate limits', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.UTC(2026, 9, 2, 12));
     const kv = new MemoryKv();
-    const env = { RELAY: kv, RELAY_CLAIM_LIMITER: new FakeLimiter(1) };
+    const env = withBackupCoordinator({ RELAY: kv, RELAY_CLAIM_LIMITER: new FakeLimiter(1) });
     const upload = (id: string) => fetchAs(env, '203.0.113.1', `/b/${id}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${backupToken}`, 'X-Backup-Writer': 'Wr'.repeat(11) },
@@ -395,7 +419,7 @@ describe('Fate relay online backups', () => {
 
   beforeEach(() => {
     kv = new MemoryKv();
-    env = { RELAY: kv };
+    env = withBackupCoordinator({ RELAY: kv });
   });
 
   afterEach(() => {
@@ -463,10 +487,89 @@ describe('Fate relay online backups', () => {
     vi.setSystemTime(Date.UTC(2026, 9, 2, 12, 1));
     await upload(envelope.replace('c', 'd'), token, otherBrowser);
     const deleted = await remove();
-    expect(await deleted.json()).toEqual({ deleted: true });
+    expect(await deleted.json()).toEqual({ deleted: true, retired: true });
     expect((await request(`/b/${id}`)).status).toBe(404);
     expect((await request(`/b/${id}/previous`)).status).toBe(404);
     expect(kv.records.size).toBe(0);
+    expect((await upload(envelope)).status).toBe(403);
+    expect(await (await remove()).json()).toEqual({ deleted: true, retired: true });
+    expect((await remove(other)).status).toBe(403);
+  });
+
+  it('honours the owner of a previous copy left by an interrupted legacy removal', async () => {
+    const previous = `b:${id}:previous`;
+    await kv.put(previous, envelope, { metadata: { writeHash: await sha256Hex(token), updatedAt: Date.now() } });
+    expect((await upload(envelope, other)).status).toBe(403);
+    expect((await remove(other)).status).toBe(403);
+    expect(await (await request(`/b/${id}/previous`)).text()).toBe(envelope);
+    expect(await (await remove()).json()).toEqual({ deleted: true, retired: true });
+    expect(kv.records.has(previous)).toBe(false);
+    expect((await upload(envelope)).status).toBe(403);
+  });
+
+  it('keeps a partially removed backup hidden and finishes cleanup on retry', async () => {
+    await upload(envelope);
+    const previous = `b:${id}:previous`;
+    await kv.put(previous, envelope, { metadata: kv.metadata.get(`b:${id}`) });
+    const removeKey = kv.delete.bind(kv);
+    vi.spyOn(kv, 'delete').mockImplementationOnce(removeKey).mockRejectedValueOnce(new Error('simulated interruption'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await remove()).status).toBe(503);
+    expect(kv.records.has(previous)).toBe(true);
+    expect((await request(`/b/${id}/previous`)).status).toBe(404);
+    expect((await upload(envelope)).status).toBe(403);
+    expect(await (await remove()).json()).toEqual({ deleted: true, retired: true });
+    expect(kv.records.has(previous)).toBe(false);
+  });
+
+  it('rejects a slow upload whose body only arrives after deletion', async () => {
+    await upload(envelope);
+    let sendBody!: () => void;
+    const body = new ReadableStream({
+      start(controller) {
+        sendBody = () => { controller.enqueue(new TextEncoder().encode(envelope)); controller.close(); };
+      },
+    });
+    const slow = request(`/b/${id}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'X-Backup-Writer': otherBrowser },
+      body, duplex: 'half',
+    } as RequestInit);
+    expect((await remove()).status).toBe(200);
+    sendBody();
+    expect((await slow).status).toBe(403);
+    expect((await request(`/b/${id}`)).status).toBe(404);
+  });
+
+  it('finishes a write already inside KV before deletion and masks stale KV reads afterward', async () => {
+    let arrived!: () => void, finish!: () => void;
+    const writing = new Promise<void>(resolve => { arrived = resolve; });
+    const release = new Promise<void>(resolve => { finish = resolve; });
+    const realPut = kv.put.bind(kv);
+    vi.spyOn(kv, 'put').mockImplementationOnce(async (...args) => {
+      arrived();
+      await release;
+      return realPut(...args);
+    });
+    const sending = upload(envelope);
+    await writing;
+    const deleting = remove();
+    finish();
+    expect((await sending).status).toBe(200);
+    expect(await (await deleting).json()).toEqual({ deleted: true, retired: true });
+    for (const suffix of ['', ':previous']) {
+      kv.records.set(`b:${id}${suffix}`, envelope);
+      kv.metadata.set(`b:${id}${suffix}`, { writeHash: await sha256Hex(token), updatedAt: Date.now() });
+    }
+    expect((await request(`/b/${id}`)).status).toBe(404);
+    expect((await request(`/b/${id}/previous`)).status).toBe(404);
+    expect((await upload(envelope)).status).toBe(403);
+  });
+
+  it('retires a first upload that has not arrived, without claiming an empty id for another token', async () => {
+    expect(await (await remove(other)).json()).toEqual({ deleted: true, retired: true });
+    expect((await upload(envelope, other)).status).toBe(403);
+    expect((await upload(envelope)).status).toBe(200);
+    expect(await (await request(`/b/${id}`)).text()).toBe(envelope);
   });
 
   it('keeps the copy another browser wrote as the previous copy', async () => {

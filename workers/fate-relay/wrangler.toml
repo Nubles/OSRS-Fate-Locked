@@ -9,6 +9,14 @@ compatibility_date = "2024-11-01"
 binding = "RELAY"
 id = "f225f7fa3c294e98a942d89ff50e07fa"
 
+[[durable_objects.bindings]]
+name = "BACKUP_COORDINATORS"
+class_name = "BackupCoordinator"
+
+[[migrations]]
+tag = "backup-coordinator-v1"
+new_sqlite_classes = ["BackupCoordinator"]
+
 # Per-IP rate limits (Workers Rate Limiting; needs Wrangler 4.36 or later, so
 # deploy with `npx wrangler@latest deploy`). Each namespace_id is a number of
 # our choosing that must be unique in the Cloudflare account. Counts are kept

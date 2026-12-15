@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ONLINE_BACKUP_EVENT,
   readOnlineBackupRecord,
+  pendingBackupDeletions,
   writeOnlineBackupRecord,
   type OnlineBackupEventDetail,
 } from '../utils/onlineBackupRecord';
@@ -17,6 +18,7 @@ const WRITER = 'Wr'.repeat(11);
 
 const game = vi.hoisted(() => ({
   saveOwnershipStatus: 'owner',
+  getExportData: () => JSON.stringify({ runId: 'run-1', history: [] }),
   importSave: vi.fn(async (_state: unknown) => ({ ok: true as const, warnings: [] })),
   history: [] as unknown[],
 }));
@@ -64,6 +66,8 @@ describe('OnlineBackupPanel', () => {
   beforeEach(() => {
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', {
+      get length() { return store.size; },
+      key: (index: number) => Array.from(store.keys())[index] ?? null,
       getItem: (key: string) => (store.has(key) ? store.get(key)! : null),
       setItem: (key: string, value: string) => { store.set(key, value); },
       removeItem: (key: string) => { store.delete(key); },
@@ -134,6 +138,35 @@ describe('OnlineBackupPanel', () => {
     expect(backup.deleteBackup).toHaveBeenCalledWith('https://relay.test', expect.objectContaining({ id: `id-${CODE}` }));
     expect(toast).toHaveBeenCalledWith(expect.stringMatching(/relay’s copy is deleted/));
     expect(screen.getByRole('button', { name: 'Turn on online backup' })).toBeTruthy();
+  });
+
+  it('retains the deletion credential while offline and removes it after retry', async () => {
+    writeOnlineBackupRecord('P', { code: CODE, writer: WRITER });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    backup.deleteBackup.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const user = userEvent.setup();
+    render(<OnlineBackupPanel />);
+    await user.click(screen.getByRole('button', { name: 'Turn off' }));
+    await waitFor(() => expect(readOnlineBackupRecord('P')).toMatchObject({ code: CODE, deletePending: true }));
+    expect(screen.queryByRole('button', { name: 'Back up now' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Retry removal' }));
+    await waitFor(() => expect(readOnlineBackupRecord('P').code).toBeUndefined());
+  });
+
+  it('offers a valid newest copy while the previous copy is still loading', async () => {
+    let finish!: () => void;
+    backup.fetchBackup.mockImplementation(async (_base, _keys, copy) => {
+      if (copy === 'latest') return { ok: true, envelope: 'newest', updatedAt: 1 };
+      await new Promise<void>(resolve => { finish = resolve; });
+      return { ok: false, reason: 'not-found' };
+    });
+    const user = userEvent.setup();
+    render(<OnlineBackupPanel />);
+    await user.type(screen.getByRole('textbox', { name: 'Backup code' }), CODE);
+    await user.click(screen.getByRole('button', { name: 'Find backup' }));
+    expect((await screen.findByRole('button', { name: 'Restore this run' }) as HTMLButtonElement).disabled).toBe(false);
+    finish();
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Find backup' }) as HTMLButtonElement).disabled).toBe(false));
   });
 
   it('restores a run from its code, however it was typed, and keeps backing it up as this browser’s copy', async () => {
@@ -270,6 +303,20 @@ describe('OnlineBackupPanel', () => {
       expect(screen.getByTestId('online-backup-held').textContent)
         .toMatch(/This run has 2 History entries, and your online backup has 40\. Backing it up would replace your online backup of a longer run\./);
       game.history = [];
+    });
+
+    it.each(['Keep the old backup', 'Replace it'])('preserves a deletion requested by another tab during confirmation of %s', async (label) => {
+      const held = { code: CODE, writer: WRITER, lastRunId: 'run-1', lastHistoryLength: 40, held: 'shorter' as const };
+      writeOnlineBackupRecord('P', held);
+      vi.spyOn(window, 'confirm').mockImplementation(() => {
+        writeOnlineBackupRecord('P', { ...held, deletePending: true });
+        return true;
+      });
+      render(<OnlineBackupPanel />);
+      await userEvent.setup().click(screen.getByRole('button', { name: label }));
+      expect(readOnlineBackupRecord('P')).toMatchObject({ code: CODE, deletePending: true });
+      expect(pendingBackupDeletions()).toEqual([{ storageKey: 'P', code: CODE }]);
+      expect(screen.getByRole('button', { name: 'Retry removal' })).toBeTruthy();
     });
 
     it('keeps the old backup: nothing is deleted, and its code is ready to restore', async () => {

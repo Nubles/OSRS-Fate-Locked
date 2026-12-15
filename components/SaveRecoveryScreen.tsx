@@ -13,6 +13,7 @@ export type RecoveryActionResult =
 
 type ActionOutcome = { ok: true } | { ok: false; message: string; canDownloadInstead?: true };
 
+export type RecoveryExportAction = (complete?: boolean) => RecoveryActionResult | Promise<RecoveryActionResult>;
 export type RecoveryAction = () => RecoveryActionResult | Promise<RecoveryActionResult>;
 
 export interface SaveRecoveryScreenProps {
@@ -21,10 +22,10 @@ export interface SaveRecoveryScreenProps {
   onStartFresh?: RecoveryAction;
   /** Short aliases keep the action seam easy to compose in bootstrap tests. */
   startFresh?: RecoveryAction;
-  onExportRecovery?: RecoveryAction;
+  onExportRecovery?: RecoveryExportAction;
   /** Alias retained for callers that name the action after the file itself. */
-  onExport?: RecoveryAction;
-  exportRecovery?: RecoveryAction;
+  onExport?: RecoveryExportAction;
+  exportRecovery?: RecoveryExportAction;
   archiveCorruptEvidence?: RecoveryAction;
   archiveCorrupt?: RecoveryAction;
   authorizeWrite?: () => SaveWriteAuthorization;
@@ -148,26 +149,27 @@ export const SaveRecoveryScreen: FC<SaveRecoveryScreenProps> = ({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadFirst, setDownloadFirst] = useState<'recover' | 'fresh' | null>(null);
+  const [downloadOfferedFor, setDownloadOfferedFor] = useState<typeof decision | null>(null);
   const freshDialogRef = useRef<HTMLDivElement>(null);
+  const recoverTriggerRef = useRef<HTMLButtonElement>(null);
   const freshTriggerRef = useRef<HTMLButtonElement>(null);
   const freshReturnFocusRef = useRef<HTMLElement | null>(null);
   useFocusTrap(freshDialogRef, confirmingFresh, freshReturnFocusRef.current);
   const downloadDialogRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(downloadDialogRef, downloadFirst !== null);
+  useFocusTrap(downloadDialogRef, downloadFirst !== null,
+    downloadFirst === 'recover' ? recoverTriggerRef.current : freshTriggerRef.current);
 
   const selected = candidates[selectedIndex] ?? null;
   const freshAction = onStartFresh ?? startFresh;
   const exportAction = onExportRecovery ?? onExport ?? exportRecovery;
   const archiveAction = archiveCorruptEvidence ?? archiveCorrupt;
 
-  // Recovering or starting over replaces the browser save, so a copy of it is
-  // kept first. When the browser has no room for that copy, the player
-  // downloads it instead and carries on; skipArchive is that second pass.
-  const runReplacement = async (kind: 'recover' | 'fresh', skipArchive: boolean) => {
+  const runReplacement = async (kind: 'recover' | 'fresh', confirmedDownload = false) => {
     const replace: RecoveryAction | undefined = kind === 'recover'
       ? (selected !== null && onRecover ? () => onRecover(selected) : undefined)
       : freshAction;
     if (!recoveryActionsEnabled || busy || !replace) return;
+    if (confirmedDownload && (downloadOfferedFor !== decision || downloadFirst !== kind)) return;
     setBusy(true);
     setError(null);
     const finish = (message: string | null) => {
@@ -176,14 +178,12 @@ export const SaveRecoveryScreen: FC<SaveRecoveryScreenProps> = ({
     };
     const initialAuthorization = authorizationResult(authorizeWrite);
     if (initialAuthorization.ok === false) return finish(initialAuthorization.message);
-    if (skipArchive) {
-      const downloaded = await actionResult(exportAction);
-      if (downloaded.ok === false) return finish(downloaded.message);
-    } else {
+    if (!confirmedDownload) {
       const archived = await actionResult(archiveAction);
       if (archived.ok === false) {
         if (archived.canDownloadInstead && exportAction) {
           setConfirmingFresh(false);
+          setDownloadOfferedFor(null);
           setDownloadFirst(kind);
           return finish(null);
         }
@@ -214,12 +214,13 @@ export const SaveRecoveryScreen: FC<SaveRecoveryScreenProps> = ({
   const runRecovery = () => runReplacement('recover', false);
   const runFresh = () => runReplacement('fresh', false);
 
-  const runExport = async () => {
-    if (busy) return;
+  const runExport = async (forReplacement = false) => {
+    if (busy || !exportAction) return;
     setBusy(true);
     setError(null);
-    const result = await actionResult(exportAction);
+    const result = await actionResult(forReplacement ? () => exportAction(true) : exportAction);
     if (result.ok === false) setError(result.message);
+    if (forReplacement) setDownloadOfferedFor(result.ok ? decision : null);
     setBusy(false);
   };
 
@@ -255,7 +256,7 @@ export const SaveRecoveryScreen: FC<SaveRecoveryScreenProps> = ({
             </p>
           )}
           {decision.kind === 'recovery_required' && (
-            <>
+            <div className="space-y-5" hidden={downloadFirst !== null}>
               {selected !== null ? (
                 <div className="rounded-lg border border-emerald-400/25 bg-emerald-950/20 p-4" aria-live="polite">
                   <div className="flex items-start gap-3">
@@ -269,7 +270,7 @@ export const SaveRecoveryScreen: FC<SaveRecoveryScreenProps> = ({
                 </div>
               ) : (
                 <div className="rounded-lg border border-red-400/30 bg-red-950/20 p-4 text-sm text-red-100">
-                  No valid local checkpoint was found. Export the bounded evidence before deciding whether to start a new run.
+                  No valid local checkpoint was found. Export the recovery file before deciding whether to start a new run.
                 </div>
               )}
 
@@ -312,6 +313,7 @@ export const SaveRecoveryScreen: FC<SaveRecoveryScreenProps> = ({
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                 <button
                   type="button"
+                  ref={recoverTriggerRef}
                   onClick={() => { void runRecovery(); }}
                   disabled={!recoveryActionsEnabled || busy || selected === null || !onRecover}
                   className={classNames.primary}
@@ -377,7 +379,7 @@ export const SaveRecoveryScreen: FC<SaveRecoveryScreenProps> = ({
                   </div>
                 )}
               </div>
-            </>
+            </div>
           )}
 
           {decision.kind === 'unsupported' && (
@@ -406,20 +408,24 @@ export const SaveRecoveryScreen: FC<SaveRecoveryScreenProps> = ({
             >
               <h2 id="download-first-title" className="text-sm font-bold text-amber-100">No room to keep a copy in this browser</h2>
               <p id="download-first-description" className="mt-1 text-sm text-amber-100/80">
-                This browser’s storage is full, so the tracker can’t keep a copy of the save it is about to replace. Download the copy to your computer instead, and the tracker will carry on.
+                Download the recovery file and check that it is saved on your device before continuing. You can download it again or cancel and keep your current save.
               </p>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <button
                   type="button"
-                  onClick={() => { void runReplacement(downloadFirst, true); }}
-                  disabled={!recoveryActionsEnabled || busy}
+                  onClick={() => { void runExport(true); }}
+                  disabled={busy}
                   className={classNames.primary}
                 >
                   <Download size={16} aria-hidden="true" />
-                  {busy
-                    ? 'Downloading…'
-                    : downloadFirst === 'recover' ? 'Download copy and recover' : 'Download copy and start over'}
+                  {downloadOfferedFor === decision ? 'Download recovery copy again' : 'Download recovery copy'}
                 </button>
+                {downloadOfferedFor === decision && (
+                  <button type="button" className={classNames.destructive} disabled={!recoveryActionsEnabled || busy}
+                    onClick={() => { void runReplacement(downloadFirst, true); }}>
+                    {downloadFirst === 'recover' ? 'I saved the file, recover my run' : 'I saved the file, start a new run'}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setDownloadFirst(null)}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   archiveCorruptSave,
   deleteProfileStorage,
@@ -168,6 +168,15 @@ describe('corrupt-save archive', () => {
     expect(archive.primaryBytes).toBe(new TextEncoder().encode(oversized).byteLength);
     expect(archive.primaryHash).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
     expect(archive.mirrorMetadata).toBe('x');
+  });
+
+  it('requires a download when a bounded local archive would omit the primary bytes', async () => {
+    const setItem = vi.fn();
+    const result = await archiveCorruptSave(
+      { getItem: () => null, setItem }, 'FATE_PROFILE_alpha', { primary: 'raw', mirrorMetadata: null }, { maxBytes: 2 },
+    );
+    expect(result).toMatchObject({ ok: false, canDownloadInstead: true });
+    expect(setItem).not.toHaveBeenCalled();
   });
 
   it('blocks replacement when the archive cannot be written or read back', async () => {

@@ -7,9 +7,9 @@ import { relaySync } from '../services/relaySync';
 import { decodeAndValidateSyncCode } from '../utils/syncCode';
 import { importUiDecision } from '../utils/gamePersistence';
 import { showToast } from '../utils/toast';
+import { finishOnlineBackupDeletion } from '../utils/onlineBackupDeletion';
 import {
   decryptBackup,
-  deleteBackup,
   deriveBackupKeys,
   fetchBackup,
   generateBackupCode,
@@ -18,6 +18,7 @@ import {
   type BackupKeys,
 } from '../utils/onlineBackup';
 import {
+  backupRemovalPending,
   ONLINE_BACKUP_EVENT,
   formatBackupCode,
   normalizeBackupCode,
@@ -36,8 +37,8 @@ export const ONLINE_BACKUP_ERRORS: Record<OnlineBackupError, string> = {
   network: 'The last backup couldn’t reach the relay. It tries again every few minutes.',
   unavailable: 'The relay didn’t take the last backup. It tries again every few minutes.',
   forbidden: 'The relay refused this backup code. Turn online backup off and on again to get a new code.',
-  'too-large': 'This run is too large for online backup. Keep a .fate file from the Export tab instead.',
-  'too-large-to-share': 'This run is too large to back up. Keep a .fate file from the Export tab instead.',
+  'too-large': 'This run is too large for online backup. Open Settings and choose Export save file (.fate).',
+  'too-large-to-share': 'This run is too large to back up. Open Settings and choose Export save file (.fate).',
 };
 
 const NOT_FOUND = 'No backup was found for that code. Check the code; a backup is also deleted 90 days after its last upload.';
@@ -132,7 +133,7 @@ const CodeBox: React.FC<{ code: string; profileName: string }> = ({ code, profil
  * OnlineBackupDriver's.
  */
 export const OnlineBackupPanel: React.FC = () => {
-  const { importSave, history, saveOwnershipStatus } = useGame();
+  const { getExportData, importSave, history, saveOwnershipStatus } = useGame();
   const { storageKeyForActiveProfile: storageKey, activeProfileName } = useProfiles();
   const profileName = activeProfileName || 'This run';
   const [record, setRecord] = useState<OnlineBackupRecord>(() => readOnlineBackupRecord(storageKey));
@@ -202,30 +203,25 @@ export const OnlineBackupPanel: React.FC = () => {
 
   const turnOff = async () => {
     if (!record.code || turningOff) return;
-    if (!window.confirm('Turn off online backup? The relay’s copy of this run is deleted, and this browser forgets the code.')) return;
+    if (!record.deletePending && !window.confirm('Turn off online backup and delete its relay copies? Uploads stop now. This browser keeps the code until deletion succeeds.')) return;
     const current = readOnlineBackupRecord(storageKey);
     if (current.code !== record.code) {
       setRecord(current);
       return;
     }
-    if (!writeOnlineBackupRecord(storageKey, { promptAnsweredAt: current.promptAnsweredAt ?? Date.now() })) {
-      showToast('This browser couldn’t turn off online backup. Check available storage and try again.');
+    if (!current.deletePending && !writeOnlineBackupRecord(storageKey, { ...current, deletePending: true })) {
+      showToast('This browser could not save the removal request. Check storage and try again.');
       return;
     }
     setTurningOff(true);
-    let deleted = false;
-    try {
-      deleted = await deleteBackup(relaySync.base(), await deriveBackupKeys(record.code));
-    } catch {
-      /* the copy stays until it expires */
-    }
+    const deleted = await finishOnlineBackupDeletion(storageKey, relaySync.base(), record.code);
     if (mounted.current) {
       setTurningOff(false);
       setShowCode(false);
     }
     showToast(deleted
       ? 'Online backup is off, and the relay’s copy is deleted'
-      : 'Online backup is off. The relay couldn’t be reached, so its copy stays until it expires 90 days after the last backup.');
+      : 'Uploads are off. This browser will retry removing the relay copies.');
   };
 
   // ── Restore ────────────────────────────────────────────────────────────────
@@ -234,15 +230,26 @@ export const OnlineBackupPanel: React.FC = () => {
   inputCode.current = normalizeBackupCode(restoreInput);
 
   // ── A held upload: the backup is of another run, or a longer one ──────────
+  const heldBackupStillCurrent = () => {
+    const current = readOnlineBackupRecord(storageKey);
+    if (current.code === record.code && current.held === record.held && !current.deletePending
+      && current.lastUploadAt === record.lastUploadAt && current.lastRunId === record.lastRunId
+      && current.lastHistoryLength === record.lastHistoryLength && current.replaceChecksum === record.replaceChecksum) return true;
+    setRecord(current);
+    showToast('Backup settings changed in another tab. Check the current backup before continuing.');
+    return false;
+  };
   const replaceHeldBackup = () => {
     if (!record.code || !record.held) return;
     if (!window.confirm('Replace your online backup with this run? The run in the old backup can’t be brought back from it afterwards.')) return;
-    requestOnlineBackupReplace(storageKey);
+    if (!heldBackupStillCurrent()) return;
+    if (!requestOnlineBackupReplace(storageKey, getExportData())) showToast('This browser could not save the replacement request. Try again.');
   };
 
   const keepOldBackup = () => {
     if (!record.code || !record.held) return;
     if (!window.confirm('Keep the old backup? It stays on the relay, and its code still restores it. This browser stops backing up to it and forgets the code, so copy the code or save it as a file first. To back up this run, turn online backup on again: it gets a new code.')) return;
+    if (!heldBackupStillCurrent()) return;
     const keptCode = formatBackupCode(record.code);
     const current = readOnlineBackupRecord(storageKey);
     if (!writeOnlineBackupRecord(storageKey, { promptAnsweredAt: current.promptAnsweredAt ?? Date.now() })) {
@@ -255,6 +262,8 @@ export const OnlineBackupPanel: React.FC = () => {
     showToast('Old backup kept. Its code is under Restore a run, below.');
   };
   const [restoreBusy, setRestoreBusy] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const lookupGeneration = useRef(0);
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const [found, setFound] = useState<{ code: string; copies: FoundCopy[] } | null>(null);
 
@@ -265,32 +274,47 @@ export const OnlineBackupPanel: React.FC = () => {
       setRestoreError('A backup code has 20 letters and digits, like ABCDE-FGHJK-MNPQR-STVWX.');
       return;
     }
-    setRestoreBusy(true);
+    const generation = ++lookupGeneration.current;
+    const current = () => mounted.current && inputCode.current === code && lookupGeneration.current === generation;
+    setFinding(true);
     setRestoreError(null);
     try {
       const keys = await deriveBackupKeys(code);
-      // The previous copy: the one another browser's backup replaced, or one
-      // the relay kept from a day or more before (docs/online-backup.md).
-      const results = await Promise.all((['latest', 'previous'] as const).map(copy =>
-        openCopy(keys, copy).catch(() => ({ error: 'That backup copy couldn’t be opened in this browser.' })),
-      ));
-      const copies = results.filter((result): result is FoundCopy => 'state' in result);
-      if (!mounted.current || inputCode.current !== code) return;
-      if (copies.length === 0) {
-        setRestoreError('error' in results[0] ? results[0].error : NOT_FOUND);
-        return;
+      const copies = ['latest', 'previous'] as const;
+      const results = await Promise.all(copies.map(async copy => {
+        const result = await openCopy(keys, copy).catch(() => ({ error: 'That backup copy could not be opened in this browser.' }));
+        if (current() && 'state' in result) {
+          setFound(previous => {
+            const available = previous?.code === code ? previous.copies : [];
+            const updated = copy === 'latest' ? [result, ...available] : [...available, result];
+            return { code, copies: updated };
+          });
+        }
+        return result;
+      }));
+      if (current() && results.every(result => 'error' in result) && 'error' in results[0]) {
+        setRestoreError(results[0].error);
       }
-      setFound({ code, copies });
     } catch {
-      if (mounted.current && inputCode.current === code) setRestoreError('That backup couldn’t be opened in this browser.');
+      if (current()) setRestoreError('That backup could not be opened in this browser.');
     } finally {
-      if (mounted.current) setRestoreBusy(false);
+      if (current()) setFinding(false);
     }
   }, [restoreInput]);
 
   const restore = useCallback(async (chosen: FoundCopy) => {
-    if (!found || found.code !== inputCode.current || restoreBusy) return;
+    if (!found || found.code !== inputCode.current || restoreBusy || record.deletePending) return;
     if (!window.confirm('Restore this run? It replaces this profile’s save. A backup of the current save is kept on the Backups tab.')) return;
+    const backupUnchanged = () => {
+      const current = readOnlineBackupRecord(storageKey);
+      return current.code === record.code && !current.deletePending && !backupRemovalPending(storageKey, found.code);
+    };
+    if (!backupUnchanged()) {
+      setRestoreError('Backup settings changed. Check the current backup before restoring.');
+      return;
+    }
+    lookupGeneration.current += 1;
+    setFinding(false);
     setRestoreBusy(true);
     try {
       const decision = importUiDecision(await importSave(chosen.state));
@@ -301,11 +325,13 @@ export const OnlineBackupPanel: React.FC = () => {
       }
       // Keep backing the run up with the same code, as this browser's own copy.
       const current = readOnlineBackupRecord(storageKey);
-      writeOnlineBackupRecord(storageKey, {
+      if (backupUnchanged()) writeOnlineBackupRecord(storageKey, {
         code: found.code,
         writer: generateBackupWriter(),
         enabledAt: Date.now(),
         lastUploadAt: chosen.updatedAt || undefined,
+        lastRunId: chosen.state.runId,
+        lastHistoryLength: chosen.state.history.length,
         promptAnsweredAt: current.promptAnsweredAt ?? Date.now(),
       });
       setFound(null);
@@ -314,7 +340,7 @@ export const OnlineBackupPanel: React.FC = () => {
     } finally {
       if (mounted.current) setRestoreBusy(false);
     }
-  }, [found, importSave, restoreBusy, storageKey]);
+  }, [found, importSave, restoreBusy, storageKey, record.code, record.deletePending]);
 
   const formatted = record.code ? formatBackupCode(record.code) : null;
 
@@ -329,7 +355,14 @@ export const OnlineBackupPanel: React.FC = () => {
         </p>
       </div>
 
-      {formatted ? (
+      {record.deletePending ? (
+        <div role="status" className="space-y-2 text-xs text-amber-200">
+          <p>Uploads are off. This browser will retry removing the relay copies when the app is online.</p>
+          <button type="button" onClick={() => void turnOff()} disabled={turningOff} className="rounded bg-[#252525] px-3 py-2">
+            Retry removal
+          </button>
+        </div>
+      ) : formatted ? (
         <div className="space-y-2" data-testid="online-backup-on">
           <p role="status" className="text-[12px] text-gray-300">
             {backupRequested
@@ -420,14 +453,14 @@ export const OnlineBackupPanel: React.FC = () => {
         <div className="flex gap-2">
           <input
             value={restoreInput}
-            onChange={event => { setRestoreInput(event.target.value); setFound(null); setRestoreError(null); }}
+            onChange={event => { lookupGeneration.current += 1; setFinding(false); setRestoreInput(event.target.value); setFound(null); setRestoreError(null); }}
             placeholder="ABCDE-FGHJK-MNPQR-STVWX"
             aria-label="Backup code"
             className="flex-1 min-w-0 rounded-lg bg-[#101010] border border-white/10 px-3 py-2 font-mono text-[12px] text-gray-200"
           />
-          <button type="button" onClick={() => void findBackup()} disabled={restoreBusy || !restoreInput.trim()}
+          <button type="button" aria-label="Find backup" onClick={() => void findBackup()} disabled={finding || restoreBusy || !restoreInput.trim() || record.deletePending}
             className="px-3 py-2 rounded-lg bg-[#252525] border border-white/10 hover:border-cyan-500/40 text-gray-300 text-[11px] font-bold disabled:opacity-40">
-            {restoreBusy && !found ? <Loader2 size={12} className="animate-spin" /> : 'Find backup'}
+            {finding && !found ? <Loader2 size={12} className="animate-spin" /> : 'Find backup'}
           </button>
         </div>
         {restoreError && (
@@ -448,7 +481,7 @@ export const OnlineBackupPanel: React.FC = () => {
               entries, {copy.state.keys} Keys.
             </p>
             {copy.warning && <p className="text-[11px] text-amber-300">{copy.warning}</p>}
-            <button type="button" onClick={() => void restore(copy)} disabled={restoreBusy}
+            <button type="button" onClick={() => void restore(copy)} disabled={restoreBusy || record.deletePending}
               className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[12px] font-bold">
               <Check size={14} /> {found.copies.length > 1 ? 'Restore this copy' : 'Restore this run'}
             </button>

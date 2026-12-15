@@ -8,18 +8,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../workers/fate-relay/worker.js';
 import { ProgressShareDriver } from './ProgressShareDriver';
 import { DiscordSettingsModal } from './DiscordSettingsModal';
-import { profileProgressShareKey } from '../utils/profileStorage';
+import { deleteProfileStorage, profileProgressShareKey } from '../utils/profileStorage';
 import { readProgressShare } from '../utils/progressShareRecord';
 import '../utils/progressShare';
 import '../utils/progressSnapshot';
 
 const game = vi.hoisted(() => ({
-  unlocks: {}, history: [], gameModeId: 'vanilla', customMode: undefined, linkedAccount: 'Some Name',
+  runId: 'run-A', unlocks: {}, history: [], gameModeId: 'vanilla', customMode: undefined, linkedAccount: 'Some Name',
   saveOwnershipStatus: 'owner' as 'owner' | 'blocked' | 'checking',
 }));
 const toasts = vi.hoisted(() => [] as string[]);
 vi.mock('../context/GameContext', () => ({ useGame: () => game }));
-vi.mock('../context/ProfileContext', () => ({ useProfiles: () => ({ storageKeyForActiveProfile: 'P' }) }));
+const profile = vi.hoisted(() => ({ storageKeyForActiveProfile: 'FATE_PROFILE_source' }));
+vi.mock('../context/ProfileContext', () => ({ useProfiles: () => profile }));
 vi.mock('../hooks/useEscapeKey', () => ({ useEscapeKey: () => undefined }));
 vi.mock('../hooks/useFocusTrap', () => ({ useFocusTrap: () => undefined }));
 vi.mock('../services/relaySync', () => ({ relaySync: { base: () => 'https://relay.test' } }));
@@ -68,8 +69,8 @@ const click = async (name: string) => {
 describe('the public Adventurer\'s Log switch', () => {
   let kv: MemoryKv;
   let posts: string[];
-  const publicRead = async () => {
-    const response = await worker.fetch(new Request(`https://relay.test/p/${ID}`), { RELAY: kv }, { waitUntil: () => {} });
+  const publicRead = async (id = ID) => {
+    const response = await worker.fetch(new Request(`https://relay.test/p/${id}`), { RELAY: kv }, { waitUntil: () => {} });
     return { status: response.status, body: await response.text() };
   };
 
@@ -78,6 +79,8 @@ describe('the public Adventurer\'s Log switch', () => {
     localStorage.clear();
     toasts.length = 0;
     posts = [];
+    profile.storageKeyForActiveProfile = 'FATE_PROFILE_source';
+    game.runId = 'run-A';
     game.saveOwnershipStatus = 'owner';
     kv = new MemoryKv();
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -93,10 +96,75 @@ describe('the public Adventurer\'s Log switch', () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
   const open = async (record: object) => {
-    localStorage.setItem(profileProgressShareKey('P'), JSON.stringify(record));
-    render(<><ProgressShareDriver /><DiscordSettingsModal onClose={() => undefined} /></>);
+    localStorage.setItem(profileProgressShareKey(profile.storageKeyForActiveProfile), JSON.stringify(record));
+    const view = render(<><ProgressShareDriver /><DiscordSettingsModal onClose={() => undefined} /></>);
     for (let i = 0; i < 10; i++) await advance(300); // the driver's first publish, 2 s after load
+    return view;
   };
+
+  it('requires fresh consent and mints a different link after importing another run', async () => {
+    const view = await open({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true });
+    expect((await publicRead()).status).toBe(200);
+    game.runId = 'run-B';
+    view.rerender(<><ProgressShareDriver /><DiscordSettingsModal onClose={() => undefined} /></>);
+    await advance(10 * 60_000);
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toBeNull();
+    expect((await publicRead()).status).toBe(404);
+    expect(posts).toEqual(['2s public=true -> 200']);
+    await click('Public: off');
+    const next = readProgressShare(profile.storageKeyForActiveProfile)!;
+    expect(next.runId).toBe('run-B');
+    expect(next.id).not.toBe(ID);
+    expect((await publicRead(next.id)).status).toBe(200);
+    expect((await publicRead()).status).toBe(404);
+  }, 30_000);
+
+  it('deletes an offline public link after profile deletion and reopening a different profile', async () => {
+    await open({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true });
+    expect((await publicRead()).status).toBe(200);
+    const realFetch = fetch;
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    await click('Stop sharing');
+    cleanup();
+    expect(deleteProfileStorage(localStorage, 'source').failed).toEqual([]);
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toBeNull();
+    expect((await publicRead()).status).toBe(200);
+    profile.storageKeyForActiveProfile = 'FATE_PROFILE_another';
+    game.runId = 'another-run';
+    vi.stubGlobal('fetch', realFetch);
+    render(<ProgressShareDriver />);
+    await advance(300);
+    expect((await publicRead()).status).toBe(404);
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toBeNull();
+  }, 30_000);
+
+  it('keeps an older link without publishing or deleting until the player resumes', async () => {
+    const requests = vi.fn(fetch);
+    vi.stubGlobal('fetch', requests);
+    await open({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    expect(requests).not.toHaveBeenCalled();
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toEqual({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    expect(screen.getByRole('status').textContent).toContain('may still be public');
+    await click('Resume public updates');
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toMatchObject({ runId: 'run-A', id: ID, token: TOKEN, publicLog: true });
+    expect((await publicRead()).status).toBe(200);
+  }, 30_000);
+
+  it('can keep the existing Discord link and hide the old public page when resuming', async () => {
+    await open({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    await click('Resume with Discord only');
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toEqual({ runId: 'run-A', id: ID, token: TOKEN, enabled: true });
+    expect(posts).toHaveLength(1);
+    expect(posts[0]).toContain('public=false -> 200');
+    expect((await publicRead()).status).toBe(404);
+  }, 30_000);
+
+  it('can stop an older link without ever publishing the current run', async () => {
+    await open({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    await click('Stop sharing');
+    expect(posts).toEqual([]);
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toEqual({ id: ID, token: TOKEN, enabled: false, reservedUntil: null });
+  }, 30_000);
 
   it('retries Stop sharing after reloading offline and confirms the reservation after reconnecting', async () => {
     const realFetch = fetch;
@@ -109,23 +177,23 @@ describe('the public Adventurer\'s Log switch', () => {
       }
       return realFetch(url, init);
     });
-    await open({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    await open({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true });
     expect((await publicRead()).status).toBe(200);
     await click('Stop sharing');
     expect(deletes).toBe(1);
-    expect(readProgressShare('P')).toEqual({ id: ID, token: TOKEN, enabled: false, stopPending: true });
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toEqual({ runId: 'run-A', id: ID, token: TOKEN, enabled: false, stopPending: true });
     expect(screen.getByRole('status').textContent).toContain('Waiting for the relay');
     expect(screen.getByRole('button', { name: 'Public: off' }).hasAttribute('disabled')).toBe(true);
     expect((await publicRead()).status).toBe(200);
 
     cleanup();
-    await open(readProgressShare('P')!);
+    await open(readProgressShare(profile.storageKeyForActiveProfile)!);
     expect(deletes).toBe(2);
     offline = false;
     act(() => window.dispatchEvent(new Event('online')));
     await settle();
-    const stopped = readProgressShare('P');
-    expect(stopped).toEqual({ id: ID, token: TOKEN, enabled: false, reservedUntil: expect.any(Number) });
+    const stopped = readProgressShare(profile.storageKeyForActiveProfile);
+    expect(stopped).toEqual({ runId: 'run-A', id: ID, token: TOKEN, enabled: false, reservedUntil: expect.any(Number) });
     expect(stopped!.reservedUntil! - Date.now()).toBe(180 * 86400_000);
     expect(screen.getByRole('status').textContent).toContain('The relay removed your summary');
     expect((await publicRead()).status).toBe(404);
@@ -134,7 +202,7 @@ describe('the public Adventurer\'s Log switch', () => {
   }, 30_000);
 
   it('ends private on the relay after on and off within a minute, and only says private once it is', async () => {
-    await open({ id: ID, token: TOKEN, enabled: true });
+    await open({ runId: 'run-A', id: ID, token: TOKEN, enabled: true });
     expect(posts).toEqual(['2s public=false -> 200']);
     await advance(5 * 60_000);
 
@@ -143,7 +211,7 @@ describe('the public Adventurer\'s Log switch', () => {
     await click('Public: on');
     expect(toasts).toEqual([
       'Your Adventurer\'s Log is public',
-      'Your Adventurer\'s Log goes private within a few minutes',
+      'Your Adventurer\'s Log goes private when the relay confirms the change',
     ]);
     expect(posts.at(-1)).toMatch(/public=false -> 429$/);
 
@@ -153,8 +221,53 @@ describe('the public Adventurer\'s Log switch', () => {
     expect(screen.getByRole('button', { name: /^Public:/ }).textContent).toBe('Public: off');
   }, 30_000);
 
+  it('retries a rate-limited privacy change from another profile while retaining the Discord summary and link', async () => {
+    await open({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true });
+    const before = JSON.parse((await publicRead()).body).snapshot;
+    const relay = fetch;
+    let reads = 0;
+    vi.stubGlobal('fetch', async (url: RequestInfo | URL, init?: RequestInit) => {
+      if ((init?.method ?? 'GET') === 'GET') { reads++; return new Response(null, { status: 404 }); }
+      return relay(url, init);
+    });
+    const linked = '123456789012345678';
+    await kv.put('l:' + linked, ID);
+    await kv.put('ld:' + ID, linked);
+    await click('Public: on');
+    expect(posts.at(-1)).toMatch(/public=false -> 429$/);
+    expect(readProgressShare(profile.storageKeyForActiveProfile)?.privatePending).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('public link may still work');
+    cleanup();
+    profile.storageKeyForActiveProfile = 'FATE_PROFILE_other';
+    game.runId = 'run-B';
+    render(<ProgressShareDriver />);
+    await advance(2 * 60_000);
+    expect((await publicRead()).status).toBe(404);
+    const { public: _public, map: _map, ...expected } = before;
+    expect(JSON.parse((await kv.get('p:' + ID))!)).toEqual(expected);
+    expect(await kv.get('ld:' + ID)).toBe(linked);
+    expect(await kv.get('l:' + linked)).toBe(ID);
+    expect(reads).toBe(0);
+    expect(readProgressShare('FATE_PROFILE_source')).toEqual({ runId: 'run-A', id: ID, token: TOKEN, enabled: true });
+  }, 30_000);
+
+  it('retains a later public choice when an offline privacy request is retried', async () => {
+    await open({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true });
+    const online = fetch;
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    await click('Public: on');
+    expect(readProgressShare(profile.storageKeyForActiveProfile)?.privatePending).toBeTruthy();
+    await click('Make public again');
+    expect(readProgressShare(profile.storageKeyForActiveProfile)?.publicLog).toBe(true);
+    vi.stubGlobal('fetch', online);
+    act(() => window.dispatchEvent(new Event('online')));
+    await advance(5 * 60_000);
+    expect((await publicRead()).status).toBe(200);
+    expect(posts.filter(post => post.includes('public=false'))).toEqual([]);
+  }, 30_000);
+
   it('ends public on the relay after off and on within a minute', async () => {
-    await open({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    await open({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true });
     expect(posts).toEqual(['2s public=true -> 200']);
     await advance(5 * 60_000);
 
@@ -174,12 +287,12 @@ describe('the public Adventurer\'s Log switch', () => {
 
   it('does not publish from a tab that does not own the save: the record waits for the owner tab', async () => {
     game.saveOwnershipStatus = 'blocked';
-    await open({ id: ID, token: TOKEN, enabled: true });
+    await open({ runId: 'run-A', id: ID, token: TOKEN, enabled: true });
     await click('Public: off');
     await advance(10 * 60_000);
 
     expect(posts).toEqual([]);
-    expect(readProgressShare('P')).toEqual({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    expect(readProgressShare(profile.storageKeyForActiveProfile)).toEqual({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true });
     expect(toasts).toEqual(['Saved. It goes to the relay from the tab that is saving your progress.']);
 
     // Asking for a link code here does not publish this tab's progress either.

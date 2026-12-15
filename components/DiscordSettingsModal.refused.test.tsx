@@ -10,6 +10,7 @@ const requestLinkCode = vi.hoisted(() => vi.fn());
 vi.mock('../context/ProfileContext', () => ({ useProfiles: () => ({ storageKeyForActiveProfile: 'P' }) }));
 vi.mock('../context/GameContext', () => ({
   useGame: () => ({
+    runId: 'run-A',
     unlocks: {}, history: [], gameModeId: 'vanilla', customMode: undefined, linkedAccount: undefined, saveOwnershipStatus: 'owner',
   }),
 }));
@@ -27,7 +28,7 @@ import { DiscordSettingsModal } from './DiscordSettingsModal';
 import { readProgressShare, writeProgressShare } from '../utils/progressShare';
 import { profileProgressShareKey } from '../utils/profileStorage';
 
-const record = (fill: string): ProgressShareRecord => ({ id: fill.repeat(22), token: 'T'.repeat(43), enabled: true });
+const record = (fill: string): ProgressShareRecord => ({ runId: 'run-A', id: fill.repeat(22), token: 'T'.repeat(43), enabled: true });
 const publishedIds = () => publishProgress.mock.calls.map(([, sent]) => (sent as ProgressShareRecord).id);
 
 describe('Discord settings when the relay refuses this browser\'s own run id', () => {

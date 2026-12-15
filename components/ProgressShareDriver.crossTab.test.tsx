@@ -11,7 +11,7 @@ import { profileProgressShareKey } from '../utils/profileStorage';
 import { readProgressShare, writeProgressShare } from '../utils/progressShareRecord';
 
 const game = vi.hoisted(() => ({
-  unlocks: { regions: ['Misthalin'] } as { regions: string[] },
+  runId: 'run-A', unlocks: { regions: ['Misthalin'] } as { regions: string[] },
   history: [],
   gameModeId: 'vanilla',
   customMode: undefined,
@@ -60,7 +60,7 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
       accepted.set(record.id, JSON.stringify(snapshot));
       return { ok: true };
     });
-    localStorage.setItem(KEY, JSON.stringify({ id: ID, token: TOKEN, enabled: true, publicLog: true }));
+    localStorage.setItem(KEY, JSON.stringify({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true }));
   });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -74,14 +74,14 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
     let finish!: (value: unknown) => void;
     deleteProgress.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     const view = render(<ProgressShareDriver />);
-    otherTabWrites({ id: ID, token: TOKEN, enabled: false, stopPending: true });
+    otherTabWrites({ runId: 'run-A', id: ID, token: TOKEN, enabled: false, stopPending: true });
     await advance(3_000);
     expect(deleteProgress).not.toHaveBeenCalled();
     game.saveOwnershipStatus = 'owner';
     view.rerender(<ProgressShareDriver />);
     await advance(0);
     expect(deleteProgress).toHaveBeenCalledOnce();
-    const newer = { id: 'BBBBBBBBBBBBBBBBBBBBBB', token: TOKEN, enabled: true };
+    const newer = { runId: 'run-A', id: 'BBBBBBBBBBBBBBBBBBBBBB', token: TOKEN, enabled: true };
     otherTabWrites(newer);
     await act(async () => finish({ status: 'confirmed', reservedUntil: Date.now() + 180 * 86400_000 }));
     expect(readProgressShare('P')).toEqual(newer);
@@ -92,7 +92,7 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
     await advance(2_000);
     expect(publishProgress).toHaveBeenCalledTimes(1);
 
-    otherTabWrites({ id: ID, token: TOKEN, enabled: false });
+    otherTabWrites({ runId: 'run-A', id: ID, token: TOKEN, enabled: false });
     await unlock(view, 'Asgarnia');
     await advance(10 * 60_000);
     expect(publishProgress).toHaveBeenCalledTimes(1);
@@ -103,7 +103,7 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
     await advance(2_000);
     expect(publishProgress.mock.calls[0][2]).toEqual({ areas: 1, publicLog: true });
 
-    otherTabWrites({ id: ID, token: TOKEN, enabled: true });
+    otherTabWrites({ runId: 'run-A', id: ID, token: TOKEN, enabled: true });
     await unlock(view, 'Asgarnia');
     await advance(10 * 60_000);
     expect(publishProgress).toHaveBeenCalledTimes(2);
@@ -116,7 +116,7 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
     await advance(2_000);
     expect(publishProgress).toHaveBeenCalledTimes(1);
 
-    otherTabWrites({ id: ID, token: TOKEN, enabled: false }, { event: false });
+    otherTabWrites({ runId: 'run-A', id: ID, token: TOKEN, enabled: false }, { event: false });
     await unlock(view, 'Asgarnia');
     await advance(10 * 60_000);
     expect(publishProgress).toHaveBeenCalledTimes(1);
@@ -125,9 +125,9 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
   it('publishes again when the other tab turns sharing back on, with no progress in between', async () => {
     render(<ProgressShareDriver />);
     await advance(2_000);
-    otherTabWrites({ id: ID, token: TOKEN, enabled: false });
+    otherTabWrites({ runId: 'run-A', id: ID, token: TOKEN, enabled: false });
     await advance(60_000);
-    otherTabWrites({ id: ID, token: TOKEN, enabled: true, publicLog: true });
+    otherTabWrites({ runId: 'run-A', id: ID, token: TOKEN, enabled: true, publicLog: true });
     // Within the 3 minutes the driver keeps between publishes.
     for (let i = 0; i < 5; i++) await advance(60_000);
     // The relay dropped the summary at Stop sharing, so the same summary goes out again.
@@ -142,11 +142,11 @@ describe('ProgressShareDriver and a second tab of the same profile', () => {
     expect(publishProgress).not.toHaveBeenCalled();
 
     // Public: off in this held tab (DiscordSettingsModal writes the record here).
-    act(() => writeProgressShare('P', { id: ID, token: TOKEN, enabled: true }));
+    act(() => writeProgressShare('P', { runId: 'run-A', id: ID, token: TOKEN, enabled: true }));
     await unlock(view, 'Asgarnia');
     await advance(10 * 60_000);
     expect(publishProgress).not.toHaveBeenCalled();
-    expect(readProgressShare('P')).toEqual({ id: ID, token: TOKEN, enabled: true });
+    expect(readProgressShare('P')).toEqual({ runId: 'run-A', id: ID, token: TOKEN, enabled: true });
 
     // Once it owns the save again (Take over), it publishes what the record says.
     game.saveOwnershipStatus = 'owner';

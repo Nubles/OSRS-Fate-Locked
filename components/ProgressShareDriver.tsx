@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { useProfiles } from '../context/ProfileContext';
 import { relaySync } from '../services/relaySync';
+import { showToast } from '../utils/toast';
 import {
   mayPublishProgress, readProgressShare, subscribeProgressShare, writeProgressShare,
+  PROGRESS_SHARE_EVENT, type ProgressShareEventDetail, pendingPrivateShares, queueProgressRevocation, pendingProgressRevocations, finishProgressRevocation, revocationQueued,
+  REVOCATION_EVENT, REVOCATION_PREFIX,
 } from '../utils/progressShareRecord';
 
 /** Coalesce changes: publish once they pause this long. */
@@ -28,12 +31,15 @@ export const PROGRESS_MIN_GAP_MS = 3 * 60_000;
  * load only once sharing is on.
  */
 export const ProgressShareDriver: React.FC = () => {
-  const { unlocks, history, gameModeId, customMode, linkedAccount, saveOwnershipStatus } = useGame();
+  const { runId, unlocks, history, gameModeId, customMode, linkedAccount, saveOwnershipStatus } = useGame();
   const { storageKeyForActiveProfile: storageKey } = useProfiles();
   const [record, setRecord] = useState(() => readProgressShare(storageKey));
   /** The run id this driver published since sharing was last on (or the page loaded). */
   const publishedId = useRef<string | null>(null);
+  const notifiedLegacyId = useRef<string | null>(null);
   const lastAt = useRef(0);
+  const activeRun = useRef(runId);
+  activeRun.current = runId;
 
   useEffect(() => {
     const refresh = () => setRecord(readProgressShare(storageKey));
@@ -41,53 +47,99 @@ export const ProgressShareDriver: React.FC = () => {
     return subscribeProgressShare(storageKey, refresh);
   }, [storageKey]);
 
-  // Only the tab responsible for this profile sends the stored request. It
-  // survives closing settings, going offline, reloading and a change of writer.
+  // Older links have no run id. Keep the link and wait for a choice in
+  // settings instead of publishing the current run or removing the old one.
   useEffect(() => {
-    if (!record?.stopPending || saveOwnershipStatus !== 'owner') return;
+    if (!runId || saveOwnershipStatus !== 'owner') return;
+    const current = readProgressShare(storageKey);
+    if (!current) return;
+    if (!current.runId && current.enabled) {
+      if (notifiedLegacyId.current !== current.id) {
+        notifiedLegacyId.current = current.id;
+        showToast('Sharing updates paused. Open Discord settings to resume or stop sharing your existing link.');
+      }
+    } else if (current.runId && current.runId !== runId) {
+      if ((current.enabled || current.stopPending) && !queueProgressRevocation(storageKey, current)) return;
+      writeProgressShare(storageKey, null);
+    } else if (current.stopPending) {
+      queueProgressRevocation(storageKey, current);
+    }
+  }, [record, storageKey, runId, saveOwnershipStatus]);
+
+  // The origin-wide queue also services profiles that were switched away or deleted.
+  useEffect(() => {
     let cancelled = false;
-    let running = false;
+    let busy = false;
+    let again = false;
     let timer: number | undefined;
     let delay = 5_000;
-    const stillPending = () => {
-      const current = readProgressShare(storageKey);
-      return !cancelled && current?.stopPending === true && current.id === record.id && current.token === record.token;
-    };
-    const remove = async () => {
-      if (running || !stillPending()) return;
+    const drain = async () => {
+      if (cancelled) return;
+      if (busy) { again = true; return; }
+      busy = true;
       window.clearTimeout(timer);
-      running = true;
+      let retry = false;
       try {
-        const { deleteProgress } = await import('../utils/progressShare');
-        if (!stillPending()) return;
-        const result = await deleteProgress(relaySync.base(), record, fetch, stillPending);
-        if (!stillPending()) return;
-        if (result.status === 'confirmed' || result.status === 'refused') {
-          const stopped = { id: record.id, token: record.token, enabled: false,
-            reservedUntil: result.status === 'confirmed' ? result.reservedUntil : null };
-          if (writeProgressShare(storageKey, stopped)) return;
+        for (const job of pendingPrivateShares()) {
+          if (cancelled) return;
+          const { finishPrivateShare } = await import('../utils/progressShare');
+          if (!await finishPrivateShare(job.storageKey, job.record, relaySync.base())) retry = true;
         }
-      } catch {
-        // Loading the request module can also fail when the player goes offline.
-      } finally {
-        running = false;
-      }
-      if (stillPending()) {
-        timer = window.setTimeout(remove, delay);
+        for (const job of pendingProgressRevocations()) {
+          if (cancelled) return;
+          const current = readProgressShare(job.storageKey);
+          if (job.storageKey === storageKey && current?.id === job.record.id && saveOwnershipStatus !== 'owner') continue;
+          const { deleteProgress } = await import('../utils/progressShare');
+          const isCurrent = () => !cancelled && revocationQueued(job.record.id);
+          if (!isCurrent()) continue;
+          const result = await deleteProgress(relaySync.base(), job.record, fetch, isCurrent);
+          if (!isCurrent()) continue;
+          if (result.status === 'retry') { retry = true; continue; }
+          const attached = readProgressShare(job.storageKey);
+          if (attached?.id === job.record.id && attached.token === job.record.token) {
+            if (!writeProgressShare(job.storageKey, { runId: attached.runId, id: attached.id, token: attached.token,
+              enabled: false, reservedUntil: result.status === 'confirmed' ? result.reservedUntil : null })) {
+              retry = true;
+              continue;
+            }
+          }
+          finishProgressRevocation(job.record.id);
+          if (revocationQueued(job.record.id)) retry = true;
+        }
+      } catch { retry = true; }
+      finally { busy = false; }
+      if (cancelled) return;
+      if (again) { again = false; void drain(); }
+      else if (retry) {
+        timer = window.setTimeout(drain, delay);
         delay = Math.min(delay * 2, PROGRESS_MIN_GAP_MS);
-      }
+      } else delay = 5_000;
     };
-    void remove();
-    window.addEventListener('online', remove);
+    const onPrivacyRequest = (event: Event) => {
+      const key = (event as CustomEvent<ProgressShareEventDetail>).detail?.storageKey;
+      if (key && readProgressShare(key)?.privatePending) void drain();
+    };
+    const storageChanged = (event: StorageEvent) => {
+      const key = event.key;
+      if (!key || key.startsWith(REVOCATION_PREFIX) || (key.endsWith('__progressShare') && readProgressShare(key.slice(0, -'__progressShare'.length))?.privatePending)) void drain();
+    };
+    void drain();
+    window.addEventListener('online', drain);
+    window.addEventListener(REVOCATION_EVENT, drain);
+    window.addEventListener(PROGRESS_SHARE_EVENT, onPrivacyRequest);
+    window.addEventListener('storage', storageChanged);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
-      window.removeEventListener('online', remove);
+      window.removeEventListener('online', drain);
+      window.removeEventListener(REVOCATION_EVENT, drain);
+      window.removeEventListener(PROGRESS_SHARE_EVENT, onPrivacyRequest);
+      window.removeEventListener('storage', storageChanged);
     };
-  }, [storageKey, record, saveOwnershipStatus]);
+  }, [storageKey, saveOwnershipStatus]);
 
   useEffect(() => {
-    if (!record?.enabled) {
+    if (!record?.enabled || !runId || record.runId !== runId) {
       publishedId.current = null; // the relay copy went with Stop sharing
       return;
     }
@@ -104,7 +156,7 @@ export const ProgressShareDriver: React.FC = () => {
       if (cancelled) return;
       // Publish what is stored now, not what this tab last saw.
       const current = readProgressShare(storageKey);
-      if (!current?.enabled || current.id !== record.id) return;
+      if (!current || !mayPublishProgress(storageKey, record, activeRun.current)) return;
       const body = JSON.stringify(buildProgressSnapshot({
         unlocks, history, gameModeId, customMode, linkedAccount, publicLog: current.publicLog === true,
       }));
@@ -112,7 +164,7 @@ export const ProgressShareDriver: React.FC = () => {
       if (publishedId.current === current.id && lastAcceptedSummary(current.id) === body) return;
       lastAt.current = Date.now();
       const result = await publishProgress(relaySync.base(), current, JSON.parse(body), fetch,
-        () => !cancelled && mayPublishProgress(storageKey, current));
+        () => !cancelled && mayPublishProgress(storageKey, current, activeRun.current));
       if (cancelled) return;
       if (result.ok) publishedId.current = current.id;
       else if ('retryAfterMs' in result) timer = window.setTimeout(send, result.retryAfterMs);
@@ -133,7 +185,7 @@ export const ProgressShareDriver: React.FC = () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [record, storageKey, saveOwnershipStatus, unlocks, history, gameModeId, customMode, linkedAccount]);
+  }, [record, runId, storageKey, saveOwnershipStatus, unlocks, history, gameModeId, customMode, linkedAccount]);
 
   return null;
 };

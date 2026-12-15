@@ -627,9 +627,12 @@ describe('SaveBootstrap', () => {
       await user.click(await screen.findByRole('button', { name: 'Recover latest safe save' }));
       expect(screen.queryByText(/game mounted/)).toBeNull();
       expect(exportRecovery).not.toHaveBeenCalled();
-      await user.click(screen.getByRole('button', { name: 'Download copy and recover' }));
+      await user.click(screen.getByRole('button', { name: 'Download recovery copy' }));
 
-      expect(exportRecovery).toHaveBeenCalledOnce();
+      expect(exportRecovery).toHaveBeenCalledWith('FATE_PROFILE_alpha', decision, expect.objectContaining({ complete: true }));
+      expect(screen.queryByText(/game mounted/)).toBeNull();
+      expect(localStorage.getItem('FATE_PROFILE_alpha')).toBe(primaryRaw);
+      await user.click(screen.getByRole('button', { name: 'I saved the file, recover my run' }));
       expect(await screen.findByText(/game mounted.*recovered/)).toBeTruthy();
       expect(localStorage.getItem('FATE_PROFILE_alpha')).toContain('"recovered":"yes"');
     } finally {
@@ -660,6 +663,25 @@ describe('SaveBootstrap', () => {
     expect(result).toEqual({ ok: false, message: 'This profile is no longer active.' });
     expect(download).not.toHaveBeenCalled();
     download.mockRestore();
+  });
+
+  it('preserves every original byte when the download will authorize a replacement', async () => {
+    const raw = '{"keys":36' + ' '.repeat(3 * 1024 * 1024);
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:recovery');
+    try {
+      const result = await productionExportRecovery('FATE_PROFILE_alpha', {
+        kind: 'recovery_required', cause: 'corrupt_primary', primaryRaw: raw,
+        candidates: [], maxDurablePersistenceRevision: 0,
+      }, { complete: true });
+      expect(result).toEqual({ ok: true });
+      const blob = createUrl.mock.calls[0][0] as Blob;
+      expect(JSON.parse(await blob.text()).evidence.primary).toBe(raw);
+      expect(download).toHaveBeenCalledOnce();
+    } finally {
+      createUrl.mockRestore();
+      download.mockRestore();
+    }
   });
 
   it('keeps future-version evidence in a bounded exported Blob', async () => {

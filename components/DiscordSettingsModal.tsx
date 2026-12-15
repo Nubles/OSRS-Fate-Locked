@@ -8,14 +8,15 @@ import {
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { showToast } from '../utils/toast';
+import { buildProgressSnapshot } from '../utils/progressSnapshot';
 import { X, Webhook, Send, Link2, BookOpen, Copy } from 'lucide-react';
 import { relaySync } from '../services/relaySync';
 import {
-  formatLinkCode, newProgressShareRecord, publishProgress,
-  readProgressShare, replaceRefusedShare, requestLinkCode, writeProgressShare, type PublishResult,
+  formatLinkCode, newProgressShareRecord, privateProgressSummary, publishProgress,
+  finishPrivateShare, readProgressShare, replaceRefusedShare, requestLinkCode, writeProgressShare, type PublishResult,
 } from '../utils/progressShare';
 import {
-  mayPublishProgress, subscribeProgressShare, type ProgressShareRecord,
+  mayPublishProgress, queueProgressRevocation, subscribeProgressShare, type ProgressShareRecord,
 } from '../utils/progressShareRecord';
 
 /** The public Adventurer's Log page for a shared run (index.tsx, #/log/<id>). */
@@ -135,7 +136,11 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
   storageKey, expanded, onExpand,
 }) => {
   const game = useGame();
-  const [record, setRecord] = useState(() => readProgressShare(storageKey));
+  const [stored, setRecord] = useState(() => readProgressShare(storageKey));
+  const record = !stored?.runId || stored.runId === game.runId ? stored : null;
+  const needsConsent = !!record?.enabled && !record.runId;
+  const activeRun = useRef(game.runId);
+  activeRun.current = game.runId;
   const [link, setLink] = useState<LinkState>({ kind: 'idle' });
   const [now, setNow] = useState(() => Date.now());
   const ownership = useRef(game.saveOwnershipStatus);
@@ -162,16 +167,15 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
    * waiting for the driver. A tab that does not own the save holds older
    * progress, so it only saves the record: the owner tab's driver publishes it.
    */
+  const snapshotFor = useCallback((publicLog: boolean) => buildProgressSnapshot({
+    unlocks: game.unlocks, history: game.history, gameModeId: game.gameModeId,
+    customMode: game.customMode, linkedAccount: game.linkedAccount, publicLog,
+  }), [game.unlocks, game.history, game.gameModeId, game.customMode, game.linkedAccount]);
   const publishNow = useCallback(async (next: ProgressShareRecord): Promise<PublishResult | { ok: false; held: true }> => {
-    if (ownership.current !== 'owner') return { ok: false, held: true };
-    const { buildProgressSnapshot } = await import('../utils/progressSnapshot');
-    if (ownership.current !== 'owner' || !mayPublishProgress(storageKey, next)) return { ok: false, held: true };
-    const snapshot = buildProgressSnapshot({
-      unlocks: game.unlocks, history: game.history, gameModeId: game.gameModeId,
-      customMode: game.customMode, linkedAccount: game.linkedAccount, publicLog: next.publicLog === true,
-    });
-    return publishProgress(relaySync.base(), next, snapshot, fetch, () => ownership.current === 'owner' && mayPublishProgress(storageKey, next));
-  }, [storageKey, game.unlocks, game.history, game.gameModeId, game.customMode, game.linkedAccount]);
+    const current = () => ownership.current === 'owner' && mayPublishProgress(storageKey, next, activeRun.current);
+    if (!current()) return { ok: false, held: true };
+    return publishProgress(relaySync.base(), next, snapshotFor(next.publicLog === true), fetch, current);
+  }, [storageKey, snapshotFor]);
 
   /**
    * Publish `next`; when the relay refuses this run's id because another token
@@ -186,11 +190,24 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
     return { published: await publishNow(moved), record: moved, moved: true };
   }, [storageKey, publishNow]);
 
-  const getCode = useCallback(async () => {
+  const shareForRun = useCallback((): ProgressShareRecord | null => {
+    const run = activeRun.current;
+    if (!run) return null;
     const current = readProgressShare(storageKey);
-    if (current?.stopPending) return;
+    if (current?.runId === run) return current.stopPending ? null : current;
+    if (current && !current.runId) {
+      if (current.stopPending || ownership.current !== 'owner') return null;
+      return { ...current, runId: run };
+    }
+    if (current && (ownership.current !== 'owner' || ((current.enabled || current.stopPending) && !queueProgressRevocation(storageKey, current)))) return null;
+    return newProgressShareRecord(run);
+  }, [storageKey]);
+
+  const getCode = useCallback(async () => {
+    const current = shareForRun();
+    if (!current) return;
     setLink({ kind: 'working' });
-    const next = current ? { ...current, enabled: true } : newProgressShareRecord();
+    const next = { ...current, enabled: true };
     if (!writeProgressShare(storageKey, next)) {
       setLink({ kind: 'error', message: 'This browser could not save the sharing settings. Check available storage and try again.' });
       return;
@@ -198,7 +215,7 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
     const base = relaySync.base();
     // A code needs a published run, so publish now. A refusal within a minute means one is already there.
     const { published, record: shared } = await publishOrMove(next);
-    if (!mayPublishProgress(storageKey, shared)) {
+    if (!mayPublishProgress(storageKey, shared, activeRun.current)) {
       setLink({ kind: 'idle' });
       return;
     }
@@ -209,7 +226,7 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
       return;
     }
     const issued = await requestLinkCode(base, shared);
-    if (!mayPublishProgress(storageKey, shared)) {
+    if (!mayPublishProgress(storageKey, shared, activeRun.current)) {
       setLink({ kind: 'idle' });
       return;
     }
@@ -217,7 +234,7 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
     setLink(issued.ok
       ? { kind: 'code', code: issued.code, expiresAt: issued.expiresAt }
       : { kind: 'error', message: 'Could not get a link code. Try again in a minute.' });
-  }, [storageKey, publishOrMove]);
+  }, [storageKey, publishOrMove, shareForRun]);
 
   const [logBusy, setLogBusy] = useState(false);
   /**
@@ -227,19 +244,36 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
    * says so rather than claiming it is done.
    */
   const setPublicLog = useCallback(async (on: boolean) => {
-    const current = readProgressShare(storageKey);
-    if (current?.stopPending) return;
+    const current = shareForRun();
+    if (!current) return;
     setLogBusy(true);
-    const base = current ? { ...current, enabled: on ? true : current.enabled } : newProgressShareRecord();
-    const next: ProgressShareRecord = on ? { ...base, publicLog: true } : { id: base.id, token: base.token, enabled: base.enabled };
+    const privateBody = on ? null : privateProgressSummary(snapshotFor(false));
+    if (!on && !privateBody) {
+      setLogBusy(false);
+      showToast('This browser could not prepare the private summary. Try again.');
+      return;
+    }
+    const base = { ...current, enabled: on || current.enabled };
+    const next: ProgressShareRecord = { runId: base.runId, id: base.id, token: base.token, enabled: base.enabled,
+      ...(privateBody ? { privatePending: JSON.stringify(privateBody) } : { publicLog: true }) };
     if (!writeProgressShare(storageKey, next)) {
       setLogBusy(false);
       showToast('This browser could not save the sharing settings');
       return;
     }
+    if (!on) {
+      const confirmed = await finishPrivateShare(storageKey, next, relaySync.base());
+      setLogBusy(false);
+      const current = readProgressShare(storageKey);
+      if (current?.id === next.id && current.enabled && !current.publicLog) {
+        showToast(confirmed && !current.privatePending ? "Your Adventurer's Log is private again"
+          : "Your Adventurer's Log goes private when the relay confirms the change");
+      }
+      return;
+    }
     const { published, moved } = next.enabled ? await publishOrMove(next) : { published: { ok: true }, moved: false };
     setLogBusy(false);
-    if (!moved && !mayPublishProgress(storageKey, next)) return;
+    if (!moved && !mayPublishProgress(storageKey, next, activeRun.current)) return;
     if (moved) {
       // replaceRefusedShare has told the player the link changed.
     } else if (!published.ok && 'held' in published) {
@@ -247,13 +281,11 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
     } else if (!published.ok && 'error' in published) {
       showToast(published.error === 'network' ? 'Could not reach the relay. It will try again shortly.' : 'The relay refused the visibility change.');
     } else if (!published.ok) {
-      showToast(on ? 'Your Adventurer\'s Log goes public within a few minutes' : 'Your Adventurer\'s Log goes private within a few minutes');
-    } else if (on) {
-      showToast('Your Adventurer\'s Log is public');
+      showToast('Your Adventurer\'s Log goes public within a few minutes');
     } else {
-      showToast('Your Adventurer\'s Log is private again');
+      showToast('Your Adventurer\'s Log is public');
     }
-  }, [storageKey, publishOrMove]);
+  }, [storageKey, publishOrMove, shareForRun, snapshotFor]);
 
   const copyLogLink = useCallback(async () => {
     if (!record) return;
@@ -267,9 +299,9 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
 
   const stop = useCallback(() => {
     const current = readProgressShare(storageKey);
-    if (!current) return;
-    const stopped = { id: current.id, token: current.token, enabled: false, stopPending: true };
-    if (!writeProgressShare(storageKey, stopped)) {
+    if (!current || (current.runId && current.runId !== activeRun.current)) return;
+    const stopped = { runId: current.runId, id: current.id, token: current.token, enabled: false, stopPending: true };
+    if (!queueProgressRevocation(storageKey, stopped) || !writeProgressShare(storageKey, stopped)) {
       showToast('This browser could not turn off sharing. Check available storage and try again.');
       return;
     }
@@ -287,7 +319,7 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
       </h3>
       {record?.stopPending && (
         <p role="status" className="text-xs text-amber-300 mb-2">
-          Uploads are off. Waiting for the relay to remove your summary. Keep or reopen this profile online to finish.
+          Uploads are off. Waiting for the relay to remove your summary. This browser will retry when the tracker is online, even if you switch or delete the profile.
         </p>
       )}
       {record && !record.enabled && !record.stopPending && record.reservedUntil !== undefined && (
@@ -324,14 +356,32 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
           ) : link.kind === 'error' ? (
             <p className="text-[11px] text-red-400 mb-2">{link.message}</p>
           ) : null}
-          <div className="flex items-center justify-between gap-2">
-            <button
-              onClick={getCode}
-              disabled={link.kind === 'working' || record?.stopPending}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white transition-colors"
-            >
-              <Link2 size={12} /> {link.kind === 'working' ? 'Getting code…' : sharing ? 'Get a link code' : 'Share and get a link code'}
-            </button>
+          {needsConsent && (
+            <p role="status" className="mb-2 text-xs text-amber-300">
+              Updates are paused because this link predates run tracking. Your last summary
+              {publicLog ? ' may still be public.' : ' may still be on Discord.'}
+              {' '}Resume only if the link belongs to this run, or stop sharing to remove the summary.
+              {game.saveOwnershipStatus !== 'owner' && ' Resume in the tab saving your progress.'}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {needsConsent ? (
+              <button
+                onClick={() => setPublicLog(publicLog)}
+                disabled={logBusy || game.saveOwnershipStatus !== 'owner'}
+                className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white"
+              >
+                {publicLog ? 'Resume public updates' : 'Resume Discord updates'}
+              </button>
+            ) : (
+              <button
+                onClick={getCode}
+                disabled={link.kind === 'working' || record?.stopPending || !!record?.privatePending}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white transition-colors"
+              >
+                <Link2 size={12} /> {link.kind === 'working' ? 'Getting code…' : sharing ? 'Get a link code' : 'Share and get a link code'}
+              </button>
+            )}
             {(sharing || (record && !record.stopPending && record.reservedUntil === undefined)) && (
               <button
                 onClick={stop}
@@ -341,7 +391,7 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
               </button>
             )}
           </div>
-          {sharing && (
+          {sharing && !needsConsent && (
             <p className="text-[10px] text-gray-600 mt-1.5">
               Sharing is on. It updates about a minute after your progress changes.
             </p>
@@ -373,15 +423,25 @@ const ProgressLinkSection: React.FC<{ storageKey: string; expanded: boolean; onE
             </button>
           </div>
         )}
-        <button
+        {needsConsent && publicLog && (
+          <button
+            onClick={() => setPublicLog(false)}
+            disabled={logBusy || game.saveOwnershipStatus !== 'owner'}
+            className="px-3 py-1.5 rounded-lg text-[11px] font-bold border bg-[#252525] border-white/15 text-gray-200 disabled:opacity-40"
+          >
+            Resume with Discord only
+          </button>
+        )}
+        {!needsConsent && <button
           onClick={() => setPublicLog(!publicLog)}
           disabled={logBusy || record?.stopPending}
           aria-pressed={publicLog}
           className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider border transition-colors disabled:opacity-40 ${publicLog ? 'bg-amber-900/30 border-amber-500/50 text-amber-200' : 'bg-[#252525] border-white/15 text-gray-400 hover:text-white'}`}
         >
-          {publicLog ? 'Public: on' : 'Public: off'}
-        </button>
-        {publicLog && (
+          {publicLog ? 'Public: on' : record?.privatePending ? 'Make public again' : 'Public: off'}
+        </button>}
+        {record?.privatePending && <p role="status" className="mt-2 text-xs text-amber-300">The public link may still work. This browser will retry making it private. Discord sharing stays on.</p>}
+        {publicLog && !needsConsent && (
           <p className="text-[10px] text-gray-600 mt-1.5">
             Anyone with the link can see it. Turning it off takes the page down within a few minutes.
           </p>

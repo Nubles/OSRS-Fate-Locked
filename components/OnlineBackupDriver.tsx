@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { useGame } from '../context/GameContext';
 import { useProfiles } from '../context/ProfileContext';
 import { relaySync } from '../services/relaySync';
-import { backupRun } from '../utils/onlineBackup';
+import { drainInactiveBackupDeletions, finishOnlineBackupDeletion } from '../utils/onlineBackupDeletion';
+import { BACKUP_RETRY_MS, backupRun } from '../utils/onlineBackup';
 import {
   ONLINE_BACKUP_EVENT,
   finishBackupRequest,
   readBackupRequest,
-  readOnlineBackupRecord,
+  isBackupDeletionStorageKey, readOnlineBackupRecord,
   receiveBackupStorageEvent,
   type OnlineBackupEventDetail,
 } from '../utils/onlineBackupRecord';
@@ -69,7 +70,7 @@ export const OnlineBackupDriver: React.FC = () => {
     timer.current = null;
   }, []);
 
-  const runRef = useRef<(force: boolean, replace?: boolean) => Promise<void>>(async () => {});
+  const runRef = useRef<(force: boolean) => Promise<void>>(async () => {});
   const schedule = useCallback((delayMs: number) => {
     if (timer.current !== null) return;
     timer.current = window.setTimeout(() => {
@@ -78,19 +79,26 @@ export const OnlineBackupDriver: React.FC = () => {
     }, delayMs);
   }, []);
 
-  runRef.current = async (force: boolean, replace = false) => {
+  runRef.current = async (force: boolean) => {
     const signal = session.current?.signal;
     if (!signal || signal.aborted || running.current === signal || ownerRef.current !== 'owner') return;
     const request = readBackupRequest(storageKey);
     running.current = signal;
     try {
+      if (readOnlineBackupRecord(storageKey).deletePending) {
+        const deleted = await finishOnlineBackupDeletion(storageKey, relaySync.base());
+        if (signal.aborted) return;
+        if (!deleted) schedule(nextRetryDelay(BACKUP_RETRY_MS, retryStreak.current++));
+        else if (request) finishBackupRequest(storageKey, request);
+        return;
+      }
       // A held upload (another or a longer run is backed up) waits for the
       // player's "Replace it" in the Online backup tab; see backupRun.
       const outcome = await backupRun(
         storageKey,
         exportRef.current(),
         relaySync.base(),
-        { force: force || request !== null, replace, signal },
+        { force: force || request !== null, signal },
       );
       if (signal.aborted) return;
       if (outcome.kind === 'retry') schedule(nextRetryDelay(outcome.afterMs, retryStreak.current++));
@@ -119,18 +127,55 @@ export const OnlineBackupDriver: React.FC = () => {
   useEffect(() => {
     const onRequest = (event: Event) => {
       const detail = (event as CustomEvent<OnlineBackupEventDetail>).detail;
-      if (detail?.storageKey !== storageKey || (detail.action !== 'now' && detail.action !== 'replace')) return;
+      if (detail?.storageKey !== storageKey) return;
+      if (detail.action !== 'now' && detail.action !== 'replace') {
+        if (readOnlineBackupRecord(storageKey).deletePending) schedule(BACKUP_RETRY_MS);
+        return;
+      }
       clearTimer();
-      void runRef.current(true, detail.action === 'replace');
+      void runRef.current(true);
     };
     const onStorage = (event: StorageEvent) => receiveBackupStorageEvent(storageKey, event);
+    const onOnline = () => {
+      if (readOnlineBackupRecord(storageKey).deletePending) {
+        clearTimer();
+        void runRef.current(true);
+      }
+    };
+    window.addEventListener('online', onOnline);
     window.addEventListener(ONLINE_BACKUP_EVENT, onRequest);
     window.addEventListener('storage', onStorage);
     return () => {
+      window.removeEventListener('online', onOnline);
       window.removeEventListener(ONLINE_BACKUP_EVENT, onRequest);
       window.removeEventListener('storage', onStorage);
     };
-  }, [storageKey, clearTimer]);
+  }, [storageKey, clearTimer, schedule]);
+
+  // A requested removal belongs to the cloud copy even after its profile closes.
+  useEffect(() => {
+    let active = true;
+    let retry: number | undefined;
+    let failures = 0;
+    const drain = async () => {
+      window.clearTimeout(retry);
+      const done = await drainInactiveBackupDeletions(storageKey, relaySync.base());
+      if (!active) return;
+      window.clearTimeout(retry);
+      if (done) failures = 0;
+      else retry = window.setTimeout(drain, nextRetryDelay(BACKUP_RETRY_MS, failures++));
+    };
+    void drain();
+    window.addEventListener('online', drain);
+    const onStorage = (event: StorageEvent) => { if (isBackupDeletionStorageKey(event.key)) void drain(); };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      active = false;
+      window.clearTimeout(retry);
+      window.removeEventListener('online', drain);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [storageKey]);
 
   // Leaving the page with a change waiting: send it now, unless one went lately.
   // A pending retry after a refusal is not a change waiting: it keeps its back-off.
@@ -151,7 +196,7 @@ export const OnlineBackupDriver: React.FC = () => {
     if (saveOwnershipStatus !== 'owner') return;
     const active = new AbortController();
     session.current = active;
-    if (readBackupRequest(storageKey)) {
+    if (readBackupRequest(storageKey) || readOnlineBackupRecord(storageKey).deletePending) {
       clearTimer();
       void runRef.current(true);
     }

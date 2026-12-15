@@ -2,8 +2,8 @@
 
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readBackupRequest, writeOnlineBackupRecord, requestOnlineBackupNow, requestOnlineBackupReplace } from '../utils/onlineBackupRecord';
-import { profileBackupRequestKey } from '../utils/profileStorage';
+import { pendingBackupDeletions, readOnlineBackupRecord, readBackupRequest, writeOnlineBackupRecord, requestOnlineBackupNow, requestOnlineBackupReplace } from '../utils/onlineBackupRecord';
+import { deleteProfileStorage, profileBackupRequestKey, profileOnlineBackupKey } from '../utils/profileStorage';
 import {
   OnlineBackupDriver,
   ONLINE_BACKUP_HIDDEN_MIN_MS,
@@ -32,7 +32,10 @@ const backupRun = vi.hoisted(() => vi.fn(async () => ({ kind: 'uploaded', update
 vi.mock('../context/GameContext', () => ({ useGame: () => game.current }));
 vi.mock('../context/ProfileContext', () => ({ useProfiles: () => ({ storageKeyForActiveProfile: 'P' }) }));
 vi.mock('../services/relaySync', () => ({ relaySync: { base: () => 'https://relay.test' } }));
-vi.mock('../utils/onlineBackup', () => ({ backupRun }));
+const removeCloudBackup = vi.hoisted(() => vi.fn(async (_base: string, _keys: unknown) => true));
+vi.mock('../utils/onlineBackup', () => ({ backupRun, BACKUP_RETRY_MS: 60_000,
+  deleteBackup: removeCloudBackup, deriveBackupKeys: async (code: string) => ({ id: code }),
+}));
 
 const change = (rerender: (ui: React.ReactElement) => void) => {
   game.current = { ...game.current, runRevision: game.current.runRevision + 1 };
@@ -45,6 +48,8 @@ describe('OnlineBackupDriver', () => {
     vi.setSystemTime(Date.UTC(2026, 9, 2, 12));
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', {
+      get length() { return store.size; },
+      key: (index: number) => [...store.keys()][index] ?? null,
       getItem: (key: string) => (store.has(key) ? store.get(key)! : null),
       setItem: (key: string, value: string) => { store.set(key, value); },
       removeItem: (key: string) => { store.delete(key); },
@@ -52,12 +57,53 @@ describe('OnlineBackupDriver', () => {
     });
     game.current = { ...game.current, runRevision: 1, saveOwnershipStatus: 'owner' };
     backupRun.mockClear();
+    removeCloudBackup.mockReset().mockResolvedValue(true);
   });
 
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it('retrieves offline removal requests after switching profiles and after deleting a profile', async () => {
+    const removed = 'FATE_PROFILE_removed';
+    const inactive = 'FATE_PROFILE_inactive';
+    const ordinary = 'FATE_PROFILE_ordinary';
+    const firstCode = '0123456789ABCDEFGHJK';
+    const secondCode = 'ABCDEFGHJKMNPQRSTVWX';
+    writeOnlineBackupRecord(removed, { code: firstCode, deletePending: true });
+    writeOnlineBackupRecord(inactive, { code: secondCode, deletePending: true });
+    writeOnlineBackupRecord(ordinary, { code: '123456789ABCDEFGHJKM' });
+    expect(deleteProfileStorage(localStorage, 'removed').failed).toEqual([]);
+    expect(deleteProfileStorage(localStorage, 'ordinary').failed).toEqual([]);
+    expect(localStorage.getItem(profileOnlineBackupKey(removed))).toBeNull();
+    expect(pendingBackupDeletions()).toHaveLength(2);
+    removeCloudBackup.mockResolvedValue(false);
+    const first = render(<OnlineBackupDriver />);
+    await act(async () => {});
+    expect(removeCloudBackup).toHaveBeenCalledTimes(2);
+    expect(pendingBackupDeletions()).toHaveLength(2);
+    first.unmount();
+    render(<OnlineBackupDriver />);
+    await act(async () => {});
+    removeCloudBackup.mockResolvedValue(true);
+    await act(async () => { window.dispatchEvent(new Event('online')); });
+    expect(pendingBackupDeletions()).toEqual([]);
+    expect(readOnlineBackupRecord(inactive)).toMatchObject({ promptAnsweredAt: expect.any(Number) });
+    expect(localStorage.getItem(profileOnlineBackupKey(removed))).toBeNull();
+    expect(removeCloudBackup.mock.calls.map(([, keys]) => (keys as { id: string }).id).sort())
+      .toEqual([firstCode, secondCode, firstCode, secondCode, firstCode, secondCode].sort());
+  });
+
+  it('retains the profile credential if storage refuses to transfer a pending removal', () => {
+    const key = profileOnlineBackupKey('FATE_PROFILE_removed');
+    // Legacy records requested a deletion only inside their profile.
+    localStorage.setItem(key, JSON.stringify({ code: '0123456789ABCDEFGHJK', deletePending: true }));
+    const unavailable = { getItem: (k: string) => localStorage.getItem(k), removeItem: (k: string) => localStorage.removeItem(k),
+      setItem: () => { throw new Error('Storage full'); } };
+    expect(deleteProfileStorage(unavailable, 'removed', [key]).failed).toEqual([key]);
+    expect(readOnlineBackupRecord('FATE_PROFILE_removed').deletePending).toBe(true);
   });
 
   it('waits for changes to settle, then backs up at most every 30 minutes', async () => {
@@ -118,9 +164,9 @@ describe('OnlineBackupDriver', () => {
   it('replaces a held backup only when the player says so', async () => {
     writeOnlineBackupRecord('P', { code: '0123456789ABCDEFGHJK', lastRunId: 'run-0', held: 'other-run' });
     render(<OnlineBackupDriver />);
-    await act(async () => { requestOnlineBackupReplace('P'); await Promise.resolve(); });
-    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: true, replace: true }));
-    await act(async () => { requestOnlineBackupReplace('another profile'); await Promise.resolve(); });
+    await act(async () => { requestOnlineBackupReplace('P', game.current.getExportData()); await Promise.resolve(); });
+    expect(backupRun).toHaveBeenCalledWith('P', '{"runId":"run-1"}', 'https://relay.test', expect.objectContaining({ force: true }));
+    await act(async () => { requestOnlineBackupReplace('another profile', game.current.getExportData()); await Promise.resolve(); });
     expect(backupRun).toHaveBeenCalledTimes(1);
   });
 

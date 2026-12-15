@@ -135,16 +135,29 @@ export const BACKUP_THROTTLE_FALLBACK_MS = 60_000;
 /** The shortest wait after a refused upload, whatever Retry-After says. */
 export const BACKUP_THROTTLE_MIN_MS = 5_000;
 
+/** A handoff between tabs must finish or cancel a queued upload before deletion. */
+const writeBackup = (url: string, init: RequestInit, fetchImpl: Fetch, isCurrent = () => true) => {
+  const send = async () => {
+    if (!isCurrent()) return new Response(null, { status: 409 });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30_000);
+    try { return await fetchImpl(url, { ...init, signal: controller.signal }); }
+    finally { clearTimeout(timer); }
+  };
+  return orderedRelayWrite(url, init, async () => globalThis.navigator?.locks
+    ? navigator.locks.request('fate-backup:' + url, send) : send());
+};
+
 export const uploadBackup = async (
-  base: string, keys: BackupKeys, envelope: string, writer: string, fetchImpl: Fetch = fetch,
+  base: string, keys: BackupKeys, envelope: string, writer: string, fetchImpl: Fetch = fetch, isCurrent = () => true,
 ): Promise<BackupUploadResult> => {
   let response: Response;
   try {
-    response = await orderedRelayWrite(`${base}/b/${keys.id}`, {
+    response = await writeBackup(`${base}/b/${keys.id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain', Authorization: `Bearer ${keys.writeToken}`, 'X-Backup-Writer': writer },
       body: envelope,
-    }, fetchImpl);
+    }, fetchImpl, isCurrent);
   } catch {
     return { ok: false, reason: 'network' };
   }
@@ -173,26 +186,37 @@ export const uploadBackup = async (
 export const fetchBackup = async (
   base: string, keys: BackupKeys, copy: BackupCopy = 'latest', fetchImpl: Fetch = fetch,
 ): Promise<BackupFetchResult> => {
-  let response: Response;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
   try {
-    response = await fetchImpl(`${base}/b/${keys.id}${copy === 'previous' ? '/previous' : ''}`);
+    const response = await fetchImpl(`${base}/b/${keys.id}${copy === 'previous' ? '/previous' : ''}`, { signal: controller.signal });
+    if (response.status === 404) return { ok: false, reason: 'not-found' };
+    if (!response.ok) return { ok: false, reason: 'unavailable' };
+    const updatedAt = Number(response.headers.get('X-Backup-Updated-At'));
+    return { ok: true, envelope: await response.text(), updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0 };
   } catch {
     return { ok: false, reason: 'network' };
+  } finally {
+    clearTimeout(timer);
   }
-  if (response.status === 404) return { ok: false, reason: 'not-found' };
-  if (!response.ok) return { ok: false, reason: 'unavailable' };
-  const updatedAt = Number(response.headers.get('X-Backup-Updated-At'));
-  return { ok: true, envelope: await response.text(), updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0 };
 };
 
 /** Removes the relay's copies. True when they're gone, or were never there. */
 export const deleteBackup = async (base: string, keys: BackupKeys, fetchImpl: Fetch = fetch): Promise<boolean> => {
   try {
-    const response = await orderedRelayWrite(`${base}/b/${keys.id}`, {
+    let confirmed = false;
+    await writeBackup(`${base}/b/${keys.id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${keys.writeToken}` },
-    }, fetchImpl);
-    return response.ok;
+    }, async (url, init) => {
+      const response = await fetchImpl(url, init);
+      if (response.ok) {
+        const ack = await response.json();
+        confirmed = ack?.deleted === true && ack.retired === true;
+      }
+      return response;
+    });
+    return confirmed;
   } catch {
     return false;
   }
@@ -254,20 +278,21 @@ export const backupRun = async (
   options: { force?: boolean; replace?: boolean; fetchImpl?: Fetch; signal?: AbortSignal } = {},
 ): Promise<BackupRunOutcome> => {
   let record = readOnlineBackupRecord(storageKey);
-  if (!record.code || options.signal?.aborted) return { kind: 'off' };
+  if (!record.code || record.deletePending || options.signal?.aborted) return { kind: 'off' };
   const shape = exportRunShape(exportJson);
-  const hold = options.replace ? null : backupHoldFor(record, shape);
+  const checksum = simpleHash(exportJson);
+  const approved = options.replace || record.replaceChecksum === checksum;
+  const hold = approved ? null : backupHoldFor(record, shape);
   if (hold !== null) {
     if (record.held !== hold) writeOnlineBackupRecord(storageKey, { ...record, held: hold });
     return { kind: 'held', reason: hold };
   }
-  if (record.held) {
+  if (record.held || options.replace) {
     // Replaced on purpose, or the backed-up run is back (restored).
     const { held: _held, ...rest } = record;
-    record = rest;
+    record = approved ? { ...rest, replaceChecksum: checksum } : rest;
     writeOnlineBackupRecord(storageKey, record);
   }
-  const checksum = simpleHash(exportJson);
   if (!options.force && checksum === record.lastChecksum && !record.lastError) return { kind: 'unchanged' };
 
   const fail = (reason: OnlineBackupError): BackupRunOutcome => {
@@ -287,10 +312,15 @@ export const backupRun = async (
   const keys = await deriveBackupKeys(record.code);
   const envelope = await encryptBackup(syncCode, keys.key);
   const current = readOnlineBackupRecord(storageKey);
-  if (current.code !== record.code || options.signal?.aborted) return { kind: 'off' };
+  if (current.code !== record.code || current.deletePending || options.signal?.aborted) return { kind: 'off' };
   const writer = current.writer ?? generateBackupWriter();
   if (!current.writer) writeOnlineBackupRecord(storageKey, { ...current, writer });
-  const result = await uploadBackup(relayBase, keys, envelope, writer, options.fetchImpl);
+  const isCurrent = () => {
+    const latest = readOnlineBackupRecord(storageKey);
+    return latest.code === record.code && !latest.deletePending && !options.signal?.aborted;
+  };
+  const result = await uploadBackup(relayBase, keys, envelope, writer, options.fetchImpl, isCurrent);
+  if (!isCurrent()) return { kind: 'off' };
   if (result.ok === false) {
     if (result.reason === 'throttled') return { kind: 'retry', afterMs: result.retryAfterMs ?? BACKUP_THROTTLE_FALLBACK_MS };
     return fail(result.reason);
@@ -298,8 +328,8 @@ export const backupRun = async (
 
   // Backup may have been turned off, or its code changed, while this upload ran.
   const latest = readOnlineBackupRecord(storageKey);
-  if (latest.code !== record.code) return { kind: 'off' };
-  const { held: _held, ...rest } = latest;
+  if (latest.code !== record.code || latest.deletePending) return { kind: 'off' };
+  const { held: _held, replaceChecksum: _approved, ...rest } = latest;
   writeOnlineBackupRecord(storageKey, {
     ...rest,
     lastUploadAt: result.updatedAt,

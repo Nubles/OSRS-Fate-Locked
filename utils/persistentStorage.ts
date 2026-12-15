@@ -92,10 +92,10 @@ export const requestPersistenceQuietly = async (
  */
 export const offDeviceCopyAt = (
   lastExport: number,
-  online: Pick<OnlineBackupRecord, 'code' | 'lastUploadAt' | 'held'>,
+  online: Pick<OnlineBackupRecord, 'code' | 'lastUploadAt' | 'held' | 'deletePending'>,
 ): number | null => {
   const exported = lastExport > 0 ? lastExport : 0;
-  const uploaded = online.code && online.held !== 'other-run' && typeof online.lastUploadAt === 'number' && online.lastUploadAt > 0
+  const uploaded = online.code && !online.deletePending && online.held !== 'other-run' && typeof online.lastUploadAt === 'number' && online.lastUploadAt > 0
     ? online.lastUploadAt
     : 0;
   const latest = Math.max(exported, uploaded);
